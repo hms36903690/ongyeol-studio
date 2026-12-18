@@ -218,7 +218,7 @@ return {
 'history':(v('artist')?v('artist')+' 연혁':'연혁')+'\n'+hist,
 // 연혁 아래: 주소·문의, 발행일, 제작 표기(이름표·내용 모두 고칠 수 있음)
 'pm-info':lines([v('dates')&&'기간 : '+v('dates'),v('venue')&&'장소 : '+v('venue'),v('address')&&'주소 : '+v('address'),v('phone')&&'연락처 : '+v('phone'),v('web')]),
-'pubmaker':lines([v('pubdate')&&'발행일 : '+v('pubdate'),v('maker')&&(v('makerLabel')?v('makerLabel')+' : ':'')+v('maker')]),
+'pubmaker':lines([v('pubdate')&&'발행일 : '+v('pubdate'),(v('makerLabel')||'디자인·제작')+' : '+(v('maker')||'온결스튜디오 064-723-5756')]),
 'colophon':lines([v('address')&&'주소 : '+v('address'),v('phone')&&'전시문의 : '+v('phone'),v('pubdate')&&'발행일 : '+v('pubdate'),v('maker')&&(v('makerLabel')?v('makerLabel')+' : ':'')+v('maker')]),
 'greeting':'인사말\n'+v('intro')+(v('sign')?'\n\n'+v('sign'):''),
 'special':'- 특별찬조작품 -',
@@ -416,7 +416,7 @@ function drawPage(c,p,editable,isCur=true){c.innerHTML='';c.className='sheet '+f
  // 바깥면의 '표지'·'뒷면' 안내: 편집 화면에만 아주 연하게, 그 면이 비어 있을 때만 보임 (인쇄되지 않음)
  if(editable&&pages.indexOf(p)===0&&(fmt()==='trifold'||isPam())){let pw=panelWidths(0),W=formats[fmt()][2],acc=0,names=fmt()==='trifold'?['','뒷면','표지']:['뒷면','표지'];
   // 그 면에 무엇이든(작품·글·배경) 하나라도 놓이면 안내 글자는 사라짐 — 작품이 글자를 비껴가도 보이지 않게
-  pw.forEach((w,k)=>{let L=acc/W*100,R=(acc+w)/W*100,used=p.elements.some(o=>o.x<R-0.5&&o.x+o.w>L+0.5);if(names[k]&&!used){let g=document.createElement('div');g.className='guide';g.textContent=names[k];g.style.left=(acc/W*100)+'%';g.style.width=(w/W*100)+'%';c.appendChild(g)}acc+=w})}c.style.background=$('bg').value;c.style.color=$('ink').value;c.style.fontFamily=fontFamily();
+  pw.forEach((w,k)=>{let L=acc/W*100,R=(acc+w)/W*100,used=p.elements.some(o=>!o.fixed&&o.x<R-0.5&&o.x+o.w>L+0.5);if(names[k]&&!used){let g=document.createElement('div');g.className='guide';g.textContent=names[k];g.style.left=(acc/W*100)+'%';g.style.width=(w/W*100)+'%';c.appendChild(g)}acc+=w})}c.style.background=$('bg').value;c.style.color=$('ink').value;c.style.fontFamily=fontFamily();
 p.elements.forEach(o=>{let d=document.createElement('div');d.className='obj '+o.type+(o.box?' box':'')+(editable&&isCur&&selected===o.id?' selected':'');d.dataset.id=o.id;
 Object.assign(d.style,{left:o.x+'%',top:o.y+'%',width:o.w+'%',height:o.h+'%',transform:'rotate('+(o.rotation||0)+'deg)',opacity:(o.opacity??100)/100});
 const deco=()=>{if(o.radius)d.style.borderRadius=o.radius>=100?'999px':(o.radius/10)+'em';if(o.border)d.style.border=`1.5px ${o.border} ${o.bcolor||o.color||$('ink').value}`};
@@ -469,7 +469,10 @@ function inlineCap(sp,o,f){let k=f==='workTitle'?'wt':'wa';if(sp.classList.conta
  sp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();sp.blur()}if(ev.key==='Tab'){ev.preventDefault();let other=sp.parentElement.querySelector(`[data-f="${f==='workTitle'?'workArtist':'workTitle'}"]`);sp.blur();setTimeout(()=>{let n=document.querySelector(`#sheets .obj[data-id="${o.id}"] [data-f="${f==='workTitle'?'workArtist':'workTitle'}"]`);if(n)inlineCap(n,o,f==='workTitle'?'workArtist':'workTitle')},0)}};
  sp.onblur=()=>{sp.contentEditable='false';o[k]=(o[k]||'').trim();render()}}
 function setIf(id,val){if($(id).value!==String(val))$(id).value=val}
-function render(){triSync();$('hex').value=$('bg').value.toUpperCase();let box=$('sheets'),kind=formats[fmt()][1];box.innerHTML='';
+// 3단 리플릿·팜플릿 뒷면의 발행일·디자인 제작 표기: 항상 있음(지울 수 없음, 없으면 다시 생김). 위치는 옮길 수 있고, 발행일은 전시 정보 탭에서 고침
+function ensureColophon(){if(!(fmt()==='trifold'||isPam())||!pages.length)return;if(pages.some(p=>p.elements.some(o=>o.fixed)))return;
+ let o=fmt()==='trifold'?tx('pubmaker',36,88,27,8,{fontSize:8,ff:'sans'}):tx('pubmaker',8,88,34,8,{fontSize:8,ff:'sans'});o.fixed=1;o.tpl=0;pages[0].elements.push(o)}
+function render(){triSync();ensureColophon();$('hex').value=$('bg').value.toUpperCase();let box=$('sheets'),kind=formats[fmt()][1];box.innerHTML='';
 shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetwrap '+kind+(i===page&&shownPages().length>1?' active':'');
  let hd=document.createElement('div');hd.className='sheethead';let b=document.createElement('b');b.textContent=pageName(i);let sz=document.createElement('span');sz.textContent=sizeText(i);hd.append(b,sz);if(isPam()&&pages.length>1){let x=document.createElement('button');x.className='facedel';x.textContent='✕ 이 면 삭제';x.title='이 면을 지웁니다';x.onclick=()=>{page=i;selected=null;deletePage()};hd.appendChild(x)}w.appendChild(hd);
  let pn=panelNames(i);if(pn){let pw=panelWidths(i),bar=document.createElement('div');bar.className='panelbar';bar.style.gridTemplateColumns=pw.map(x=>x+'fr').join(' ');pn.forEach((n,k)=>{let sp=document.createElement('span');sp.textContent=n+' · '+mmText(pw[k])+'mm';bar.appendChild(sp)});w.appendChild(bar)}
@@ -477,6 +480,7 @@ shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetw
 fitCaps();updatePages();
 $('formatLabel').textContent=formats[fmt()][0]+' · '+sizeText(page);
 let o=chosen();
+$('editText').readOnly=!!(o&&o.fixed);$('editText').title=o&&o.fixed?'발행일은 전시 정보 탭에서 고칩니다':'';
 if(o){setIf('editText',o.type==='text'?o.content:'');$('objSize').value=o.w;$('fontSize').value=o.type==='work'?(o.capSize||9):(o.fontSize||16);$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type!=='text')$('imageFit').value=o.fit||'contain';$('objColor').value=o.color||$('ink').value;$('alignSel').value=o.align||'left';$('boldBtn').classList.toggle('on',!!o.bold);$('boxBtn').classList.toggle('on',!!o.box);$('ffSel').value=o.ff||'';$('borderSel').value=o.border||'';$('radius').value=o.radius||0;$('objBg').value=/^#[0-9a-f]{6}$/i.test(o.bg||o.fill||'')?(o.bg||o.fill):'#ffffff';$('roundBtn').classList.toggle('on',!!o.round);$('roundBtn').style.display=o.type==='work'?'':'none'}
 else{setIf('editText','');$('boldBtn').classList.remove('on');$('boxBtn').classList.remove('on')}
 $('fixTarget').textContent=$('fixAll').checked?'— 올린 사진 모두':'';
@@ -502,6 +506,7 @@ function up(ev){let target=over;showGhost(false);if(over)over.classList.remove('
  if(target&&ev.type==='pointerup'){let ti=+target.dataset.page,r2=target.getBoundingClientRect();o.x=ox;o.y=oy;
   pages[pi].elements=pages[pi].elements.filter(x=>x!==o);o.x=Math.max(-o.w+3,Math.min(97,(ev.clientX-gx-r2.left)/r2.width*100));o.y=Math.max(-o.h+3,Math.min(97,(ev.clientY-gy-r2.top)/r2.height*100));
   pages[ti].elements.push(o);page=ti;selected=o.id;render();toast('옮겼습니다 → '+pageName(ti))}
+ if(o.fixed&&!target&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5){showTab('info');let f=$('pubdate');f.scrollIntoView({block:'center'});setTimeout(()=>{f.focus();f.select()},0);toast('발행일을 고치면 뒷면 표기가 바로 바뀝니다.')}
  if(capField&&!target&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5){let sp=document.querySelector(`#sheets .sheet[data-page="${page}"] .obj[data-id="${o.id}"] [data-f="${capField}"]`);if(sp)inlineCap(sp,o,capField)}t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up)}
 t.addEventListener('pointermove',move);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);e.preventDefault();e.stopPropagation()}
 function startResize(e){let h=e.currentTarget,d=h.parentElement,o=chosen();if(!o)return;let rect=d.closest('.sheet').getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ow=o.w,oh=o.h;h.setPointerCapture(e.pointerId);
@@ -676,11 +681,11 @@ function toggleSel(k){let o=chosen();if(o&&o.type==='text'){o[k]=o[k]?0:1;render
 function fitSelected(){let o=chosen();if(o&&o.type!=='text'){o.fit=$('imageFit').value;render()}}
 function rotateSelected(){let o=chosen();if(o){o.rotation=+$('rotation').value;render()}}
 function opacitySelected(){let o=chosen();if(o){o.opacity=+$('opacity').value;render()}}
-function editSelectedText(){let o=chosen();if(!o)return;if(o.type==='text'){o.content=$('editText').value;o.auto=0;o.tpl=0}else return;render()}
+function editSelectedText(){let o=chosen();if(!o||o.fixed)return;if(o.type==='text'){o.content=$('editText').value;o.auto=0;o.tpl=0}else return;render()}
 function unsetPhoto(o){o=o||chosen();if(!o||o.type==='text')return;if(o.type==='image'&&!o.ref){removeSelected();return}o.ref='';o.content='';if(o.autoName){o.wt='';o.wa='';o.autoName=0}updateThumbs();render();toast('사진을 뺐습니다. 다른 사진을 끌어다 넣거나, 틀째 지우려면 \'틀 삭제\'를 누르세요.')}
 function editWork(){let o=chosen();if(!o||o.type!=='work')return;o.wt=$('workTitle').value;o.wa=$('workArtist').value;o.caption='';o.autoName=0;render()}
 function filterSelected(){let o=chosen();if(o&&o.type!=='text'){o.brightness=+$('brightness').value;o.contrast=+$('contrast').value;o.saturate=+$('saturate').value;render()}}
-function removeSelected(){if(selected===null)return;current().elements=current().elements.filter(o=>o.id!==selected);selected=null;render()}
+function removeSelected(){if(selected===null)return;let so=chosen();if(so&&so.fixed){toast('발행일·디자인 제작 표기는 항상 들어갑니다. 발행일은 전시 정보 탭에서 고치세요.');return}current().elements=current().elements.filter(o=>o.id!==selected);selected=null;render()}
 function bringFront(){let o=chosen();if(o){current().elements=current().elements.filter(x=>x.id!==o.id);current().elements.push(o);render()}}
 function sendBack(){let o=chosen();if(o){current().elements=current().elements.filter(x=>x.id!==o.id);current().elements.unshift(o);render()}}
 function addPage(){let np={elements:[]};pages.splice(page+1,0,np);page++;selected=null;render()}
