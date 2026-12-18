@@ -110,7 +110,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <div class="tab" id="tab-photo">
 <label class="drop" id="dropzone"><input type="file" id="files" accept="image/*" multiple onchange="uploadImages(event)"><div class="ic">📷</div><b>작품 사진 올리기</b>눌러서 고르거나, 사진을 여기로 끌어다 놓으세요<br><span class="small">여러 장을 한꺼번에 올릴 수 있습니다</span></label>
 <label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="autoFix" style="width:auto" checked onchange="if(this.checked){imgs.forEach(i=>delete i.keep);warmAll()}"> 올리는 사진 모두 바탕을 따뜻한 흰색으로 (자동)</label>
-<div class="small adv">파일 이름이 작품명·작가명이 됩니다. 카카오톡·카메라가 붙인 이름(KakaoTalk_…, IMG_… 등)은 넣지 않습니다. 예: '사랑_최우 임규리.jpg' → 작품명 '사랑', 작가명 '최우 임규리'</div>
+<div class="small adv">사진을 넣으면 작품만 들어가고 파일 이름 같은 글은 따라오지 않습니다. 작품명·작가명은 편집 탭에서 적으세요.</div>
 <div class="photocount" id="photoCount">올린 사진 없음</div>
 <div id="thumbs"></div>
 <div class="small">사진을 리플릿의 틀 위로 끌어다 놓거나, 틀을 누른 뒤 사진을 누르세요.</div>
@@ -204,6 +204,8 @@ return {
 'cover-members':v('members')?'회원\n'+v('members'):'',
 'history':(v('artist')?v('artist')+' 연혁':'연혁')+'\n'+hist,
 // 연혁 아래: 주소·문의, 발행일, 제작 표기(이름표·내용 모두 고칠 수 있음)
+'pm-info':lines([v('dates')&&'기간 : '+v('dates'),v('venue')&&'장소 : '+v('venue'),v('address')&&'주소 : '+v('address'),v('phone')&&'연락처 : '+v('phone'),v('web')]),
+'pubmaker':lines([v('pubdate')&&'발행일 : '+v('pubdate'),v('maker')&&(v('makerLabel')?v('makerLabel')+' : ':'')+v('maker')]),
 'colophon':lines([v('address')&&'주소 : '+v('address'),v('phone')&&'전시문의 : '+v('phone'),v('pubdate')&&'발행일 : '+v('pubdate'),v('maker')&&(v('makerLabel')?v('makerLabel')+' : ':'')+v('maker')]),
 'greeting':'인사말\n'+v('intro')+(v('sign')?'\n\n'+v('sign'):''),
 'special':'- 특별찬조작품 -',
@@ -341,8 +343,12 @@ function pamphletPages(){
   a.push(st(String(n*2),4,93,4,4,{fontSize:7,color:B1}),st(String(n*2+1),92,93,4,4,{fontSize:7,color:B1,align:'right'}));return a};
  // 기본 10면: 바깥면(표지) 1 + 안쪽 펼침면 9 (A·B·C형을 돌아가며). 필요 없는 면은 각 면 위의 '✕ 이 면 삭제'로 지웁니다.
  const kinds=[insideA,insideB,insideC],inner=[];for(let n=1;n<=9;n++)inner.push({elements:kinds[(n-1)%3](n)});
- // 마지막 안쪽 면에는 연락처를 넣습니다
- inner[8].elements.push(tx('pm-contact',54,88,42,5,{fontSize:7.5,color:B1,ff:'sans'}));
+ // 마지막 안쪽 면(오른쪽 쪽 아래)에는 연락처·발행일·디자인·제작을 넣습니다 (전시 정보에서 고치면 바로 바뀜)
+ inner[8].elements=inner[8].elements.filter(o=>!(o.type==='work'&&o.x>=54&&o.y>=53));
+ inner[8].elements.push(shp(54,56,42,0.5,{kind:'line',border:'solid',color:B1}),
+  st('전시 안내',54,59,42,5,{fontSize:11,bold:1,color:B1}),
+  tx('pm-info',54,66,42,14,{fontSize:7.5,color:B1,ff:'sans',align:'left'}),
+  tx('pubmaker',54,82,42,7,{fontSize:7,color:'#555555',ff:'sans',align:'left'}));
  return [{elements:outside},...inner]}
 const FF={sans:'Arial,"Noto Sans KR","Malgun Gothic",sans-serif',serif:'Georgia,"Noto Serif KR","Batang",serif',hand:'"Nanum Pen Script","Gaegu","Comic Sans MS",cursive'};
 // 꾸미기 요소 추가
@@ -459,8 +465,10 @@ function nameParts(n){let b=n.replace(/\.[^.]+$/,'').trim();if(junkName(b))retur
 // 예전 한 칸 캡션 '작품명  작가명' → 두 칸으로 나눔
 function splitCap(c){c=(c||'').trim();let m=c.match(/^(.*?)(?:\s{2,}|\n)([\s\S]*)$/);return m?[m[1].trim(),m[2].trim()]:[c,'']}
 function capText(o){if(o.wt===undefined&&o.caption){[o.wt,o.wa]=splitCap(o.caption)}let a=[o.wt||'',o.wa||''].map(x=>x.trim()).filter(Boolean);return a.join('   ')}
-// 파일 이름에서 자동으로 채운 이름은 사진을 바꾸면 함께 바뀌고, 직접 적은 이름은 그대로 둠
-function nameWork(o,im){if(o.type==='work'&&!o.noCap&&(o.autoName||(!o.wt&&!o.wa&&!o.caption))){[o.wt,o.wa]=nameParts(im.name);o.autoName=1}}
+// 사진을 넣을 때는 작품만 들어갑니다. 파일 이름·예시 문구는 따라오지 않습니다.
+// (예전에 파일 이름으로 자동으로 채운 이름과 예시 '이름·소속'은 지우고, 직접 적은 이름은 그대로 둠)
+const tplCap=o=>(o.wt==='이름'&&o.wa==='소속');
+function nameWork(o,im){if(o.type==='work'&&(o.autoName||tplCap(o))){o.wt='';o.wa='';o.caption='';o.autoName=0}}
 // 큰 사진은 긴 변 2400px로 줄여 저장 (A4 인쇄에 충분, 저장공간 절약)
 function loadPhoto(file){return new Promise(ok=>{let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let m=Math.max(im.width,im.height),k=Math.min(1,2400/m);if(k===1){ok(r.result);return}
 let c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(/png|gif|webp/.test(file.type)?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9))};im.onerror=()=>ok(r.result);im.src=r.result};r.readAsDataURL(file)})}
@@ -539,7 +547,7 @@ function thumbDown(e,i){if(e.button>0)return;e.preventDefault();let im=imgs[i],s
  t.addEventListener('pointermove',move);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}
 function removeThumb(){let im=imgs[selectedImage];if(!im)return;if(!confirm(`'${im.name}'을(를) 목록에서 뺄까요? 이 사진이 들어간 틀은 비워집니다.`))return;
 pages.forEach(p=>p.elements.forEach(o=>{if(o.ref===im.id){o.ref='';if(o.type==='image')o.dead=1}}));pages.forEach(p=>p.elements=p.elements.filter(o=>!o.dead));imgs.splice(selectedImage,1);selectedImage=Math.max(0,selectedImage-1);updateThumbs();render()}
-function insertImage(){let im=imgs[selectedImage];current().elements.push(frame(30,30,20,30,{ref:im?im.id:'',wt:im?nameParts(im.name)[0]:'',wa:im?nameParts(im.name)[1]:'',autoName:im?1:0,fit:$('imageFit').value}));selected=current().elements.at(-1).id;render()}
+function insertImage(){let im=imgs[selectedImage];current().elements.push(frame(30,30,20,30,{ref:im?im.id:'',wt:'',wa:'',fit:$('imageFit').value}));selected=current().elements.at(-1).id;render()}
 function addText(){let t=prompt('추가할 문구를 입력하세요.','작품 제목');if(t){current().elements.push(el('text',t,25,40,50,12,{fontSize:18,align:'center'}));selected=current().elements.at(-1).id;render()}}
 
 /* ───── 끌어다 놓기: 업로드 상자, 그리고 면 위의 틀 ───── */
@@ -617,7 +625,7 @@ if((s.v||1)<3&&/^#fffefc$/i.test(s.bg||'')){$('bg').value='#FFFFFF'} // 예전 �
 if(typeof s.contact==='string'&&s.address===undefined){$('address').value=s.contact;$('phone').value=''} // 예전 저장본: 한 칸에 적은 주소·연락처는 '주소' 칸으로
 imgs=(s.imgs||[]).filter(i=>i&&okData(i.data)).map((i,n)=>({id:typeof i.id==='string'?i.id:'old'+n,name:String(i.name||'사진'),data:i.data,...(okData(i.orig)?{orig:i.orig}:{}),...(i.fix&&typeof i.fix.mode==='string'?{fix:{mode:i.fix.mode,strength:+i.fix.strength||40,color:/^#[0-9a-f]{6}$/i.test(i.fix.color)?i.fix.color:'#FFFFFF'}}:{}),...(i.keep?{keep:1}:{})}));selectedImage=0;
 pages=s.pages.map(p=>({elements:(p.elements||[]).filter(o=>o&&(o.type==='text'&&typeof o.content==='string'||(o.type==='image'&&(okData(o.content)||imgById(o.ref)))||(o.type==='work'&&(!o.content||okData(o.content)))||o.type==='shape'))}));
-pages.forEach(p=>p.elements.forEach(o=>{if(o.type==='work'){if(typeof o.wt!=='string'&&typeof o.wa!=='string')[o.wt,o.wa]=splitCap(o.caption);o.wt=String(o.wt||'');o.wa=String(o.wa||'');o.caption=''}}));
+pages.forEach(p=>p.elements.forEach(o=>{if(o.type==='work'){if(typeof o.wt!=='string'&&typeof o.wa!=='string')[o.wt,o.wa]=splitCap(o.caption);o.wt=String(o.wt||'');o.wa=String(o.wa||'');o.caption='';if(o.autoName&&o.ref){o.wt='';o.wa='';o.autoName=0}}}));
 uid=Math.max(s.uid||0,...pages.flatMap(p=>p.elements.map(o=>o.id||0)));page=Math.min(s.page||0,pages.length-1);selected=null;updateThumbs();changeFormat(true);setTimeout(()=>warmAll(),0)}
 async function saveLocal(){try{await idbPut(STORE.key,state());toast('스튜디오 전용 저장공간에 저장했습니다.');showUsage()}catch(e){toast('저장하지 못했습니다. 프로젝트 백업을 이용하세요.')}}
 async function loadLocal(){try{let s=await idbGet(STORE.key);if(!s){toast('저장된 작업이 없습니다.');return}applyState(s);toast('작업을 불러왔습니다.')}catch(e){toast('불러오지 못했습니다.')}}
