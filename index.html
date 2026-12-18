@@ -513,22 +513,40 @@ async function isColored(src){let im=await loadImg(src),k=Math.min(1,400/Math.ma
  let d=x.getImageData(0,0,c.width,c.height).data,px=[];for(let i=0;i<d.length;i+=4)if(d[i+3]>127)px.push([d[i],d[i+1],d[i+2],d[i]*299+d[i+1]*587+d[i+2]*114]);
  px.sort((a,b)=>b[3]-a[3]);let top=px.slice(0,Math.max(1,px.length*.4|0)),med=k=>{let v=top.map(p=>p[k]).sort((a,b)=>a-b);return v[v.length>>1]};
  let r=med(0),g=med(1),b=med(2),mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx>0&&(mx-mn)/mx>0.18}
+// 종이색 지도: 사진을 작은 칸으로 나눠 칸마다 종이(밝은 부분) 색을 재고, 글씨만 있는 칸은 이웃 칸의 종이색으로 채운 뒤 부드럽게 이어 줍니다.
+// 한쪽은 어둡고 한쪽은 밝게 찍힌 사진도 자리마다 그곳의 종이색으로 나누므로, 바탕이 전체적으로 똑같은 색·농도로 맞춰집니다.
+function paperMap(d,w,h){const cs=Math.max(6,Math.round(Math.max(w,h)/40)),gw=Math.ceil(w/cs),gh=Math.ceil(h/cs),M=new Float32Array(gw*gh*4).fill(-1),hist=new Uint32Array(256);
+ for(let cy=0;cy<gh;cy++)for(let cx=0;cx<gw;cx++){hist.fill(0);let n=0,x0=cx*cs,y0=cy*cs,x1=Math.min(w,x0+cs),y1=Math.min(h,y0+cs);
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let i=(y*w+x)*4;if(d[i+3]<128)continue;hist[(d[i]*299+d[i+1]*587+d[i+2]*114)/1000|0]++;n++}
+  if(!n)continue;let thr=255,acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>=n*.3){thr=v;break}}
+  let r=0,g=0,b=0,m=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let i=(y*w+x)*4;if(d[i+3]<128)continue;if((d[i]*299+d[i+1]*587+d[i+2]*114)/1000>=thr){r+=d[i];g+=d[i+1];b+=d[i+2];m++}}
+  let k=(cy*gw+cx)*4;M[k]=r/m;M[k+1]=g/m;M[k+2]=b/m;M[k+3]=(r*299+g*587+b*114)/1000/m}
+ // 글씨가 칸을 가득 채운 곳: 가까운 칸 중 가장 밝은 종이색을 씀 (반경 2칸)
+ const D=new Float32Array(M.length).fill(-1);
+ for(let cy=0;cy<gh;cy++)for(let cx=0;cx<gw;cx++){let best=-1;for(let yy=Math.max(0,cy-2);yy<=Math.min(gh-1,cy+2);yy++)for(let xx=Math.max(0,cx-2);xx<=Math.min(gw-1,cx+2);xx++){let k=(yy*gw+xx)*4;if(M[k+3]>(best<0?-1:M[best+3]))best=k}
+  if(best>=0){let k=(cy*gw+cx)*4;D[k]=M[best];D[k+1]=M[best+1];D[k+2]=M[best+2];D[k+3]=M[best+3]}}
+ // 부드럽게 (3×3 평균 두 번)
+ let S=D;for(let pass=0;pass<2;pass++){let T=new Float32Array(S.length).fill(-1);for(let cy=0;cy<gh;cy++)for(let cx=0;cx<gw;cx++){let r=0,g=0,b=0,n=0;
+  for(let yy=Math.max(0,cy-1);yy<=Math.min(gh-1,cy+1);yy++)for(let xx=Math.max(0,cx-1);xx<=Math.min(gw-1,cx+1);xx++){let k=(yy*gw+xx)*4;if(S[k+3]<0)continue;r+=S[k];g+=S[k+1];b+=S[k+2];n++}
+  if(n){let k=(cy*gw+cx)*4;T[k]=r/n;T[k+1]=g/n;T[k+2]=b/n;T[k+3]=1}}S=T}
+ return {S,cs,gw,gh}}
 async function bgCorrect(src,mode,strength,target){
  let im=await loadImg(src),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;let x=c.getContext('2d');x.drawImage(im,0,0);
- let id=x.getImageData(0,0,c.width,c.height),d=id.data,N=d.length/4,L=new Uint32Array(256);
- for(let i=0;i<d.length;i+=4)L[(d[i]*299+d[i+1]*587+d[i+2]*114)/1000|0]++;
- let T=0,acc=0;for(let i=255;i>=0;i--){acc+=L[i];if(acc>=N*.4){T=i;break}}
- let hr=new Uint32Array(256),hg=new Uint32Array(256),hb=new Uint32Array(256),n=0;
- for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;if((d[i]*299+d[i+1]*587+d[i+2]*114)/1000>=T){hr[d[i]]++;hg[d[i+1]]++;hb[d[i+2]]++;n++}}
- let paper=[median(hr,n),median(hg,n),median(hb,n)].map(v=>Math.max(v,40));
- let t=1-strength/200,g=1.25,lut=new Float32Array(256*3);
- for(let ch=0;ch<3;ch++)for(let v=0;v<256;v++){let y=Math.min(1,v/paper[ch]/t);lut[ch*256+v]=Math.pow(y,g)}
- let tc=target.map(v=>v/255);
- for(let i=0;i<d.length;i+=4){let r=lut[d[i]],gg=lut[256+d[i+1]],b=lut[512+d[i+2]];
-  if(mode==='clear'){let a=1-Math.min(r,gg,b);if(a<.02){d[i+3]=0;continue}
-   d[i]=255*(1-(1-r)/a);d[i+1]=255*(1-(1-gg)/a);d[i+2]=255*(1-(1-b)/a);d[i+3]=255*a*(d[i+3]/255)}
-  else if(mode==='paper'){d[i]=255*r*tc[0];d[i+1]=255*gg*tc[1];d[i+2]=255*b*tc[2]}
-  else{d[i]=255*r;d[i+1]=255*gg;d[i+2]=255*b}}
+ let id=x.getImageData(0,0,c.width,c.height),d=id.data,w=c.width,h=c.height;
+ let {S,cs,gw,gh}=paperMap(d,w,h),t=1-strength/200,g=1.25,tc=target.map(v=>v/255),pp=[0,0,0];
+ // 칸이 비었으면(투명 등) 전체 평균 종이색으로
+ let fr=0,fg=0,fb=0,fn=0;for(let k=0;k<S.length;k+=4)if(S[k+3]>=0){fr+=S[k];fg+=S[k+1];fb+=S[k+2];fn++}fr=fn?fr/fn:230;fg=fn?fg/fn:230;fb=fn?fb/fn:230;
+ for(let k=0;k<S.length;k+=4)if(S[k+3]<0){S[k]=fr;S[k+1]=fg;S[k+2]=fb;S[k+3]=1}
+ const pw=v=>Math.pow(Math.min(1,v),g);
+ for(let y=0;y<h;y++){let gy=Math.max(0,Math.min(gh-1,(y+.5)/cs-.5)),y0=Math.floor(gy),y1=Math.min(gh-1,y0+1),fy=gy-y0;
+  for(let xx=0;xx<w;xx++){let i=(y*w+xx)*4;let gx=Math.max(0,Math.min(gw-1,(xx+.5)/cs-.5)),x0=Math.floor(gx),x1=Math.min(gw-1,x0+1),fx=gx-x0;
+   let k00=(y0*gw+x0)*4,k01=(y0*gw+x1)*4,k10=(y1*gw+x0)*4,k11=(y1*gw+x1)*4;
+   for(let ch=0;ch<3;ch++)pp[ch]=Math.max(40,(S[k00+ch]*(1-fx)+S[k01+ch]*fx)*(1-fy)+(S[k10+ch]*(1-fx)+S[k11+ch]*fx)*fy);
+   let r=pw(d[i]/pp[0]/t),gg=pw(d[i+1]/pp[1]/t),b=pw(d[i+2]/pp[2]/t);
+   if(mode==='clear'){let a=1-Math.min(r,gg,b);if(a<.02){d[i+3]=0;continue}
+    d[i]=255*(1-(1-r)/a);d[i+1]=255*(1-(1-gg)/a);d[i+2]=255*(1-(1-b)/a);d[i+3]=255*a*(d[i+3]/255)}
+   else if(mode==='paper'){d[i]=255*r*tc[0];d[i+1]=255*gg*tc[1];d[i+2]=255*b*tc[2]}
+   else{d[i]=255*r;d[i+1]=255*gg;d[i+2]=255*b}}}
  x.putImageData(id,0,0);return mode==='clear'?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.92)}
 function setFix(c){c=c.toUpperCase();$('fixColor').value=c;$('fixHex').value=c}
 function fixTargets(){if($('fixAll').checked)return imgs.slice();let o=chosen();if(o&&o.ref)return [imgById(o.ref)].filter(Boolean);if(o&&o.type!=='text')return null;return imgs[selectedImage]?[imgs[selectedImage]]:[]}
