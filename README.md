@@ -16,7 +16,7 @@
 - 작업은 쓰는 기기의 브라우저에만 남습니다. 다른 기기로 옮길 때는 '프로젝트 파일 백업' → '백업 파일 불러오기'를 쓰세요.
 
 ## 파일
-- `index.html` — 앱 전체
+- `index.html` — 앱 전체 (전시 정보의 주소·연락처는 따로 적으면 "주소: …", "연락처: …" 줄로 들어감)
 - `qrcode.js` — QR코드 생성 (Kazuhiko Arase, MIT 라이선스)
 - `sw.js` — 설치·오프라인용 서비스워커 (새 버전 올릴 때 CACHE 숫자 올리기)
 - `manifest.json`, `icon*.png`, `icon.svg`, `apple-touch-icon.png` — 앱 설치 정보와 아이콘

@@ -25,7 +25,7 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 .sheet.trifold,.sheet.accordion{min-height:430px}
 .sheet .fold{position:absolute;top:0;bottom:0;border-left:1px dashed #aaa;pointer-events:none;z-index:5;opacity:.5}
 .sheet .fold.f1{left:33.333%}.sheet .fold.f2{left:66.666%}
-.obj{position:absolute;cursor:move;user-select:none;touch-action:none;outline:1px dashed transparent;padding:2px;min-width:24px}.obj.selected{outline:1px dashed #6c7866}.obj img{display:block;pointer-events:none}.obj.text{white-space:pre-wrap;line-height:1.45;overflow:hidden}
+.obj{position:absolute;cursor:move;user-select:none;touch-action:none;outline:1px dashed transparent;padding:2px;min-width:24px}.obj.selected{outline:1px dashed #6c7866}.obj img{display:block;pointer-events:none}.obj.text{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45;overflow:hidden}
 .pages{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pagechip{padding:6px 9px;font-size:11px}.pagechip.active{background:#e5e9e1;border-color:#899481}
 #thumbs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.thumb{width:55px;height:55px;object-fit:cover;border:2px solid #ddd;border-radius:5px;cursor:pointer}.thumb.on{border-color:var(--accent)}
 .notice{background:#f6f5f0;border-radius:8px;padding:9px;font-size:10px;line-height:1.5;color:#666;margin-top:9px}
@@ -57,7 +57,8 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <label>전시 소개</label><textarea id="intro" rows="3">한 해의 시간과 마음을 붓끝에 담았습니다. 작품 하나하나에 깃든 여운을 함께 나눕니다.</textarea>
 <label>장소</label><input id="venue" value="돌담갤러리">
 <label>전시 기간</label><input id="dates" value="2026년 12월 23일 – 31일">
-<label>주소·연락처</label><input id="contact" placeholder="주소와 연락처">
+<label>주소</label><input id="address" placeholder="예: 서울시 종로구 ○○길 12">
+<label>연락처</label><input id="phone" placeholder="예: 010-1234-5678">
 <button style="width:100%;margin-top:7px" onclick="refreshInfo()">전시 정보로 현재 페이지 다시 구성</button>
 <div class="small">현재 페이지의 기본 문구를 위 정보로 새로 채웁니다. (사진은 유지)</div>
 <label>QR코드 연결 주소</label><input id="qrurl" placeholder="https://...">
@@ -114,9 +115,11 @@ const idbClear=()=>idbDo('readwrite',s=>s.clear());
 
 function el(type,content,x,y,w,h,extra={}){return {id:++uid,type,content,x,y,w,h,...extra}}
 function isFold(){let f=$('format').value;return f==='trifold'||f==='accordion'}
-function defaultElements(){let title=$('title').value,artist=$('artist').value,venue=$('venue').value,dates=$('dates').value,intro=$('intro').value,contact=$('contact').value,f=$('format').value;
+// 주소·연락처를 '주소: …', '연락처: …' 줄로 나눠 씁니다. 비어 있는 칸은 빼고 씁니다.
+function contactText(){let a=$('address').value.trim(),t=$('phone').value.trim();return [a&&'주소: '+a,t&&'연락처: '+t].filter(Boolean).join('\n')}
+function defaultElements(){let title=$('title').value,artist=$('artist').value,venue=$('venue').value,dates=$('dates').value,intro=$('intro').value,contact=contactText(),f=$('format').value;
 if(isFold())return [el('text','전시 안내\n'+dates+'\n'+venue+(contact?'\n'+contact:''),4,30,26,40,{fontSize:14,align:'center',auto:1}),el('text',artist+'\n\n'+intro,37,25,26,50,{fontSize:13,align:'center',auto:1}),el('text',title+'\n\n'+artist+'\n'+dates+'\n'+venue,70,24,26,52,{fontSize:19,align:'center',auto:1})];
-if(f==='card')return [el('text',artist,10,22,80,22,{fontSize:24,align:'center',auto:1}),el('text',[contact,venue].filter(Boolean).join('\n'),10,58,80,25,{fontSize:12,align:'center',auto:1})];
+if(f==='card')return [el('text',artist,10,22,80,22,{fontSize:24,align:'center',auto:1}),el('text',[venue,contact].filter(Boolean).join('\n'),10,58,80,25,{fontSize:12,align:'center',auto:1})];
 return [el('text',title,12,12,76,20,{fontSize:25,align:'center',auto:1}),el('text',intro,15,62,70,14,{fontSize:12,align:'center',auto:1}),el('text',artist+'\n'+dates+'\n'+venue+(contact?'\n'+contact:''),15,78,70,18,{fontSize:13,align:'center',auto:1})]}
 function current(){return pages[page]}
 function changeFormat(keep){let f=$('format').value;$('formatLabel').textContent=formats[f][0];if(!keep){pages=[{elements:defaultElements()}];page=0;selected=null}render()}
@@ -167,9 +170,10 @@ function makeQR(){let u=$('qrurl').value.trim();if(!u){alert('먼저 QR코드로
 try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];let q=qrcode(0,'M');q.addData(u);q.make();let data=q.createDataURL(8,2),c=$('canvas').getBoundingClientRect(),w=16,h=w*c.width/c.height;
 current().elements.push(el('image',data,100-w-4,100-h-4,w,h,{fit:'contain',qr:1}));selected=current().elements.at(-1).id;render();toast('QR코드를 넣었습니다. 끌어서 위치를 옮기세요.')}catch(e){alert('QR코드를 만들 수 없습니다. 주소가 너무 길지 않은지 확인해 주세요.')}}
 
-function state(){return {app:'ongyeol-studio-pro',v:1,format:$('format').value,bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,title:$('title').value,artist:$('artist').value,intro:$('intro').value,venue:$('venue').value,dates:$('dates').value,contact:$('contact').value,qrurl:$('qrurl').value,pages,imgs,page,uid}}
+function state(){return {app:'ongyeol-studio-pro',v:1,format:$('format').value,bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,title:$('title').value,artist:$('artist').value,intro:$('intro').value,venue:$('venue').value,dates:$('dates').value,address:$('address').value,phone:$('phone').value,qrurl:$('qrurl').value,pages,imgs,page,uid}}
 function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');
-['format','bg','ink','mood','font','title','artist','intro','venue','dates','contact','qrurl'].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
+['format','bg','ink','mood','font','title','artist','intro','venue','dates','address','phone','qrurl'].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
+if(typeof s.contact==='string'&&s.address===undefined){$('address').value=s.contact;$('phone').value=''} // 예전 저장본: 한 칸에 적은 주소·연락처는 '주소' 칸으로
 pages=s.pages.map(p=>({elements:(p.elements||[]).filter(o=>o&&(o.type==='text'||(o.type==='image'&&/^data:image\//.test(o.content))))}));
 imgs=(s.imgs||[]).filter(i=>i&&/^data:image\//.test(i.data));selectedImage=0;
 uid=Math.max(s.uid||0,...pages.flatMap(p=>p.elements.map(o=>o.id||0)));page=Math.min(s.page||0,pages.length-1);selected=null;updateThumbs();changeFormat(true)}
