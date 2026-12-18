@@ -34,7 +34,9 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 .obj.text.box{border:1px solid #b9b6cc;background:#fbfbfe;padding:0 .7em .6em}.obj.text.box .hd{background:#e9e8f3;border-bottom:1px solid #b9b6cc;margin:0 -.7em .6em;padding:.35em}
 .obj.work{display:flex;flex-direction:column}.obj .ph{flex:1;min-height:0;position:relative;overflow:hidden}.obj .ph img{width:100%;height:100%}
 .obj .ph.empty{border:1px dashed #b5b2a8;background:#f1efe9;display:flex;align-items:center;justify-content:center;color:#9a978e;font-size:11px;text-align:center;white-space:pre-wrap;line-height:1.4}
-.obj .cap{font-size:9px;text-align:right;line-height:1.3;padding-top:3px;white-space:pre-wrap;word-break:keep-all}
+.obj .cap{font-size:9px;text-align:right;line-height:1.3;padding-top:3px;white-space:nowrap;overflow:visible}
+.obj .unset{position:absolute;right:4px;top:4px;z-index:3;padding:3px 7px;font-size:11px;border-radius:6px;background:#fff;border:1px solid #b9b6ad;box-shadow:0 1px 4px #0002;cursor:pointer}.thumbw .del{position:absolute;left:2px;top:2px;width:17px;height:17px;padding:0;border-radius:50%;font-size:10px;line-height:15px;background:#fff;border:1px solid #bbb;cursor:pointer}
+.dragghost{position:fixed;z-index:60;width:70px;height:70px;object-fit:cover;border-radius:6px;box-shadow:0 6px 18px #0004;pointer-events:none;opacity:.9;transform:translate(-50%,-50%)}
 .obj .rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#5d6657;border:2px solid #fff;border-radius:3px;cursor:nwse-resize;touch-action:none;z-index:2}
 .pages{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pagechip{padding:6px 9px;font-size:11px}.pagechip.active{background:#e5e9e1;border-color:#899481}
 .drop{display:block;border:2px dashed #b8b4a8;border-radius:12px;background:#faf9f5;padding:18px 10px;text-align:center;cursor:pointer;margin:0 0 6px;color:#55534c;transition:.15s}.drop:hover,.drop.over{border-color:var(--accent);background:#eef1ea}.drop b{display:block;font-size:14px;color:#292820;margin:4px 0}.drop .ic{font-size:28px;line-height:1}.drop input{display:none}
@@ -100,10 +102,10 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <div class="row" style="margin-top:6px"><button class="primary" onclick="autoFill()">빈 틀에 자동 채우기</button><button onclick="removeThumb()">목록에서 빼기</button></div>
 <div class="row" style="margin-top:6px"><button onclick="insertImage()">사진 틀 추가</button><button onclick="addText()">텍스트 추가</button></div>
 <div class="notice" id="workBox" style="background:#f2f4ef"><b style="font-size:12px;color:#292820">작품 밑에 들어갈 이름</b> <span id="workHint">— 사진 틀을 누르면 적을 수 있습니다</span>
+<div class="row" style="margin-top:6px"><button onclick="unsetPhoto()">틀에서 사진 빼기</button><button onclick="removeSelected()">틀 삭제</button></div>
 <label>작품명</label><input id="workTitle" placeholder="예: 사랑, 물외유(物外遊)" oninput="editWork()" disabled>
 <label>작가명</label><input id="workArtist" placeholder="예: 최우 임규리" oninput="editWork()" disabled>
-<label>배치 (모든 작품 공통)</label><select id="capLayout" onchange="render()"><option value="1">한 줄 — 작품명  작가명</option><option value="2">두 줄 — 작품명 / 작가명</option></select>
-<div class="small" style="margin-top:4px">비운 칸은 빠집니다. 파일 이름을 '작품명_작가명.jpg'로 해 두면 올릴 때 자동으로 채워집니다.</div></div>
+<div class="small" style="margin-top:4px">작품명과 작가명은 한 줄로 들어가고, 길면 틀 폭에 맞게 글자가 작아집니다. 비운 칸은 빠집니다. 파일 이름을 '작품명_작가명.jpg'로 해 두면 올릴 때 자동으로 채워집니다.</div></div>
 <label>사진 배치 방식</label><select id="imageFit" onchange="fitSelected()"><option value="contain">전체 보이기</option><option value="cover">틀에 맞춰 채우기</option></select>
 <label>선택 요소 크기</label><input type="range" id="objSize" min="3" max="100" value="45" oninput="resizeSelected()">
 <label>글자 크기 (사진 틀은 캡션 크기)</label><input type="range" id="fontSize" min="6" max="72" value="16" oninput="fontSizeSelected()">
@@ -269,19 +271,23 @@ if(o.type==='text'){d.style.fontSize=(o.fontSize||16)+'px';d.style.textAlign=o.a
 else if(o.type==='work'){let ph=document.createElement('div'),s=srcOf(o);ph.className='ph';if(o.fill)ph.style.background=o.fill;
  if(s){let im=document.createElement('img');im.src=s;im.alt='';im.style.objectFit=o.fit||'contain';im.style.filter=filt(o);ph.appendChild(im)}
  else{ph.classList.add('empty');let sp=document.createElement('span');sp.textContent=o.ph||'사진 넣기';if(o.fill){sp.style.color='#bdbab2';ph.style.alignItems='flex-end';ph.style.paddingBottom='8%'}ph.appendChild(sp)}
- d.appendChild(ph);if(!o.noCap){let cp=document.createElement('div');cp.className='cap';cp.textContent=capText(o);cp.style.fontSize=(o.capSize||9)+'px';if(o.align)cp.style.textAlign=o.align;if(o.color)cp.style.color=o.color;d.appendChild(cp)}}
+ d.appendChild(ph);if(!o.noCap){let cp=document.createElement('div');cp.className='cap';cp.textContent=capText(o);cp.style.fontSize=(o.capFit||o.capSize||9)+'px';if(o.align)cp.style.textAlign=o.align;if(o.color)cp.style.color=o.color;d.appendChild(cp)}}
 else{let im=document.createElement('img');im.src=srcOf(o);im.alt='';im.style.width='100%';im.style.height='100%';im.style.objectFit=o.fit||'contain';if(o.qr)im.style.imageRendering='pixelated';im.style.filter=filt(o);d.appendChild(im)}
-if(editable){d.addEventListener('pointerdown',startDrag);if(isCur&&selected===o.id){let r=document.createElement('div');r.className='rz';r.title='끌어서 크기 조절';r.addEventListener('pointerdown',startResize);d.appendChild(r)}}
+if(editable){d.addEventListener('pointerdown',startDrag);if(isCur&&selected===o.id&&o.type==='work'&&srcOf(o)){let u=document.createElement('button');u.className='unset';u.textContent='✕ 사진 빼기';u.title='이 틀에서 사진만 뺍니다 (틀은 남음)';u.addEventListener('pointerdown',e=>e.stopPropagation());u.onclick=e=>{e.stopPropagation();unsetPhoto(o)};d.appendChild(u)}
+ if(isCur&&selected===o.id){let r=document.createElement('div');r.className='rz';r.title='끌어서 크기 조절';r.addEventListener('pointerdown',startResize);d.appendChild(r)}}
 c.appendChild(d)});
 let pw=panelWidths(Math.max(0,pages.indexOf(p)));if(pw){let W=formats[fmt()][2],acc=0;for(let k=0;k<pw.length-1;k++){acc+=pw[k];let l=document.createElement('div');l.className='fold';l.style.left=(acc/W*100)+'%';c.appendChild(l)}}}
 
+// 한 줄 캡션이 틀보다 길면 글자 크기를 줄여 맞춤 (최소 5px)
+function fitCaps(){document.querySelectorAll('#sheets .obj.work').forEach(d=>{let cp=d.querySelector('.cap'),pi=+d.closest('.sheet').dataset.page,o=pages[pi]&&pages[pi].elements.find(x=>x.id===+d.dataset.id);if(!cp||!o)return;
+ let base=o.capSize||9;cp.style.fontSize=base+'px';let avail=d.clientWidth-4,need=cp.scrollWidth;o.capFit=need>avail&&avail>0?Math.max(5,Math.floor(base*avail/need*10)/10):0;if(o.capFit)cp.style.fontSize=o.capFit+'px'})}
 function setIf(id,val){if($(id).value!==String(val))$(id).value=val}
 function render(){$('hex').value=$('bg').value.toUpperCase();let box=$('sheets'),kind=formats[fmt()][1];box.innerHTML='';
 shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetwrap '+kind+(i===page&&shownPages().length>1?' active':'');
  let hd=document.createElement('div');hd.className='sheethead';let b=document.createElement('b');b.textContent=pageName(i);let sz=document.createElement('span');sz.textContent=sizeText(i);hd.append(b,sz);w.appendChild(hd);
  let pn=panelNames(i);if(pn){let pw=panelWidths(i),bar=document.createElement('div');bar.className='panelbar';bar.style.gridTemplateColumns=pw.map(x=>x+'fr').join(' ');pn.forEach((n,k)=>{let sp=document.createElement('span');sp.textContent=n+' · '+mmText(pw[k])+'mm';bar.appendChild(sp)});w.appendChild(bar)}
  let sh=document.createElement('div');sh.dataset.page=i;w.appendChild(sh);box.appendChild(w);drawPage(sh,pages[i],true,i===page)});
-updatePages();
+fitCaps();updatePages();
 $('formatLabel').textContent=formats[fmt()][0]+' · '+sizeText(page);
 let o=chosen();
 if(o){setIf('editText',o.type==='text'?o.content:'');$('objSize').value=o.w;$('fontSize').value=o.type==='work'?(o.capSize||9):(o.fontSize||16);$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type!=='text')$('imageFit').value=o.fit||'contain';$('objColor').value=o.color||$('ink').value;$('alignSel').value=o.align||(o.type==='work'?'right':'left');$('boldBtn').classList.toggle('on',!!o.bold);$('boxBtn').classList.toggle('on',!!o.box)}
@@ -306,7 +312,7 @@ h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addE
 function nameParts(n){let b=n.replace(/\.[^.]+$/,'').trim(),i=b.indexOf('_');return i<0?[b,'']:[b.slice(0,i).trim(),b.slice(i+1).replace(/_+/g,' ').trim()]}
 // 예전 한 칸 캡션 '작품명  작가명' → 두 칸으로 나눔
 function splitCap(c){c=(c||'').trim();let m=c.match(/^(.*?)(?:\s{2,}|\n)([\s\S]*)$/);return m?[m[1].trim(),m[2].trim()]:[c,'']}
-function capText(o){if(o.wt===undefined&&o.caption){[o.wt,o.wa]=splitCap(o.caption)}let a=[o.wt||'',o.wa||''].map(x=>x.trim()).filter(Boolean);return a.join($('capLayout').value==='2'?'\n':'  ')}
+function capText(o){if(o.wt===undefined&&o.caption){[o.wt,o.wa]=splitCap(o.caption)}let a=[o.wt||'',o.wa||''].map(x=>x.trim()).filter(Boolean);return a.join('   ')}
 // 파일 이름에서 자동으로 채운 이름은 사진을 바꾸면 함께 바뀌고, 직접 적은 이름은 그대로 둠
 function nameWork(o,im){if(o.type==='work'&&!o.noCap&&(o.autoName||(!o.wt&&!o.wa&&!o.caption))){[o.wt,o.wa]=nameParts(im.name);o.autoName=1}}
 // 큰 사진은 긴 변 2400px로 줄여 저장 (A4 인쇄에 충분, 저장공간 절약)
@@ -314,7 +320,7 @@ function loadPhoto(file){return new Promise(ok=>{let r=new FileReader();r.onload
 let c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(/png|gif|webp/.test(file.type)?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9))};im.onerror=()=>ok(r.result);im.src=r.result};r.readAsDataURL(file)})}
 async function uploadImages(ev){let files=[...ev.target.files];ev.target.value='';await addFiles(files)}
 async function addFiles(files){files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return [];let added=[];for(let f of files){imgs.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,data:await loadPhoto(f)});added.push(imgs.at(-1))}selectedImage=imgs.length-1;updateThumbs();if(files.length)toast(`사진 ${files.length}장을 올렸습니다. '빈 틀에 자동 채우기'를 누르거나, 틀을 고른 뒤 사진을 누르세요.`);return added}
-function updateThumbs(){$('thumbs').innerHTML='';imgs.forEach((im,i)=>{let w=document.createElement('div'),x=document.createElement('img');w.className='thumbw';w.dataset.id=im.id;x.src=im.data;x.className='thumb'+(i===selectedImage?' on':'');x.title=im.name;x.onclick=()=>pickThumb(i);x.draggable=true;x.ondragstart=e=>{e.dataTransfer.setData('text/x-ongyeol-img',im.id);e.dataTransfer.effectAllowed='copy'};w.appendChild(x);$('thumbs').appendChild(w)});markUsed()}
+function updateThumbs(){$('thumbs').innerHTML='';imgs.forEach((im,i)=>{let w=document.createElement('div'),x=document.createElement('img');w.className='thumbw';w.dataset.id=im.id;x.src=im.data;x.className='thumb'+(i===selectedImage?' on':'');x.title=im.name;x.draggable=false;x.addEventListener('pointerdown',e=>thumbDown(e,i));let del=document.createElement('button');del.className='del';del.textContent='✕';del.title='목록에서 지우기';del.onclick=e=>{e.stopPropagation();selectedImage=i;removeThumb()};w.append(x,del);$('thumbs').appendChild(w)});markUsed()}
 function markUsed(){let used=new Set(pages.flatMap(p=>p.elements.map(o=>o.ref)));let u=imgs.filter(i=>used.has(i.id)).length;$('photoCount').textContent=imgs.length?`올린 사진 ${imgs.length}장 · 리플릿에 넣은 사진 ${u}장 · 남은 사진 ${imgs.length-u}장`:'올린 사진 없음';document.querySelectorAll('#thumbs .thumbw').forEach(w=>w.classList.toggle('used',used.has(w.dataset.id)))}
 function pickThumb(i){selectedImage=i;let im=imgs[i],o=chosen();
 if(o&&o.type==='work'){o.ref=im.id;o.content='';nameWork(o,im);toast('선택한 틀에 넣었습니다.')}
@@ -365,6 +371,15 @@ async function fixBg(mode){let list=fixTargets();
 // 강도를 바꾸면, 이미 교정한 사진에 같은 방식으로 다시 적용
 async function refix(){let list=(fixTargets()||[]).filter(i=>i.fix);if(!list.length)return;let st=+$('fixStrength').value;
  for(let im of list){try{im.data=await bgCorrect(im.orig,im.fix.mode,st,hexRgb(im.fix.color||'#FFFFFF'));im.fix.strength=st}catch(e){}}updateThumbs();render()}
+// 목록 사진을 마우스·손가락으로 끌어 면 위 틀에 넣기 (짧게 누르면 선택)
+function thumbDown(e,i){if(e.button>0)return;e.preventDefault();let im=imgs[i],sx=e.clientX,sy=e.clientY,ghost=null,over=null,t=e.currentTarget;t.setPointerCapture(e.pointerId);
+ const target=(x,y)=>{let el=document.elementFromPoint(x,y);if(!el)return null;let sh=el.closest('#sheets .sheet');if(!sh)return null;return {sh,ob:el.closest('.obj.work,.obj.image')}};
+ function move(ev){if(!ghost){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;ghost=document.createElement('img');ghost.src=im.data;ghost.className='dragghost';document.body.appendChild(ghost)}
+  ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';let tg=target(ev.clientX,ev.clientY);clearOver();if(tg){tg.sh.classList.add('dropping');if(tg.ob)tg.ob.classList.add('dropok')}}
+ function up(ev){t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up);
+  if(!ghost){if(ev.type==='pointerup')pickThumb(i);return}ghost.remove();clearOver();if(ev.type!=='pointerup')return;let tg=target(ev.clientX,ev.clientY);if(!tg){toast('리플릿의 틀 위에 놓아 주세요.');return}
+  dropImgs(tg.sh,tg.ob,[im],ev.clientX,ev.clientY);selectedImage=i;updateThumbs();render()}
+ t.addEventListener('pointermove',move);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}
 function removeThumb(){let im=imgs[selectedImage];if(!im)return;if(!confirm(`'${im.name}'을(를) 목록에서 뺄까요? 이 사진이 들어간 틀은 비워집니다.`))return;
 pages.forEach(p=>p.elements.forEach(o=>{if(o.ref===im.id){o.ref='';if(o.type==='image')o.dead=1}}));pages.forEach(p=>p.elements=p.elements.filter(o=>!o.dead));imgs.splice(selectedImage,1);selectedImage=Math.max(0,selectedImage-1);updateThumbs();render()}
 function insertImage(){let im=imgs[selectedImage];current().elements.push(frame(30,30,20,30,{ref:im?im.id:'',wt:im?nameParts(im.name)[0]:'',wa:im?nameParts(im.name)[1]:'',autoName:im?1:0,fit:$('imageFit').value}));selected=current().elements.at(-1).id;render()}
@@ -385,12 +400,13 @@ sheetsBox.addEventListener('dragleave',e=>{if(!sheetsBox.contains(e.relatedTarge
 sheetsBox.addEventListener('drop',async e=>{let sh=e.target.closest('.sheet');clearOver();lastOver=null;if(!sh)return;e.preventDefault();
  let pi=+sh.dataset.page,ob=e.target.closest('.obj.work,.obj.image'),list=[];
  let id=e.dataTransfer.getData('text/x-ongyeol-img');if(id){let im=imgById(id);if(im)list=[im]}else if(e.dataTransfer.files.length)list=await addFiles([...e.dataTransfer.files]);
- if(!list.length)return;page=pi;
- let o=ob&&pages[pi].elements.find(x=>x.id===+ob.dataset.id);
+  if(!list.length)return;
+ dropImgs(sh,ob,list,e.clientX,e.clientY);updateThumbs();render()});
+// 틀 위에 놓으면 그 틀에(이미 있던 사진은 바뀜), 빈 곳이면 놓은 자리에 새 틀
+function dropImgs(sh,ob,list,cx,cy){let pi=+sh.dataset.page;page=pi;let o=ob&&pages[pi].elements.find(x=>x.id===+ob.dataset.id);
  if(o&&!o.qr){putIn(o,list[0]);selected=o.id;list=list.slice(1)}
- // 빈 곳에 놓으면 놓은 자리에 새 틀(여러 장이면 조금씩 비켜서)
- let r=sh.getBoundingClientRect();list.forEach((im,k)=>{let x=(e.clientX-r.left)/r.width*100-7+k*3,y=(e.clientY-r.top)/r.height*100-12+k*3;let f=frame(Math.max(0,x),Math.max(0,y),14,24,{fit:$('imageFit').value});putIn(f,im);pages[pi].elements.push(f);selected=f.id});
- updateThumbs();render();toast('사진을 넣었습니다. 끌어서 위치를, 모서리 ■로 크기를 바꾸세요.')});
+ let r=sh.getBoundingClientRect();list.forEach((im,k)=>{let x=(cx-r.left)/r.width*100-7+k*3,y=(cy-r.top)/r.height*100-12+k*3;let f=frame(Math.max(0,x),Math.max(0,y),14,24,{fit:$('imageFit').value});putIn(f,im);pages[pi].elements.push(f);selected=f.id});
+ toast('사진을 넣었습니다. 잘못 넣었으면 \'✕ 사진 빼기\'를 누르세요.')}
 
 // 상자·면 밖에 잘못 놓아도 브라우저가 사진을 열며 스튜디오를 떠나지 않게
 ['dragover','drop'].forEach(t=>window.addEventListener(t,e=>{if(!e.defaultPrevented)e.preventDefault()}));
@@ -406,6 +422,7 @@ function fitSelected(){let o=chosen();if(o&&o.type!=='text'){o.fit=$('imageFit')
 function rotateSelected(){let o=chosen();if(o){o.rotation=+$('rotation').value;render()}}
 function opacitySelected(){let o=chosen();if(o){o.opacity=+$('opacity').value;render()}}
 function editSelectedText(){let o=chosen();if(!o)return;if(o.type==='text'){o.content=$('editText').value;o.auto=0}else return;render()}
+function unsetPhoto(o){o=o||chosen();if(!o||o.type==='text')return;if(o.type==='image'&&!o.ref){removeSelected();return}o.ref='';o.content='';if(o.autoName){o.wt='';o.wa='';o.autoName=0}updateThumbs();render();toast('사진을 뺐습니다. 다른 사진을 끌어다 넣거나, 틀째 지우려면 \'틀 삭제\'를 누르세요.')}
 function editWork(){let o=chosen();if(!o||o.type!=='work')return;o.wt=$('workTitle').value;o.wa=$('workArtist').value;o.caption='';o.autoName=0;render()}
 function filterSelected(){let o=chosen();if(o&&o.type!=='text'){o.brightness=+$('brightness').value;o.contrast=+$('contrast').value;o.saturate=+$('saturate').value;render()}}
 function removeSelected(){if(selected===null)return;current().elements=current().elements.filter(o=>o.id!==selected);selected=null;render()}
@@ -423,10 +440,10 @@ try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];let q=qrcode(0,'M');
 current().elements.push(el('image',data,100-w-4,100-h-4,w,h,{fit:'contain',qr:1}));selected=current().elements.at(-1).id;render();toast('QR코드를 넣었습니다. 끌어서 위치를 옮기세요.')}catch(e){alert('QR코드를 만들 수 없습니다. 주소가 너무 길지 않은지 확인해 주세요.')}}
 
 /* ───── 저장·불러오기 ───── */
-function state(){let s={app:'ongyeol-studio-pro',v:4,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,inset:$('inset').value,capLayout:$('capLayout').value,pages,imgs,page,uid};INFO.forEach(k=>s[k]=$(k).value);return s}
+function state(){let s={app:'ongyeol-studio-pro',v:4,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,inset:$('inset').value,pages,imgs,page,uid};INFO.forEach(k=>s[k]=$(k).value);return s}
 const okData=s=>typeof s==='string'&&/^data:image\//.test(s);
 function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');
-['format','bg','ink','mood','font','qrurl','inset','capLayout',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
+['format','bg','ink','mood','font','qrurl','inset',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
 if((s.v||1)<4)$('inset').value='2'; // 예전 기본(3mm)으로 저장된 작업은 새 기본 2mm로
 if((s.v||1)<3&&/^#fffefc$/i.test(s.bg||'')){$('bg').value='#FFFFFF'} // 예전 기본 바탕(웜화이트)은 흰색으로
 if(typeof s.contact==='string'&&s.address===undefined){$('address').value=s.contact;$('phone').value=''} // 예전 저장본: 한 칸에 적은 주소·연락처는 '주소' 칸으로
