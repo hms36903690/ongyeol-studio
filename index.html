@@ -36,6 +36,8 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 .sheet .guide{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:700 7cqw/1 Arial,"Noto Sans KR",sans-serif;color:#000;opacity:.06;letter-spacing:.2em;pointer-events:none;user-select:none}
 .sheet .fold{position:absolute;top:0;bottom:0;border-left:1.5px dashed #8d8a80;pointer-events:none;z-index:500;opacity:.75}
 .obj{position:absolute;cursor:move;user-select:none;-webkit-user-select:none;touch-action:none;outline:1px dashed transparent;padding:2px;min-width:12px}.obj.selected{outline:1px dashed #6c7866;outline-offset:1px}.obj img{display:block;pointer-events:none}
+.obj.text .tx .ln{min-height:1.45em}.obj.text .tx .ln.hang{padding-left:1.15em;text-indent:-1.15em}
+#alignQuick{display:none;gap:3px;align-items:center;margin-left:6px;padding-left:8px;border-left:1px solid #cfccc3}#alignQuick.show{display:inline-flex}#alignQuick button{padding:7px 10px}#alignQuick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .obj.text .tx,.obj.text .hd{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45}
 .obj.text .hd{font-weight:700;text-align:center;font-size:1.15em;margin-bottom:.45em}
 .obj.text.box{border:1px solid #b9b6cc;background:#fbfbfe;padding:0 .7em .6em}.obj.text.box .hd{background:#e9e8f3;border-bottom:1px solid #b9b6cc;margin:0 -.7em .6em;padding:.35em}
@@ -172,7 +174,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <button style="width:100%;margin-top:9px" onclick="wipeStudio()">스튜디오 저장 데이터 모두 지우기</button></div>
 </div>
 </aside>
-<section class="stage"><div class="stagebar"><b id="formatLabel">3단 리플릿</b><span class="quick"><button class="primary" onclick="addText()">＋ 글자 추가</button><button onclick="insertImage()">＋ 사진 틀 추가</button></span><span>빈 곳을 두 번 누르면 그 자리에 글자 추가 · 끌어서 이동 · 모서리 ■ 끌어서 크기 · 방향키로 미세 이동 · Delete 키로 삭제 · 녹색 테두리가 지금 편집 중인 면</span></div>
+<section class="stage"><div class="stagebar"><b id="formatLabel">3단 리플릿</b><span class="quick"><button class="primary" onclick="addText()">＋ 글자 추가</button><button onclick="insertImage()">＋ 사진 틀 추가</button><span id="alignQuick"><span style="font-size:11px">글 정렬</span><button data-a="left" onclick="setAlign('left')" title="줄 앞(왼쪽)에 맞춤">⇤ 앞으로</button><button data-a="center" onclick="setAlign('center')" title="가운데 맞춤">가운데</button><button data-a="right" onclick="setAlign('right')" title="줄 끝(오른쪽)에 맞춤">끝으로 ⇥</button></span></span><span>빈 곳을 두 번 누르면 그 자리에 글자 추가 · 끌어서 이동 · 모서리 ■ 끌어서 크기 · 방향키로 미세 이동 · Delete 키로 삭제 · 녹색 테두리가 지금 편집 중인 면</span></div>
 <div id="sheets" aria-label="디자인 미리보기"></div><div id="pages2" class="pages"></div></section>
 </main>
 <div id="printHelp" class="modal" hidden><div class="modalbox">
@@ -424,7 +426,9 @@ if(o.type==='shape'){d.style.fontSize='12px';if(o.kind==='line'){d.style.borderT
 else if(o.type==='text'){d.style.fontSize=(o.fontSize||16)+'px';d.style.textAlign=o.align||'left';if(o.color)d.style.color=o.color;if(o.bold)d.style.fontWeight=700;if(o.ff&&FF[o.ff])d.style.fontFamily=FF[o.ff];
  if(o.bg||o.border){if(o.bg)d.style.background=o.bg;d.style.padding='.35em .7em';d.style.display='flex';d.style.flexDirection='column';d.style.justifyContent='center'}deco();
  let body=o.content||'';if(o.head){let i=body.indexOf('\n'),h=document.createElement('div');h.className='hd';h.textContent=i<0?body:body.slice(0,i);d.appendChild(h);body=i<0?'':body.slice(i+1)}
- let t=document.createElement('div');t.className='tx';t.textContent=body;d.appendChild(t)}
+ let t=document.createElement('div');t.className='tx';let left=(o.align||'left')==='left';
+ // 줄마다 나눠 넣음. 앞으로 정렬일 때 ○·•·- 등으로 시작하는 줄은 다음 줄로 넘어간 글이 기호 뒤 글자와 같은 자리에서 시작(내어쓰기)
+ body.split('\n').forEach(line=>{let l=document.createElement('div');l.className='ln'+(left&&/^\s*[○●◎•·∙\-–※▪◦◇◆□■★☆▶►▷]/.test(line)?' hang':'');l.textContent=line;t.appendChild(l)});d.appendChild(t)}
 else if(o.type==='work'){let ph=document.createElement('div'),s=srcOf(o);ph.className='ph';if(o.fill)ph.style.background=o.fill;if(o.round){ph.style.borderRadius='50%'}
  if(s){let im=document.createElement('img');im.src=s;im.alt='';im.style.objectFit=o.fit||'contain';im.style.filter=filt(o);ph.appendChild(im)}
  else{ph.classList.add('empty');let sp=document.createElement('span');sp.textContent=o.ph||'사진 넣기';if(o.fill){sp.style.color='#bdbab2';ph.style.alignItems='flex-end';ph.style.paddingBottom='8%'}ph.appendChild(sp)}
@@ -480,6 +484,7 @@ shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetw
 fitCaps();updatePages();
 $('formatLabel').textContent=formats[fmt()][0]+' · '+sizeText(page);
 let o=chosen();
+{let q=$('alignQuick'),isT=o&&o.type==='text'&&!o.fixed;q.classList.toggle('show',!!isT);if(isT)q.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a===(o.align||'left')))}
 $('editText').readOnly=!!(o&&o.fixed);$('editText').title=o&&o.fixed?'발행일은 전시 정보 탭에서 고칩니다':'';
 if(o){setIf('editText',o.type==='text'?o.content:'');$('objSize').value=o.w;$('fontSize').value=o.type==='work'?(o.capSize||9):(o.fontSize||16);$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type!=='text')$('imageFit').value=o.fit||'contain';$('objColor').value=o.color||$('ink').value;$('alignSel').value=o.align||'left';$('boldBtn').classList.toggle('on',!!o.bold);$('boxBtn').classList.toggle('on',!!o.box);$('ffSel').value=o.ff||'';$('borderSel').value=o.border||'';$('radius').value=o.radius||0;$('objBg').value=/^#[0-9a-f]{6}$/i.test(o.bg||o.fill||'')?(o.bg||o.fill):'#ffffff';$('roundBtn').classList.toggle('on',!!o.round);$('roundBtn').style.display=o.type==='work'?'':'none'}
 else{setIf('editText','');$('boldBtn').classList.remove('on');$('boxBtn').classList.remove('on')}
@@ -680,6 +685,7 @@ function setProp(k,v){let o=chosen();if(!o)return;if(v===''||v===0)delete o[k];e
 function bgSelected(none){let o=chosen();if(!o)return;let c=$('objBg').value;if(o.type==='shape'){if(!none)o.fill=c;else o.fill='transparent'}else if(o.type==='text'){if(none)delete o.bg;else o.bg=c;o.tpl=0}else if(o.type==='work'){if(none)delete o.fill;else o.fill=c}render()}
 function toggleRound(){let o=chosen();if(!o||o.type!=='work'){toast('사진 틀을 먼저 고르세요.');return}o.round=o.round?0:1;if(o.round)o.fit='cover';render()}
 function alignSelected(){let o=chosen();if(o){o.align=$('alignSel').value;render()}}
+function setAlign(a){let o=chosen();if(!o||o.type!=='text')return;o.align=a;o.tpl=0;render()}
 function toggleSel(k){let o=chosen();if(o&&o.type==='text'){o[k]=o[k]?0:1;render()}}
 function fitSelected(){let o=chosen();if(o&&o.type!=='text'){o.fit=$('imageFit').value;render()}}
 function rotateSelected(){let o=chosen();if(o){o.rotation=+$('rotation').value;render()}}
