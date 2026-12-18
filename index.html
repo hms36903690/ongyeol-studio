@@ -51,13 +51,13 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 </style>
 <style id="pageStyle"></style></head>
 <body>
-<header><div><div class="brand">ONGYEOL STUDIO PRO</div><div class="tag">전시 리플릿 · 작품집 · 초대장 · 포스터 · 명함 디자인 스튜디오</div></div>
+<header><div><div class="brand">ONGYEOL STUDIO PRO</div><div class="tag">전시 리플릿 · 팜플릿 · 포스터 · 초대장 디자인 스튜디오</div></div>
 <div class="toolbar"><button id="installBtn" class="primary" onclick="installApp()" hidden>⬇ 바탕화면에 설치</button><button onclick="saveLocal()">작업 저장</button><button onclick="loadLocal()">불러오기</button><button onclick="downloadProject()">프로젝트 백업</button><button class="primary" onclick="printAll()">인쇄 / PDF</button></div></header>
 <main>
 <section class="panel left">
 <h2>① 문서와 디자인</h2>
 <div class="section"><label>제작 형식</label><select id="format" onchange="changeFormat()">
-<option value="trifold">A4 3단 접이식 리플릿 (앞·뒤)</option><option value="a5">A5 노트형 작품집 (펼치면 A4)</option><option value="a4">A4 노트형 작품집 (펼치면 A3)</option><option value="pa4">A4 책자 팜플릿 (A3 반 접기)</option><option value="pa5">A5 책자 팜플릿 (A4 반 접기)</option><option value="accordion">병풍형 리플릿</option><option value="poster">전시 포스터</option><option value="invite">전시 초대장</option><option value="card">작가 명함</option></select>
+<option value="trifold">A4 3단 접이식 리플릿 (앞·뒤)</option><option value="pa4">A4 책자 팜플릿 (A3 반 접기)</option><option value="pa5">A5 책자 팜플릿 (A4 반 접기)</option><option value="poster">전시 포스터</option><option value="invite">전시 초대장</option></select>
 <label>디자인 분위기</label><select id="mood" onchange="suggestDesign()"><option value="classic">전통·단아함</option><option value="minimal">여백 중심 미니멀</option><option value="gallery">현대 갤러리</option><option value="ink">수묵·동양미</option></select>
 <label>바탕색</label><div class="row"><input id="bg" type="color" value="#FFFFFF" oninput="render()"><input id="hex" value="#FFFFFF" maxlength="7" onchange="hexChange()"></div>
 <div class="swatches"><button onclick="setBg('#FFFFFF')">순백 (기본)</button><button onclick="setBg('#FFFEFC')">웜화이트</button><button onclick="setBg('#FFFEF9')">연아이보리</button><button onclick="setBg('#F8F7F3')">밝은 미색</button><button onclick="setBg('#F5F7F4')">연한 회백</button></div>
@@ -507,6 +507,8 @@ current().elements.push(el('image',data,100-w-4,100-h-4,w,h,{fit:'contain',qr:1}
 function state(){let s={app:'ongyeol-studio-pro',v:4,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,inset:$('inset').value,pages,imgs,page,uid};INFO.forEach(k=>s[k]=$(k).value);return s}
 const okData=s=>typeof s==='string'&&/^data:image\//.test(s);
 function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');
+// 없앤 형식으로 저장된 작업은 가까운 형식으로 (노트형→같은 크기 팜플릿, 병풍형→3단, 명함→초대장)
+const MOVED={a4:'pa4',a5:'pa5',accordion:'trifold',card:'invite'};if(MOVED[s.format])s.format=MOVED[s.format];
 ['format','bg','ink','mood','font','qrurl','inset',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
 if((s.v||1)<4)$('inset').value='2'; // 예전 기본(3mm)으로 저장된 작업은 새 기본 2mm로
 if((s.v||1)<3&&/^#fffefc$/i.test(s.bg||'')){$('bg').value='#FFFFFF'} // 예전 기본 바탕(웜화이트)은 흰색으로
