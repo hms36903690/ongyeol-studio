@@ -143,6 +143,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <label>글자 모양</label><div class="row"><input type="color" id="objColor" oninput="colorSelected()" title="글자 색"><button id="boldBtn" onclick="toggleSel('bold')">굵게</button><select id="alignSel" onchange="alignSelected()"><option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option></select></div>
 <label>추가하기</label><div class="row"><button onclick="insertImage()">사진 틀</button><button onclick="addText()">글자</button></div>
 <select id="decoSel" onchange="addDeco(this.value)"><option value="">— 골라서 추가 —</option><optgroup label="전시 정보 글 (전시 정보에서 고치면 함께 바뀜)"><option value="i-title">전시 제목</option><option value="i-org">단체·작가명</option><option value="i-info">전시 안내 (기간·장소·주소·연락처)</option><option value="i-greet">인사말</option><option value="i-hist">연혁</option><option value="i-pub">발행일 · 디자인·제작</option></optgroup><optgroup label="꾸미기"><option value="heading">큰 제목 (두 줄)</option><option value="pill">알약 라벨 (색 바탕 글씨)</option><option value="badge">동그라미 배지 (점선 테두리)</option><option value="bubble">말풍선 상자 (색 바탕 글 상자)</option><option value="rect">색 배경 (사각형)</option><option value="round">동그란 사진 틀</option><option value="dash">구분선 (점선)</option><option value="line">구분선 (실선)</option></optgroup></select>
+<label>다른 면으로 보내기</label><select id="moveTo" onchange="moveToPage(this.value)"><option value="">— 보낼 면 고르기 —</option></select>
 <div class="row" style="margin-top:8px"><button onclick="bringFront()">맨 앞으로</button><button onclick="sendBack()">맨 뒤로</button><button onclick="removeSelected()">삭제</button></div>
 <div class="adv section"><h2>세부 꾸미기</h2>
 <label>사진 배치 방식</label><select id="imageFit" onchange="fitSelected()"><option value="contain">전체 보이기</option><option value="cover">틀에 맞춰 채우기</option></select>
@@ -461,9 +462,23 @@ markUsed()}
 function startDrag(e){if(e.target.classList.contains('rz'))return;if(curTab!=='photo'&&curTab!=='edit')showTab('edit');let t=e.currentTarget,id=+t.dataset.id,pi=+t.closest('.sheet').dataset.page,o=pages[pi].elements.find(x=>x.id===id);if(!o)return;
 if(selected!==id||page!==pi){page=pi;selected=id;render();t=document.querySelector(`#sheets .sheet[data-page="${pi}"] [data-id="${id}"]`)}
 let capF=e.target.closest&&e.target.closest('[data-f]'),capField=o.type==='work'&&capF?capF.dataset.f:'';
-let rect=t.closest('.sheet').getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;t.setPointerCapture(e.pointerId);
-function move(ev){o.x=Math.max(-o.w+3,Math.min(97,ox+(ev.clientX-sx)/rect.width*100));o.y=Math.max(-o.h+3,Math.min(97,oy+(ev.clientY-sy)/rect.height*100));t.style.left=o.x+'%';t.style.top=o.y+'%'}
-function up(ev){if(capField&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5){showTab('edit');let f=$(capField);setTimeout(()=>{f.focus();f.select()},0)}t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up)}
+let home=t.closest('.sheet'),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y,tr=t.getBoundingClientRect(),gx=sx-tr.left,gy=sy-tr.top,ghost=null,over=null,scy=scrollY;t.setPointerCapture(e.pointerId);
+// 다른 면 위로 끌고 가면 그 면으로 옮김 (앞면↔뒷면, 팜플릿의 어느 면이든)
+const sheetAt=(x,y)=>document.elementsFromPoint(x,y).find(n=>n.classList&&n.classList.contains('sheet')&&n.parentElement&&n.closest('#sheets'));
+function showGhost(on,ev){if(on&&!ghost){ghost=t.cloneNode(true);let a=[t,...t.querySelectorAll('*')],b=[ghost,...ghost.querySelectorAll('*')];a.forEach((n,k)=>{b[k].style.fontSize=getComputedStyle(n).fontSize});
+  Object.assign(ghost.style,{position:'fixed',left:0,top:0,width:tr.width+'px',height:tr.height+'px',opacity:.85,zIndex:60,pointerEvents:'none',outline:'2px dashed #5d6657',background:getComputedStyle(home).backgroundColor,fontFamily:getComputedStyle(t).fontFamily,color:getComputedStyle(t).color,transform:'none'});document.body.appendChild(ghost);t.style.visibility='hidden'}
+ if(!on&&ghost){ghost.remove();ghost=null;t.style.visibility=''}
+ if(ghost){ghost.style.left=(ev.clientX-gx)+'px';ghost.style.top=(ev.clientY-gy)+'px'}}
+function move(ev){let rect=home.getBoundingClientRect(),dy=scrollY-scy;
+ o.x=Math.max(-o.w+3,Math.min(97,ox+(ev.clientX-sx)/rect.width*100));o.y=Math.max(-o.h+3,Math.min(97,oy+(ev.clientY-sy+dy)/rect.height*100));t.style.left=o.x+'%';t.style.top=o.y+'%';
+ let sh=sheetAt(ev.clientX,ev.clientY);if(over&&over!==sh)over.classList.remove('dropping');over=sh&&sh!==home?sh:null;if(over)over.classList.add('dropping');showGhost(!!over,ev);
+ // 화면 끝으로 끌면 위아래로 저절로 넘어감
+ if(ev.clientY<70)scrollBy(0,-18);else if(ev.clientY>innerHeight-50)scrollBy(0,18)}
+function up(ev){let target=over;showGhost(false);if(over)over.classList.remove('dropping');
+ if(target&&ev.type==='pointerup'){let ti=+target.dataset.page,r2=target.getBoundingClientRect();o.x=ox;o.y=oy;
+  pages[pi].elements=pages[pi].elements.filter(x=>x!==o);o.x=Math.max(-o.w+3,Math.min(97,(ev.clientX-gx-r2.left)/r2.width*100));o.y=Math.max(-o.h+3,Math.min(97,(ev.clientY-gy-r2.top)/r2.height*100));
+  pages[ti].elements.push(o);page=ti;selected=o.id;render();toast('옮겼습니다 → '+pageName(ti))}
+ if(capField&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5){showTab('edit');let f=$(capField);setTimeout(()=>{f.focus();f.select()},0)}t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up)}
 t.addEventListener('pointermove',move);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);e.preventDefault();e.stopPropagation()}
 function startResize(e){let h=e.currentTarget,d=h.parentElement,o=chosen();if(!o)return;let rect=d.closest('.sheet').getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ow=o.w,oh=o.h;h.setPointerCapture(e.pointerId);
 function move(ev){o.w=Math.max(3,ow+(ev.clientX-sx)/rect.width*100);o.h=Math.max(2,oh+(ev.clientY-sy)/rect.height*100);d.style.width=o.w+'%';d.style.height=o.h+'%'}
@@ -643,7 +658,9 @@ function duplicatePage(){let cp=JSON.parse(JSON.stringify(current()));cp.element
 function resetPage(){let d=defaultPages()[page];if(!d){alert('이 면에는 기본 틀이 없습니다.');return}if(!confirm(pageName(page)+'을(를) 새 기본 틀로 바꿀까요? 이 면에 넣은 사진 배치·문구는 기본 틀로 바뀝니다. (올린 사진 목록은 그대로)'))return;pages[page]=d;selected=null;syncInfo();render();toast('새 기본 틀로 바꿨습니다.')}
 function deletePage(){if(pages.length===1){alert('마지막 페이지는 삭제할 수 없습니다.');return}if(!confirm(pageName(page)+'을(를) 삭제할까요?'))return;pages.splice(page,1);page=Math.max(0,page-1);selected=null;render()}
 const pageName=i=>sideNames()[i]||(i+1)+'쪽';
-function updatePages(){let h='';pages.forEach((p,i)=>h+=`<button class="pagechip ${i===page?'active':''}" onclick="goPage(${i})">${pageName(i)}</button>`);$('pages').innerHTML=h;$('pages2').innerHTML=h}
+function moveToPage(v){$('moveTo').value='';if(v==='')return;let o=chosen(),ti=+v;if(!o){alert('옮길 작품이나 글을 먼저 누르세요.');return}if(ti===page)return;
+ current().elements=current().elements.filter(x=>x!==o);pages[ti].elements.push(o);page=ti;selected=o.id;render();toast('옮겼습니다 → '+pageName(ti));let sh=document.querySelector(`#sheets .sheet[data-page="${ti}"]`);if(sh)sh.scrollIntoView({block:'center',behavior:'smooth'})}
+function updatePages(){let mv=$('moveTo');if(mv){mv.innerHTML='<option value="">— 보낼 면 고르기 —</option>'+pages.map((p,i)=>i===page?'':`<option value="${i}">${pageName(i)}</option>`).join('')}let h='';pages.forEach((p,i)=>h+=`<button class="pagechip ${i===page?'active':''}" onclick="goPage(${i})">${pageName(i)}</button>`);$('pages').innerHTML=h;$('pages2').innerHTML=h}
 function goPage(n){page=n;selected=null;render();let w=document.querySelector(`#sheets .sheet[data-page="${n}"]`);if(w)w.closest('.sheetwrap').scrollIntoView({behavior:'smooth',block:'center'})}
 function suggestDesign(){let m=$('mood').value,s={minimal:['#FFFFFF','#282720','sans'],classic:['#FFFFFF','#39352D','serif'],gallery:['#FFFFFF','#202020','sans'],ink:['#FFFFFF','#292820','cursive']}[m];$('ink').value=s[1];$('font').value=s[2];setBg(s[0]);toast('선택한 분위기에 어울리는 글자색과 글꼴을 적용했습니다. (바탕은 흰색 유지)')}
 function makeQR(){let u=$('qrurl').value.trim();if(!u){alert('먼저 QR코드로 연결할 주소를 입력하세요.');return}
