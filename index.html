@@ -48,12 +48,14 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 .pages{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pagechip{padding:6px 9px;font-size:11px}.pagechip.active{background:#e5e9e1;border-color:#899481}
 .drop{display:block;border:2px dashed #b8b4a8;border-radius:12px;background:#faf9f5;padding:18px 10px;text-align:center;cursor:pointer;margin:0 0 6px;color:#55534c;transition:.15s}.drop:hover,.drop.over{border-color:var(--accent);background:#eef1ea}.drop b{display:block;font-size:14px;color:#292820;margin:4px 0}.drop .ic{font-size:28px;line-height:1}.drop input{display:none}
 .photocount{font-size:11px;color:#55534c;margin:6px 0 2px}.sheet.dropping{outline:3px dashed var(--accent);outline-offset:3px}.obj.dropok{outline:3px solid var(--accent)!important}
-#thumbs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;max-height:300px;overflow:auto}.thumb{cursor:grab}.thumbw{position:relative}.thumb{width:55px;height:55px;object-fit:cover;border:2px solid #ddd;border-radius:5px;cursor:pointer;display:block}.thumb.on{border-color:var(--accent)}.thumbw.used:after{content:"✓";position:absolute;right:3px;top:2px;background:#5d6657;color:#fff;border-radius:50%;width:15px;height:15px;font-size:10px;text-align:center;line-height:15px}
+#thumbs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;max-height:300px;overflow:auto}.thumb{cursor:grab}.thumbw{position:relative}.thumb{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .12s}.thumb.lift{transform:scale(1.15);box-shadow:0 4px 12px #0004}
+.thumb{width:55px;height:55px;object-fit:cover;border:2px solid #ddd;border-radius:5px;cursor:pointer;display:block}.thumb.on{border-color:var(--accent)}.thumbw.used:after{content:"✓";position:absolute;right:3px;top:2px;background:#5d6657;color:#fff;border-radius:50%;width:15px;height:15px;font-size:10px;text-align:center;line-height:15px}
 .notice{background:#f6f5f0;border-radius:8px;padding:9px;font-size:10px;line-height:1.5;color:#666;margin-top:9px}
 #printArea{display:none}#printArea .sheet{container-type:inline-size}
 footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:10px;line-height:1.6}
 @media(max-width:1050px){main{grid-template-columns:280px minmax(0,1fr)}}
 @media(max-width:760px){header{position:static}main{display:flex;flex-direction:column}.stage{order:-1;min-height:0;padding:8px}.side{position:static;max-height:none;width:100%}}
+@media (pointer:coarse){.obj .rz{width:28px;height:28px;right:-14px;bottom:-14px;border-width:3px}.thumb{width:64px;height:64px}}
 @media print{body{background:white}header,main,footer,.toast,.dragghost{display:none!important}#printArea{display:block}#printArea .sheet{max-width:none!important;min-height:0!important;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printArea .sheet:last-child{break-after:auto}.obj{outline:0!important}.fold{display:none}#printArea.showfold .fold{display:block;opacity:.6}.obj .ph.empty{border:0;background:transparent}.obj .ph.empty span{display:none}}
 </style>
 <style id="pageStyle"></style></head>
@@ -592,12 +594,18 @@ async function fixBg(mode){let list=fixTargets();
 async function refix(){let list=(fixTargets()||[]).filter(i=>i.fix);if(!list.length)return;let st=+$('fixStrength').value;
  for(let im of list){try{im.data=await bgCorrect(im.orig,im.fix.mode,st,hexRgb(im.fix.color||'#FFFFFF'));im.fix.strength=st;im.fix.v=2}catch(e){}}updateThumbs();render()}
 // 목록 사진을 마우스·손가락으로 끌어 면 위 틀에 넣기 (짧게 누르면 선택)
+// 핸드폰(손가락): 사진을 잠깐(0.25초) 누르고 있으면 끌기 시작, 바로 밀면 화면이 넘어감
 function thumbDown(e,i){if(e.button>0)return;e.preventDefault();let im=imgs[i],sx=e.clientX,sy=e.clientY,ghost=null,over=null,t=e.currentTarget;t.setPointerCapture(e.pointerId);
+ let touch=e.pointerType==='touch',ready=!touch,scrolling=false,lx=sx,ly=sy,hold=touch?setTimeout(()=>{if(!scrolling){ready=true;t.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},250):0;
  const target=(x,y)=>{let el=document.elementFromPoint(x,y);if(!el)return null;let sh=el.closest('#sheets .sheet');if(!sh)return null;return {sh,ob:el.closest('.obj.work,.obj.image')}};
- function move(ev){if(!ghost){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;ghost=document.createElement('img');ghost.src=im.data;ghost.className='dragghost';document.body.appendChild(ghost)}
+ function move(ev){
+  if(!ready){if(!scrolling&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){scrolling=true;clearTimeout(hold)}
+   if(scrolling){let th=$('thumbs'),dy=ly-ev.clientY;if(th.scrollHeight>th.clientHeight&&((dy>0&&th.scrollTop+th.clientHeight<th.scrollHeight)||(dy<0&&th.scrollTop>0)))th.scrollTop+=dy;else scrollBy(0,dy);lx=ev.clientX;ly=ev.clientY}return}
+  if(ev.clientY<70)scrollBy(0,-18);else if(ev.clientY>innerHeight-50)scrollBy(0,18);
+  if(!ghost){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;ghost=document.createElement('img');ghost.src=im.data;ghost.className='dragghost';document.body.appendChild(ghost)}
   ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';let tg=target(ev.clientX,ev.clientY);clearOver();if(tg){tg.sh.classList.add('dropping');if(tg.ob)tg.ob.classList.add('dropok')}}
- function up(ev){t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up);
-  if(!ghost){if(ev.type==='pointerup')pickThumb(i);return}ghost.remove();clearOver();if(ev.type!=='pointerup')return;let tg=target(ev.clientX,ev.clientY);if(!tg){toast('리플릿의 틀 위에 놓아 주세요.');return}
+ function up(ev){clearTimeout(hold);t.classList.remove('lift');t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up);
+  if(!ghost){if(ev.type==='pointerup'&&!scrolling)pickThumb(i);return}ghost.remove();clearOver();if(ev.type!=='pointerup')return;let tg=target(ev.clientX,ev.clientY);if(!tg){toast('리플릿의 틀 위에 놓아 주세요.');return}
   dropImgs(tg.sh,tg.ob,[im],ev.clientX,ev.clientY);selectedImage=i;updateThumbs();render()}
  t.addEventListener('pointermove',move);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}
 function removeThumb(){let im=imgs[selectedImage];if(!im)return;if(!confirm(`'${im.name}'을(를) 목록에서 뺄까요? 이 사진이 들어간 틀은 비워집니다.`))return;
@@ -699,7 +707,7 @@ pages.forEach(p=>{let s=document.createElement('div');area.appendChild(s);drawPa
 zoomFonts(area);
 window.print()}
 async function showUsage(){try{let s=await idbGet(STORE.key),kb=s?Math.round(JSON.stringify(s).length/1024):0;$('storageInfo').textContent=`저장 위치: 스튜디오 전용 저장공간 (다른 앱과 분리) · 저장된 작업 ${kb.toLocaleString()}KB`}catch(e){}}
-function toast(t){let n=document.createElement('div');n.className='toast';n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:30;max-width:90vw';document.body.appendChild(n);setTimeout(()=>n.remove(),2600)}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());let n=document.createElement('div');n.className='toast';n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:30;max-width:90vw';document.body.appendChild(n);setTimeout(()=>n.remove(),2600)}
 
 /* ───── 바탕화면(앱) 설치 ───── */
 let installEvt=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
