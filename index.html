@@ -71,7 +71,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 
 <div class="tab" id="tab-design">
 <label>제작 형식</label><select id="format" onchange="changeFormat()">
-<option value="trifold">A5 3단 리플릿 (앞·뒤)</option><option value="pa5">A5 팜플릿 (A5 한 장 2단 접기)</option><option value="poster">전시 포스터</option><option value="invite">전시 초대장</option></select>
+<option value="trifold">3단 리플릿 (한 면 202×260mm)</option><option value="pa5">팜플릿 (2단 접기 · 한 면 190×260mm)</option><option value="poster">전시 포스터</option><option value="invite">전시 초대장</option></select>
 <label>바탕색</label><div class="row"><input id="bg" type="color" value="#FFFFFF" oninput="render()"><input id="hex" value="#FFFFFF" maxlength="7" onchange="hexChange()"></div>
 <div class="swatches"><button onclick="setBg('#FFFFFF')">순백 (기본)</button><button onclick="setBg('#FFFEFC')">웜화이트</button><button onclick="setBg('#FFFEF9')">연아이보리</button><button onclick="setBg('#F8F7F3')">밝은 미색</button><button onclick="setBg('#F5F7F4')">연한 회백</button></div>
 <label>글꼴</label><select id="font" onchange="render()"><option value="serif">명조·고전</option><option value="sans">고딕·현대</option><option value="cursive">붓글씨 느낌</option></select>
@@ -159,7 +159,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <div class="section"><h2>저장</h2><button style="width:100%" onclick="saveLocal()">이 기기에 저장</button><button style="width:100%;margin-top:6px" onclick="loadLocal()">저장한 작업 불러오기</button><button style="width:100%;margin-top:6px" onclick="downloadProject()">프로젝트 파일 백업</button>
 <div class="small" id="storageInfo">저장 위치: 이 스튜디오 전용 저장공간 (다른 앱과 분리)</div></div>
 <div class="adv section"><h2>인쇄 설정</h2>
-<label>3단 접지: 안으로 접혀 들어가는 면</label><select id="inset" onchange="render()"><option value="2" selected>2mm 좁게 (68.7 · 70.7 · 70.7mm) 기본</option><option value="3">3mm 좁게 (68 · 71 · 71mm)</option><option value="0">똑같이 나누기 (70 · 70 · 70mm)</option></select>
+<label>3단 접지: 안으로 접혀 들어가는 면</label><select id="inset" onchange="render()"><option value="2" selected>2mm 좁게 (200 · 202 · 202mm, 전체 604mm) 기본</option><option value="3">3mm 좁게 (199 · 202 · 202mm, 전체 603mm)</option><option value="0">똑같이 나누기 (202 · 202 · 202mm, 전체 606mm)</option></select>
 <div class="small">접혀 들어가는 면이 바깥 면보다 좁아야 접었을 때 구겨지지 않습니다. 접는 위치는 면 위에 점선으로 표시됩니다.</div>
 <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="printFold" style="width:auto"> 인쇄할 때도 접는 선(점선) 넣기</label>
 <div class="small">실제 인쇄 전에는 인쇄소에 도련·재단·접지 사양을 확인하세요.</div>
@@ -167,7 +167,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <button style="width:100%;margin-top:9px" onclick="wipeStudio()">스튜디오 저장 데이터 모두 지우기</button></div>
 </div>
 </aside>
-<section class="stage"><div class="stagebar"><b id="formatLabel">A5 3단 리플릿</b><span>끌어서 이동 · 모서리 ■ 끌어서 크기 · 방향키로 미세 이동 · Delete 키로 삭제 · 녹색 테두리가 지금 편집 중인 면</span></div>
+<section class="stage"><div class="stagebar"><b id="formatLabel">3단 리플릿</b><span>끌어서 이동 · 모서리 ■ 끌어서 크기 · 방향키로 미세 이동 · Delete 키로 삭제 · 녹색 테두리가 지금 편집 중인 면</span></div>
 <div id="sheets" aria-label="디자인 미리보기"></div><div id="pages2" class="pages"></div></section>
 </main>
 <div id="printArea"></div>
@@ -177,7 +177,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 const $=id=>document.getElementById(id);
 let imgs=[],pages=[],page=0,selected=null,uid=0,selectedImage=0,prevFormat='trifold';
 // [화면 이름, 틀 모양, 인쇄 가로mm, 세로mm]
-const formats={trifold:['A5 3단 리플릿 · A5 가로 한 장을 3단으로 접기','trifold',210,148],accordion:['병풍형 · 3면','accordion',297,210],pa4:['A4 책자 팜플릿 · A3 한 장을 반으로 접기','spread',420,297],pa5:['A5 팜플릿 · A5 가로 한 장을 2단으로 접기','spread',210,148],a5:['A5 노트형 · A4 한 장을 반으로 접기','spread',297,210],a4:['A4 노트형 · A3 한 장을 반으로 접기','spread',420,297],poster:['A4 세로 포스터','poster',210,297],invite:['A5 가로 초대장','invite',210,148],card:['작가 명함 90×50mm','card',90,50]};
+const formats={trifold:['3단 리플릿 · 한 면 202×260mm, 3단으로 접기','trifold',604,260],accordion:['병풍형 · 3면','accordion',297,210],pa4:['A4 책자 팜플릿 · A3 한 장을 반으로 접기','spread',420,297],pa5:['팜플릿 · 한 면 190×260mm, 2단으로 접기','spread',380,260],a5:['A5 노트형 · A4 한 장을 반으로 접기','spread',297,210],a4:['A4 노트형 · A3 한 장을 반으로 접기','spread',420,297],poster:['A4 세로 포스터','poster',210,297],invite:['A5 가로 초대장','invite',210,148],card:['작가 명함 90×50mm','card',90,50]};
 const INFO=['web','artist','sub','title','dates','venue','address','phone','intro','sign','history','members','pubdate','makerLabel','maker'];
 const fmt=()=>$('format').value,isPam=()=>fmt()==='pa4'||fmt()==='pa5',isNote=()=>['a5','a4','pa4','pa5'].includes(fmt());
 // 접는 면 수: 3단·병풍은 3면, 팜플릿은 반으로 접는 2면
@@ -366,10 +366,12 @@ function sideNames(){return fmt()==='trifold'?['앞면(바깥)','뒷면(안쪽)'
 function panelNames(i){if(!isFold())return null;if(isNote())return i===0?['뒷표지','앞표지']:['왼쪽 쪽','오른쪽 쪽'];let n=fmt()==='trifold'?(i===0?['안쪽 접힘면','뒷표지','앞표지']:i===1?['안쪽 왼쪽','안쪽 가운데','안쪽 오른쪽']:['왼쪽 면','가운데 면','오른쪽 면']):['1면','2면','3면'];return n}
 // 전체 크기 표시: 종이 전체 mm, 접는 형식은 각 면 mm
 // 각 면의 폭(mm). 3단 접지: 접혀 들어가는 면만 d mm 좁게 → 바깥면 [좁은 면,넓은,넓은], 안쪽면은 뒤집혀 [넓은,넓은,좁은]
-function panelWidths(i){let W=formats[fmt()][2],n=panelCount();if(!n)return null;
+// 3단 리플릿: 한 면 202×260mm. 안으로 접히는 면만 d mm 좁으므로 전체 폭 = 202×3 − d (기본 2mm → 604mm)
+const TRI_PANEL=202;function triSync(){let d=$('inset').value===''?2:+$('inset').value;formats.trifold[2]=TRI_PANEL*3-d}
+function panelWidths(i){triSync();let W=formats[fmt()][2],n=panelCount();if(!n)return null;
  if(fmt()!=='trifold')return Array(n).fill(W/n);let d=$('inset').value===''?2:+$('inset').value,x=(W+d)/3,inner=x-d;return i%2===0?[inner,x,x]:[x,x,inner]}
 const mmText=m=>(Math.round(m*10)/10).toString();
-function sizeText(i=page){let [, ,W,H]=formats[fmt()],n=panelCount();if(!n)return `전체 ${W} × ${H} mm`;
+function sizeText(i=page){triSync();let [, ,W,H]=formats[fmt()],n=panelCount();if(!n)return `전체 ${W} × ${H} mm`;
  if(fmt()==='trifold')return `전체 ${W} × ${H} mm · 면 ${panelWidths(i).map(mmText).join(' · ')} mm`;
  return `전체 ${W} × ${H} mm · ${n===2?'접은 크기':'각 면'} ${mmText(W/n)} × ${H} mm`}
 const activeSheet=()=>document.querySelector('#sheets .sheetwrap.active .sheet')||document.querySelector('#sheets .sheet');
@@ -393,7 +395,7 @@ const srcOf=o=>o.ref?(imgById(o.ref)||{}).data||'':o.content;
 const filt=o=>`brightness(${o.brightness||100}%) contrast(${o.contrast||100}%) saturate(${o.saturate||100}%)`;
 
 // 한 면을 주어진 틀(sheet)에 그립니다. 편집 화면·인쇄 공용.
-function drawPage(c,p,editable,isCur=true){c.innerHTML='';c.className='sheet '+formats[fmt()][1];c.style.background=$('bg').value;c.style.color=$('ink').value;c.style.fontFamily=fontFamily();
+function drawPage(c,p,editable,isCur=true){c.innerHTML='';c.className='sheet '+formats[fmt()][1];c.style.aspectRatio=formats[fmt()][2]+'/'+formats[fmt()][3];c.style.background=$('bg').value;c.style.color=$('ink').value;c.style.fontFamily=fontFamily();
 p.elements.forEach(o=>{let d=document.createElement('div');d.className='obj '+o.type+(o.box?' box':'')+(editable&&isCur&&selected===o.id?' selected':'');d.dataset.id=o.id;
 Object.assign(d.style,{left:o.x+'%',top:o.y+'%',width:o.w+'%',height:o.h+'%',transform:'rotate('+(o.rotation||0)+'deg)',opacity:(o.opacity??100)/100});
 const deco=()=>{if(o.radius)d.style.borderRadius=o.radius>=100?'999px':(o.radius/10)+'em';if(o.border)d.style.border=`1.5px ${o.border} ${o.bcolor||o.color||$('ink').value}`};
@@ -420,7 +422,7 @@ let pw=panelWidths(Math.max(0,pages.indexOf(p)));if(pw){let W=formats[fmt()][2],
  if(editable)p.elements.forEach(o=>{if(o.type==='shape')return;let cross=folds.some(f=>o.x<f-0.3&&o.x+o.w>f+0.3);if(cross){let n=c.querySelector(`.obj[data-id="${o.id}"]`);if(n){n.classList.add('crossfold');n.title='접는 선에 걸쳐 있습니다. 접으면 이 부분이 접힙니다.'}}})}}
 
 // 한 줄 캡션이 틀보다 길면 글자 크기를 줄여 맞춤 (최소 5px)
-const baseW=()=>({poster:520,book:520,card:650})[formats[fmt()][1]]||780;
+const baseW=()=>{let [, k,W,H]=formats[fmt()];return k==='trifold'||k==='spread'?550*W/H:({poster:520,book:520,card:650})[k]||780};
 // 글자 크기(px)는 기준 폭(baseW)에서의 크기입니다. 화면·인쇄 폭에 맞춰 비례로 커지고 작아집니다.
 function zoomFonts(root){let B=baseW();root.querySelectorAll('[style*="font-size"]').forEach(n=>{if(/px$/.test(n.style.fontSize))n.style.fontSize=(parseFloat(n.style.fontSize)/B*100)+'cqw'})}
 let capTimer=0;const capsLater=()=>{clearTimeout(capTimer);capTimer=setTimeout(fitCaps,60)};
@@ -432,7 +434,7 @@ function fitCaps(){let B=baseW();document.querySelectorAll('#sheets .obj.work').
  let base=o.capSize||9;cp.style.fontSize=(base*z)+'px';let avail=cp.clientWidth-(inset?2*inset/100*d.clientWidth:0),need=cp.scrollWidth-(inset?2*inset/100*d.clientWidth:0);
  o.capFit=need>avail+0.5&&avail>0?Math.max(5,Math.floor(base*avail/need*10)/10):0;cp.style.fontSize=((o.capFit||base)/B*100)+'cqw'})}
 function setIf(id,val){if($(id).value!==String(val))$(id).value=val}
-function render(){$('hex').value=$('bg').value.toUpperCase();let box=$('sheets'),kind=formats[fmt()][1];box.innerHTML='';
+function render(){triSync();$('hex').value=$('bg').value.toUpperCase();let box=$('sheets'),kind=formats[fmt()][1];box.innerHTML='';
 shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetwrap '+kind+(i===page&&shownPages().length>1?' active':'');
  let hd=document.createElement('div');hd.className='sheethead';let b=document.createElement('b');b.textContent=pageName(i);let sz=document.createElement('span');sz.textContent=sizeText(i);hd.append(b,sz);if(isPam()&&pages.length>1){let x=document.createElement('button');x.className='facedel';x.textContent='✕ 이 면 삭제';x.title='이 면을 지웁니다';x.onclick=()=>{page=i;selected=null;deletePage()};hd.appendChild(x)}w.appendChild(hd);
  let pn=panelNames(i);if(pn){let pw=panelWidths(i),bar=document.createElement('div');bar.className='panelbar';bar.style.gridTemplateColumns=pw.map(x=>x+'fr').join(' ');pn.forEach((n,k)=>{let sp=document.createElement('span');sp.textContent=n+' · '+mmText(pw[k])+'mm';bar.appendChild(sp)});w.appendChild(bar)}
@@ -644,7 +646,7 @@ function downloadProject(){let b=new Blob([JSON.stringify(state())],{type:'appli
 function importProject(e){let f=e.target.files[0];e.target.value='';if(!f)return;let r=new FileReader();r.onload=()=>{try{applyState(JSON.parse(r.result));toast('프로젝트를 불러왔습니다.')}catch(err){alert('올바른 프로젝트 파일이 아닙니다.')}};r.readAsText(f)}
 
 /* ───── 인쇄: 형식별 실제 종이 크기(mm)로, 모든 면 ───── */
-function printAll(){let area=$('printArea'),[, ,W,H]=formats[fmt()];area.innerHTML='';area.classList.toggle('showfold',$('printFold').checked);selected=null;render();
+function printAll(){triSync();let area=$('printArea'),[, ,W,H]=formats[fmt()];area.innerHTML='';area.classList.toggle('showfold',$('printFold').checked);selected=null;render();
 $('pageStyle').textContent=`@page{size:${W}mm ${H}mm;margin:0}@media print{#printArea .sheet{width:${W}mm!important;height:${H}mm!important;aspect-ratio:auto!important}}`;
 pages.forEach(p=>{let s=document.createElement('div');area.appendChild(s);drawPage(s,p,false)});
 zoomFonts(area);
