@@ -47,7 +47,7 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:10px;line-height:1.6}
 @media(max-width:1050px){main{grid-template-columns:250px 1fr}.right{grid-column:1/-1}}
 @media(max-width:700px){header{position:static}main{display:flex;flex-direction:column}.stage{order:-1;min-height:430px;padding:8px}.sheet{min-height:350px}.sheet.book,.sheet.poster{min-height:490px}.panel{width:100%}}
-@media print{body{background:white}header,main,footer{display:none!important}#printArea{display:block}#printArea .sheet{max-width:none!important;min-height:0!important;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printArea .sheet:last-child{break-after:auto}.obj{outline:0!important}.fold{display:none}#printArea.showfold .fold{display:block;opacity:.6}.obj .ph.empty{border:0;background:transparent}.obj .ph.empty span{display:none}}
+@media print{body{background:white}header,main,footer,.toast,.dragghost{display:none!important}#printArea{display:block}#printArea .sheet{max-width:none!important;min-height:0!important;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printArea .sheet:last-child{break-after:auto}.obj{outline:0!important}.fold{display:none}#printArea.showfold .fold{display:block;opacity:.6}.obj .ph.empty{border:0;background:transparent}.obj .ph.empty span{display:none}}
 </style>
 <style id="pageStyle"></style></head>
 <body>
@@ -57,7 +57,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <section class="panel left">
 <h2>① 문서와 디자인</h2>
 <div class="section"><label>제작 형식</label><select id="format" onchange="changeFormat()">
-<option value="trifold">A4 3단 접이식 리플릿 (앞·뒤)</option><option value="a5">A5 노트형 작품집 (펼치면 A4)</option><option value="a4">A4 노트형 작품집 (펼치면 A3)</option><option value="accordion">병풍형 리플릿</option><option value="poster">전시 포스터</option><option value="invite">전시 초대장</option><option value="card">작가 명함</option></select>
+<option value="trifold">A4 3단 접이식 리플릿 (앞·뒤)</option><option value="a5">A5 노트형 작품집 (펼치면 A4)</option><option value="a4">A4 노트형 작품집 (펼치면 A3)</option><option value="pa4">A4 책자 팜플릿 (A3 반 접기)</option><option value="pa5">A5 책자 팜플릿 (A4 반 접기)</option><option value="accordion">병풍형 리플릿</option><option value="poster">전시 포스터</option><option value="invite">전시 초대장</option><option value="card">작가 명함</option></select>
 <label>디자인 분위기</label><select id="mood" onchange="suggestDesign()"><option value="classic">전통·단아함</option><option value="minimal">여백 중심 미니멀</option><option value="gallery">현대 갤러리</option><option value="ink">수묵·동양미</option></select>
 <label>바탕색</label><div class="row"><input id="bg" type="color" value="#FFFFFF" oninput="render()"><input id="hex" value="#FFFFFF" maxlength="7" onchange="hexChange()"></div>
 <div class="swatches"><button onclick="setBg('#FFFFFF')">순백 (기본)</button><button onclick="setBg('#FFFEFC')">웜화이트</button><button onclick="setBg('#FFFEF9')">연아이보리</button><button onclick="setBg('#F8F7F3')">밝은 미색</button><button onclick="setBg('#F5F7F4')">연한 회백</button></div>
@@ -74,6 +74,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <label>장소</label><input id="venue" value="돌담갤러리">
 <label>주소</label><input id="address" placeholder="예: 제주시 ○○로 12">
 <label>연락처 (문의)</label><input id="phone" placeholder="예: 010-1234-5678">
+<label>웹사이트</label><input id="web" placeholder="예: www.example.com">
 <label>인사말 · 전시 소개</label><textarea id="intro" rows="4">한 획 한 획에 담긴 마음, 일상의 숨결 속에서 피어나는 서예의 깊이를 나누고자 합니다. 오셔서 따뜻한 격려와 관심 부탁드립니다.</textarea>
 <label>인사말 서명</label><input id="sign" value="2026년 12월 23일  회장 ○○○">
 <label>연혁 (한 줄에 하나씩)</label><textarea id="history" rows="4">2019년 3월 창립
@@ -109,7 +110,12 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <label>사진 배치 방식</label><select id="imageFit" onchange="fitSelected()"><option value="contain">전체 보이기</option><option value="cover">틀에 맞춰 채우기</option></select>
 <label>선택 요소 크기</label><input type="range" id="objSize" min="3" max="100" value="45" oninput="resizeSelected()">
 <label>글자 크기 (사진 틀은 캡션 크기)</label><input type="range" id="fontSize" min="6" max="72" value="16" oninput="fontSizeSelected()">
+<label>꾸미기 요소 추가</label><select id="decoSel" onchange="addDeco(this.value)"><option value="">— 골라서 추가 —</option><option value="heading">큰 제목 (두 줄)</option><option value="pill">알약 라벨 (색 바탕 글씨)</option><option value="badge">동그라미 배지 (점선 테두리)</option><option value="bubble">말풍선 상자 (색 바탕 글 상자)</option><option value="rect">색 배경 (사각형)</option><option value="round">동그란 사진 틀</option><option value="dash">구분선 (점선)</option><option value="line">구분선 (실선)</option></select>
 <label>글자 모양</label><div class="row"><input type="color" id="objColor" oninput="colorSelected()" title="글자 색"><button id="boldBtn" onclick="toggleSel('bold')">굵게</button><button id="boxBtn" onclick="toggleSel('box')">상자</button><select id="alignSel" onchange="alignSelected()"><option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option></select></div>
+<label>글꼴 (선택 요소)</label><select id="ffSel" onchange="setProp('ff',this.value)"><option value="">문서 기본</option><option value="sans">고딕</option><option value="serif">명조</option><option value="hand">손글씨</option></select>
+<label>배경색 · 테두리</label><div class="row"><input type="color" id="objBg" oninput="bgSelected()" title="배경색"><button onclick="bgSelected(1)">배경 없음</button><select id="borderSel" onchange="setProp('border',this.value)"><option value="">테두리 없음</option><option value="solid">실선</option><option value="dashed">점선</option></select></div>
+<label>모서리 둥글기 <span class="small">(끝까지 올리면 알약·동그라미)</span></label><input type="range" id="radius" min="0" max="100" value="0" oninput="setProp('radius',+this.value)">
+<button id="roundBtn" style="width:100%;margin-top:6px" onclick="toggleRound()">동그란 사진으로 (사진 틀)</button>
 <label>선택 요소 회전</label><input type="range" id="rotation" min="-180" max="180" value="0" oninput="rotateSelected()">
 <label>선택 요소 투명도</label><input type="range" id="opacity" min="10" max="100" value="100" oninput="opacitySelected()">
 <label>선택한 요소의 문구 · 캡션</label><textarea id="editText" rows="3" placeholder="글자나 사진 틀을 선택하면 편집할 수 있습니다." oninput="editSelectedText()"></textarea>
@@ -146,9 +152,9 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 const $=id=>document.getElementById(id);
 let imgs=[],pages=[],page=0,selected=null,uid=0,selectedImage=0,prevFormat='trifold';
 // [화면 이름, 틀 모양, 인쇄 가로mm, 세로mm]
-const formats={trifold:['A4 가로 · 3단 접지','trifold',297,210],accordion:['병풍형 · 3면','accordion',297,210],a5:['A5 노트형 · A4 한 장을 반으로 접기','spread',297,210],a4:['A4 노트형 · A3 한 장을 반으로 접기','spread',420,297],poster:['A4 세로 포스터','poster',210,297],invite:['A5 가로 초대장','invite',210,148],card:['작가 명함 90×50mm','card',90,50]};
-const INFO=['artist','sub','title','dates','venue','address','phone','intro','sign','history','members','pubdate','makerLabel','maker'];
-const fmt=()=>$('format').value,isNote=()=>fmt()==='a5'||fmt()==='a4';
+const formats={trifold:['A4 가로 · 3단 접지','trifold',297,210],accordion:['병풍형 · 3면','accordion',297,210],pa4:['A4 책자 팜플릿 · A3 한 장을 반으로 접기','spread',420,297],pa5:['A5 책자 팜플릿 · A4 한 장을 반으로 접기','spread',297,210],a5:['A5 노트형 · A4 한 장을 반으로 접기','spread',297,210],a4:['A4 노트형 · A3 한 장을 반으로 접기','spread',420,297],poster:['A4 세로 포스터','poster',210,297],invite:['A5 가로 초대장','invite',210,148],card:['작가 명함 90×50mm','card',90,50]};
+const INFO=['web','artist','sub','title','dates','venue','address','phone','intro','sign','history','members','pubdate','makerLabel','maker'];
+const fmt=()=>$('format').value,isPam=()=>fmt()==='pa4'||fmt()==='pa5',isNote=()=>['a5','a4','pa4','pa5'].includes(fmt());
 // 접는 면 수: 3단·병풍은 3면, 노트형은 반으로 접는 2면(펼치면 한 페이지)
 const panelCount=()=>fmt()==='trifold'||fmt()==='accordion'?3:isNote()?2:0,isFold=()=>panelCount()>0;
 
@@ -178,6 +184,7 @@ return {
 'special':'- 특별찬조작품 -',
 'acc-info':lines(['전시 안내',v('dates'),v('venue'),contact]),'acc-intro':v('artist')+'\n\n'+v('intro'),'acc-cover':lines([v('sub'),v('title'),'',v('artist'),v('dates'),v('venue')]),
 'title':lines([v('sub'),v('title')]),'intro':v('intro'),'info':lines([v('artist'),v('dates'),v('venue'),contact]),
+'pm-title':v('title'),'pm-org':v('artist'),'pm-sub':v('intro'),'pm-contact':lines([v('web'),[v('address'),v('phone')&&'TEL '+v('phone')].filter(Boolean).join('   ')]),
 'card-name':v('artist'),'card-info':lines([v('venue'),contact,v('maker')&&'',])}}
 
 function el(type,content,x,y,w,h,extra={}){return {id:++uid,type,content,x,y,w,h,...extra}}
@@ -227,10 +234,61 @@ const inside=[
 return [{elements:outside},{elements:inside}]}
 function defaultPages(){let f=fmt();
 if(f==='trifold')return leafletPages();
+if(isPam())return pamphletPages();
 if(isNote())return notePages();
 if(f==='accordion')return [{elements:[tx('acc-info',4,30,26,40,{fontSize:14}),tx('acc-intro',37,25,26,50,{fontSize:13}),tx('acc-cover',70,24,26,52,{fontSize:19})]}];
 if(f==='card')return [{elements:[tx('card-name',10,22,80,22,{fontSize:24}),tx('card-info',10,58,80,30,{fontSize:12})]}];
 return [{elements:[tx('title',12,12,76,20,{fontSize:25}),tx('intro',15,62,70,14,{fontSize:12}),tx('info',15,78,70,18,{fontSize:13})]}]}
+/* ───── 책자 팜플릿: 반으로 접는 한 장. 바깥면 = 뒷면 소개 + 색 배경 표지, 안쪽 = 펼친 한 페이지 ─────
+   예시 문구는 바꿔 쓰는 자리입니다(tpl). 제목·단체명·소개·연락처는 ② 전시 정보와 이어집니다. */
+const B1='#2B4C7E',B2='#2F5D95',SKY='#AECBE6',CREAM='#FBF3DA';
+function st(c,x,y,w,h,o={}){return el('text',c,x,y,w,h,{fontSize:8,align:'left',tpl:1,ff:'sans',...o})}
+function shp(x,y,w,h,o={}){return el('shape','',x,y,w,h,{tpl:1,...o})}
+function pamphletPages(){
+ const prof=(x,n)=>[st('대표 소개  '+n,x,21,19,3.8,{bg:B2,color:'#FFFFFF',radius:100,bold:1,align:'center'}),
+  frame(x+1,27,8,11.3,{round:1,noCap:1,fit:'cover',ph:'사진'}),st('이름 직함',x,39.5,10,3,{fontSize:7,align:'center'}),
+  st('소개 제목',x+10,27,10,3,{fontSize:9,bold:1,color:B2}),st('– 경력 한 줄\n– 경력 한 줄\n– 경력 한 줄\n– 경력 한 줄',x+10,30.5,10,9,{fontSize:6}),
+  st('"한마디 다짐이나\n인사말을 적으세요"',x+10,40,10.5,5,{fontSize:7,ff:'hand',color:B2})];
+ const review=x=>[frame(x,76,8,13,{fit:'cover',wt:'이름',wa:'소속',autoName:0}),
+  st('후기 내용을 적으세요. 함께한 분의 이야기를 짧게 담으면 좋습니다.',x+9,75,11.5,20,{fontSize:6,bg:CREAM,radius:12})];
+ const outside=[
+  shp(50,0,50,100,{fill:SKY}),
+  st('우리를 소개합니다\n전문가와 함께하는 시간',4,5,40,10,{fontSize:17,bold:1,color:B1}),
+  st('최고의 결과를 위해 늘 연구하고 준비합니다.',4,15.5,40,3,{fontSize:7,color:'#666666'}),
+  ...prof(4,1),...prof(25.5,2),
+  st('소개 글을 적으세요. 어떤 사람들이, 어떤 마음으로, 무엇을 하는지 두세 문장으로 적으면 읽는 사람이 쉽게 이해합니다.',4,48,42,11,{fontSize:7,color:'#444444'}),
+  st('함께한 분들의\n이야기',4,62,30,9,{fontSize:15,bold:1,color:B1}),
+  st('강조\n문구',37,61.5,7,10,{fontSize:8,bold:1,align:'center',bg:B2,color:'#FFFFFF',radius:100,border:'dashed',bcolor:'#FFFFFF'}),
+  shp(4,72.6,42,0.6,{kind:'line',border:'dashed',color:'#9AA7B8'}),
+  ...review(4),...review(25.5),
+  tx('pm-title',55,11,32,10,{fontSize:34,bold:1,color:B1,ff:'sans'}),
+  tx('pm-org',53,21,44,9,{fontSize:28,bold:1,color:'#FFFFFF',ff:'sans'}),
+  st('강조\n문구',87,7,7,10,{fontSize:8,bold:1,align:'center',bg:'#FFFFFF',color:B1,radius:100,border:'dashed',bcolor:B1}),
+  shp(55,32.5,40,0.5,{kind:'line',border:'solid',color:B1}),
+  tx('pm-sub',55,34,40,5,{fontSize:7,color:B1,ff:'sans'}),
+  frame(60,40,30,42,{noCap:1,ph:'대표 사진·그림'}),
+  tx('pm-contact',53,88,44,8,{fontSize:7.5,color:B1,ff:'sans'}),
+ ];
+ const inside=[
+  st('안쪽 제목을 적으세요',5,6,60,7,{fontSize:20,bold:1,color:B1}),
+  st('펼친 면은 한 페이지처럼 씁니다. 사진과 글이 가운데 접는 선을 넘어가도 됩니다.',5,14,50,8,{fontSize:8,color:'#444444'}),
+  frame(5,26,27,32,{fit:'cover'}),frame(36.5,26,27,32,{fit:'cover'}),frame(68,26,27,32,{fit:'cover'}),
+  st('설명을 적으세요',5,64,27,16,{bg:'#EEF4FA',radius:12}),st('설명을 적으세요',36.5,64,27,16,{bg:'#EEF4FA',radius:12}),st('설명을 적으세요',68,64,27,16,{bg:'#EEF4FA',radius:12}),
+  tx('pm-contact',5,88,90,6,{fontSize:7.5,color:B1,ff:'sans'}),
+ ];
+ return [{elements:outside},{elements:inside}]}
+const FF={sans:'Arial,"Noto Sans KR","Malgun Gothic",sans-serif',serif:'Georgia,"Noto Serif KR","Batang",serif',hand:'"Nanum Pen Script","Gaegu","Comic Sans MS",cursive'};
+// 꾸미기 요소 추가
+function addDeco(k){if(!k)return;$('decoSel').value='';let a={
+ heading:()=>st('제목을 적으세요\n두 번째 줄',30,30,40,10,{fontSize:18,bold:1,color:B1}),
+ pill:()=>st('라벨 글씨',30,30,20,4,{bg:B2,color:'#FFFFFF',radius:100,bold:1,align:'center',fontSize:9}),
+ badge:()=>st('강조\n문구',30,30,8,11,{bg:B2,color:'#FFFFFF',radius:100,border:'dashed',bcolor:'#FFFFFF',bold:1,align:'center',fontSize:9}),
+ bubble:()=>st('내용을 적으세요',30,30,20,14,{bg:CREAM,radius:12}),
+ rect:()=>shp(30,30,30,30,{fill:SKY}),
+ dash:()=>shp(30,50,40,0.6,{kind:'line',border:'dashed',color:'#9AA7B8'}),
+ line:()=>shp(30,50,40,0.6,{kind:'line',border:'solid',color:B1}),
+ round:()=>frame(30,30,9,12.7,{round:1,noCap:1,fit:'cover'}),
+}[k]();a.tpl=0;current().elements.push(a);selected=a.id;render();toast('추가했습니다. 끌어서 옮기고, 오른쪽에서 색·글씨를 바꾸세요.')}
 function sideNames(){return fmt()==='trifold'?['앞면(바깥)','뒷면(안쪽)']:isNote()?['바깥면 (표지)','안쪽 펼침면 (한 페이지)']:[]}
 function panelNames(i){if(!isFold())return null;if(isNote())return i===0?['뒷표지','앞표지']:['왼쪽 쪽','오른쪽 쪽'];let n=fmt()==='trifold'?(i===0?['안쪽 접힘면','뒷표지','앞표지']:i===1?['안쪽 왼쪽','안쪽 가운데','안쪽 오른쪽']:['왼쪽 면','가운데 면','오른쪽 면']):['1면','2면','3면'];return n}
 // 전체 크기 표시: 종이 전체 mm, 접는 형식은 각 면 mm
@@ -246,7 +304,7 @@ const activeSheet=()=>document.querySelector('#sheets .sheetwrap.active .sheet')
 const shownPages=()=>fmt()==='trifold'||isNote()?pages.map((_,i)=>i):[page];
 
 function current(){return pages[page]}
-function hasWork(){return pages.some(p=>p.elements.some(o=>(o.type==='work'&&(o.ref||o.content))||o.type==='image'||(o.type==='text'&&!o.auto)))}
+function hasWork(){return pages.some(p=>p.elements.some(o=>(o.type==='work'&&(o.ref||o.content))||o.type==='image'||(o.type==='text'&&!o.auto&&!o.tpl)))}
 function changeFormat(keep){let f=fmt();
 if(!keep&&hasWork()&&!confirm('형식을 바꾸면 지금 구성이 새 틀로 바뀝니다. 계속할까요? (먼저 저장하거나 백업해 두세요)')){$('format').value=prevFormat;return}
 prevFormat=f;$('formatLabel').textContent=formats[f][0];if(!keep){pages=defaultPages();page=0;selected=null}render()}
@@ -265,10 +323,13 @@ const filt=o=>`brightness(${o.brightness||100}%) contrast(${o.contrast||100}%) s
 function drawPage(c,p,editable,isCur=true){c.innerHTML='';c.className='sheet '+formats[fmt()][1];c.style.background=$('bg').value;c.style.color=$('ink').value;c.style.fontFamily=fontFamily();
 p.elements.forEach(o=>{let d=document.createElement('div');d.className='obj '+o.type+(o.box?' box':'')+(editable&&isCur&&selected===o.id?' selected':'');d.dataset.id=o.id;
 Object.assign(d.style,{left:o.x+'%',top:o.y+'%',width:o.w+'%',height:o.h+'%',transform:'rotate('+(o.rotation||0)+'deg)',opacity:(o.opacity??100)/100});
-if(o.type==='text'){d.style.fontSize=(o.fontSize||16)+'px';d.style.textAlign=o.align||'left';if(o.color)d.style.color=o.color;if(o.bold)d.style.fontWeight=700;
+const deco=()=>{if(o.radius)d.style.borderRadius=o.radius>=100?'999px':(o.radius/10)+'em';if(o.border)d.style.border=`1.5px ${o.border} ${o.bcolor||o.color||$('ink').value}`};
+if(o.type==='shape'){d.style.fontSize='12px';if(o.kind==='line'){d.style.borderTop=`${o.lw||2}px ${o.border||'solid'} ${o.color||$('ink').value}`;d.style.padding='0';d.style.minHeight='6px'}else{d.style.background=o.fill||'#AECBE6';deco()}}
+else if(o.type==='text'){d.style.fontSize=(o.fontSize||16)+'px';d.style.textAlign=o.align||'left';if(o.color)d.style.color=o.color;if(o.bold)d.style.fontWeight=700;if(o.ff&&FF[o.ff])d.style.fontFamily=FF[o.ff];
+ if(o.bg||o.border){if(o.bg)d.style.background=o.bg;d.style.padding='.35em .7em';d.style.display='flex';d.style.flexDirection='column';d.style.justifyContent='center'}deco();
  let body=o.content||'';if(o.head){let i=body.indexOf('\n'),h=document.createElement('div');h.className='hd';h.textContent=i<0?body:body.slice(0,i);d.appendChild(h);body=i<0?'':body.slice(i+1)}
  let t=document.createElement('div');t.className='tx';t.textContent=body;d.appendChild(t)}
-else if(o.type==='work'){let ph=document.createElement('div'),s=srcOf(o);ph.className='ph';if(o.fill)ph.style.background=o.fill;
+else if(o.type==='work'){let ph=document.createElement('div'),s=srcOf(o);ph.className='ph';if(o.fill)ph.style.background=o.fill;if(o.round){ph.style.borderRadius='50%'}
  if(s){let im=document.createElement('img');im.src=s;im.alt='';im.style.objectFit=o.fit||'contain';im.style.filter=filt(o);ph.appendChild(im)}
  else{ph.classList.add('empty');let sp=document.createElement('span');sp.textContent=o.ph||'사진 넣기';if(o.fill){sp.style.color='#bdbab2';ph.style.alignItems='flex-end';ph.style.paddingBottom='8%'}ph.appendChild(sp)}
  d.appendChild(ph);if(!o.noCap){let cp=document.createElement('div');cp.className='cap';cp.textContent=capText(o);cp.style.fontSize=(o.capFit||o.capSize||9)+'px';if(o.align)cp.style.textAlign=o.align;if(o.color)cp.style.color=o.color;d.appendChild(cp)}}
@@ -290,7 +351,7 @@ shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetw
 fitCaps();updatePages();
 $('formatLabel').textContent=formats[fmt()][0]+' · '+sizeText(page);
 let o=chosen();
-if(o){setIf('editText',o.type==='text'?o.content:'');$('objSize').value=o.w;$('fontSize').value=o.type==='work'?(o.capSize||9):(o.fontSize||16);$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type!=='text')$('imageFit').value=o.fit||'contain';$('objColor').value=o.color||$('ink').value;$('alignSel').value=o.align||(o.type==='work'?'right':'left');$('boldBtn').classList.toggle('on',!!o.bold);$('boxBtn').classList.toggle('on',!!o.box)}
+if(o){setIf('editText',o.type==='text'?o.content:'');$('objSize').value=o.w;$('fontSize').value=o.type==='work'?(o.capSize||9):(o.fontSize||16);$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type!=='text')$('imageFit').value=o.fit||'contain';$('objColor').value=o.color||$('ink').value;$('alignSel').value=o.align||(o.type==='work'?'right':'left');$('boldBtn').classList.toggle('on',!!o.bold);$('boxBtn').classList.toggle('on',!!o.box);$('ffSel').value=o.ff||'';$('borderSel').value=o.border||'';$('radius').value=o.radius||0;$('objBg').value=/^#[0-9a-f]{6}$/i.test(o.bg||o.fill||'')?(o.bg||o.fill):'#ffffff';$('roundBtn').classList.toggle('on',!!o.round);$('roundBtn').style.display=o.type==='work'?'':'none'}
 else{setIf('editText','');$('boldBtn').classList.remove('on');$('boxBtn').classList.remove('on')}
 let ft=fixTargets();$('fixTarget').textContent=$('fixAll').checked?'— 올린 사진 모두':ft&&ft[0]?'— '+ft[0].name+(ft[0].fix?' (교정됨)':''):'';
 {let o=chosen(),on=!!(o&&o.type==='work'&&!o.noCap);['workTitle','workArtist'].forEach(k=>$(k).disabled=!on);
@@ -414,14 +475,17 @@ function dropImgs(sh,ob,list,cx,cy){let pi=+sh.dataset.page;page=pi;let o=ob&&pa
 /* ───── 선택 요소 편집 ───── */
 function chosen(){return selected===null||!current()?null:current().elements.find(x=>x.id===selected)}
 function resizeSelected(){let o=chosen();if(o){let r=o.h/o.w||1;o.w=+$('objSize').value;if(o.type!=='text')o.h=o.w*r;render()}}
-function fontSizeSelected(){let o=chosen();if(!o)return;if(o.type==='text')o.fontSize=+$('fontSize').value;else if(o.type==='work')o.capSize=+$('fontSize').value;render()}
+function fontSizeSelected(){let o=chosen();if(!o||o.type==='shape')return;if(o.type==='text')o.fontSize=+$('fontSize').value;else if(o.type==='work')o.capSize=+$('fontSize').value;render()}
 function colorSelected(){let o=chosen();if(o){o.color=$('objColor').value;render()}}
+function setProp(k,v){let o=chosen();if(!o)return;if(v===''||v===0)delete o[k];else o[k]=v;if(o.type==='text')o.tpl=0;render()}
+function bgSelected(none){let o=chosen();if(!o)return;let c=$('objBg').value;if(o.type==='shape'){if(!none)o.fill=c;else o.fill='transparent'}else if(o.type==='text'){if(none)delete o.bg;else o.bg=c;o.tpl=0}else if(o.type==='work'){if(none)delete o.fill;else o.fill=c}render()}
+function toggleRound(){let o=chosen();if(!o||o.type!=='work'){toast('사진 틀을 먼저 고르세요.');return}o.round=o.round?0:1;if(o.round)o.fit='cover';render()}
 function alignSelected(){let o=chosen();if(o){o.align=$('alignSel').value;render()}}
 function toggleSel(k){let o=chosen();if(o&&o.type==='text'){o[k]=o[k]?0:1;render()}}
 function fitSelected(){let o=chosen();if(o&&o.type!=='text'){o.fit=$('imageFit').value;render()}}
 function rotateSelected(){let o=chosen();if(o){o.rotation=+$('rotation').value;render()}}
 function opacitySelected(){let o=chosen();if(o){o.opacity=+$('opacity').value;render()}}
-function editSelectedText(){let o=chosen();if(!o)return;if(o.type==='text'){o.content=$('editText').value;o.auto=0}else return;render()}
+function editSelectedText(){let o=chosen();if(!o)return;if(o.type==='text'){o.content=$('editText').value;o.auto=0;o.tpl=0}else return;render()}
 function unsetPhoto(o){o=o||chosen();if(!o||o.type==='text')return;if(o.type==='image'&&!o.ref){removeSelected();return}o.ref='';o.content='';if(o.autoName){o.wt='';o.wa='';o.autoName=0}updateThumbs();render();toast('사진을 뺐습니다. 다른 사진을 끌어다 넣거나, 틀째 지우려면 \'틀 삭제\'를 누르세요.')}
 function editWork(){let o=chosen();if(!o||o.type!=='work')return;o.wt=$('workTitle').value;o.wa=$('workArtist').value;o.caption='';o.autoName=0;render()}
 function filterSelected(){let o=chosen();if(o&&o.type!=='text'){o.brightness=+$('brightness').value;o.contrast=+$('contrast').value;o.saturate=+$('saturate').value;render()}}
@@ -448,7 +512,7 @@ if((s.v||1)<4)$('inset').value='2'; // 예전 기본(3mm)으로 저장된 작업
 if((s.v||1)<3&&/^#fffefc$/i.test(s.bg||'')){$('bg').value='#FFFFFF'} // 예전 기본 바탕(웜화이트)은 흰색으로
 if(typeof s.contact==='string'&&s.address===undefined){$('address').value=s.contact;$('phone').value=''} // 예전 저장본: 한 칸에 적은 주소·연락처는 '주소' 칸으로
 imgs=(s.imgs||[]).filter(i=>i&&okData(i.data)).map((i,n)=>({id:typeof i.id==='string'?i.id:'old'+n,name:String(i.name||'사진'),data:i.data,...(okData(i.orig)?{orig:i.orig}:{}),...(i.fix&&typeof i.fix.mode==='string'?{fix:{mode:i.fix.mode,strength:+i.fix.strength||40,color:/^#[0-9a-f]{6}$/i.test(i.fix.color)?i.fix.color:'#FFFFFF'}}:{})}));selectedImage=0;
-pages=s.pages.map(p=>({elements:(p.elements||[]).filter(o=>o&&(o.type==='text'&&typeof o.content==='string'||(o.type==='image'&&(okData(o.content)||imgById(o.ref)))||(o.type==='work'&&(!o.content||okData(o.content)))))}));
+pages=s.pages.map(p=>({elements:(p.elements||[]).filter(o=>o&&(o.type==='text'&&typeof o.content==='string'||(o.type==='image'&&(okData(o.content)||imgById(o.ref)))||(o.type==='work'&&(!o.content||okData(o.content)))||o.type==='shape'))}));
 pages.forEach(p=>p.elements.forEach(o=>{if(o.type==='work'){if(typeof o.wt!=='string'&&typeof o.wa!=='string')[o.wt,o.wa]=splitCap(o.caption);o.wt=String(o.wt||'');o.wa=String(o.wa||'');o.caption=''}}));
 uid=Math.max(s.uid||0,...pages.flatMap(p=>p.elements.map(o=>o.id||0)));page=Math.min(s.page||0,pages.length-1);selected=null;updateThumbs();changeFormat(true)}
 async function saveLocal(){try{await idbPut(STORE.key,state());toast('스튜디오 전용 저장공간에 저장했습니다.');showUsage()}catch(e){toast('저장하지 못했습니다. 프로젝트 백업을 이용하세요.')}}
@@ -465,7 +529,7 @@ pages.forEach(p=>{let s=document.createElement('div');area.appendChild(s);drawPa
 area.querySelectorAll('[style*="font-size"]').forEach(n=>{if(/px$/.test(n.style.fontSize))n.style.fontSize=(parseFloat(n.style.fontSize)/w*100)+'cqw'});
 window.print()}
 async function showUsage(){try{let s=await idbGet(STORE.key),kb=s?Math.round(JSON.stringify(s).length/1024):0;$('storageInfo').textContent=`저장 위치: 스튜디오 전용 저장공간 (다른 앱과 분리) · 저장된 작업 ${kb.toLocaleString()}KB`}catch(e){}}
-function toast(t){let n=document.createElement('div');n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:30;max-width:90vw';document.body.appendChild(n);setTimeout(()=>n.remove(),2600)}
+function toast(t){let n=document.createElement('div');n.className='toast';n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:30;max-width:90vw';document.body.appendChild(n);setTimeout(()=>n.remove(),2600)}
 
 /* ───── 바탕화면(앱) 설치 ───── */
 let installEvt=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
