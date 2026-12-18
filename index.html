@@ -402,9 +402,10 @@ const filt=o=>`brightness(${o.brightness||100}%) contrast(${o.contrast||100}%) s
 
 // 한 면을 주어진 틀(sheet)에 그립니다. 편집 화면·인쇄 공용.
 function drawPage(c,p,editable,isCur=true){c.innerHTML='';c.className='sheet '+formats[fmt()][1];c.style.aspectRatio=formats[fmt()][2]+'/'+formats[fmt()][3];
- // 바깥면의 '표지'·'뒷면' 안내: 편집 화면에만 아주 연하게, 맨 아래에 깔려서 사진·색 배경으로 덮으면 보이지 않음 (인쇄되지 않음)
+ // 바깥면의 '표지'·'뒷면' 안내: 편집 화면에만 아주 연하게, 그 면이 비어 있을 때만 보임 (인쇄되지 않음)
  if(editable&&pages.indexOf(p)===0&&(fmt()==='trifold'||isPam())){let pw=panelWidths(0),W=formats[fmt()][2],acc=0,names=fmt()==='trifold'?['','뒷면','표지']:['뒷면','표지'];
-  pw.forEach((w,k)=>{if(names[k]){let g=document.createElement('div');g.className='guide';g.textContent=names[k];g.style.left=(acc/W*100)+'%';g.style.width=(w/W*100)+'%';c.appendChild(g)}acc+=w})}c.style.background=$('bg').value;c.style.color=$('ink').value;c.style.fontFamily=fontFamily();
+  // 그 면에 무엇이든(작품·글·배경) 하나라도 놓이면 안내 글자는 사라짐 — 작품이 글자를 비껴가도 보이지 않게
+  pw.forEach((w,k)=>{let L=acc/W*100,R=(acc+w)/W*100,used=p.elements.some(o=>o.x<R-0.5&&o.x+o.w>L+0.5);if(names[k]&&!used){let g=document.createElement('div');g.className='guide';g.textContent=names[k];g.style.left=(acc/W*100)+'%';g.style.width=(w/W*100)+'%';c.appendChild(g)}acc+=w})}c.style.background=$('bg').value;c.style.color=$('ink').value;c.style.fontFamily=fontFamily();
 p.elements.forEach(o=>{let d=document.createElement('div');d.className='obj '+o.type+(o.box?' box':'')+(editable&&isCur&&selected===o.id?' selected':'');d.dataset.id=o.id;
 Object.assign(d.style,{left:o.x+'%',top:o.y+'%',width:o.w+'%',height:o.h+'%',transform:'rotate('+(o.rotation||0)+'deg)',opacity:(o.opacity??100)/100});
 const deco=()=>{if(o.radius)d.style.borderRadius=o.radius>=100?'999px':(o.radius/10)+'em';if(o.border)d.style.border=`1.5px ${o.border} ${o.bcolor||o.color||$('ink').value}`};
