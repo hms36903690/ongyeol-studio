@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>온결 스튜디오 PRO</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#5d6657">
 <!-- 단독 앱: 이 저장소(ongyeol-studio) 밖의 파일·저장공간을 쓰지 않습니다.
      저장은 전용 IndexedDB 'ongyeol-studio-pro' 하나만 사용합니다 (localStorage는 쓰지 않음, 다른 앱과 완전 분리). -->
 <style>
@@ -34,7 +38,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 </style></head>
 <body>
 <header><div><div class="brand">ONGYEOL STUDIO PRO</div><div class="tag">전시 리플릿 · 작품집 · 초대장 · 포스터 · 명함 디자인 스튜디오</div></div>
-<div class="toolbar"><button onclick="saveLocal()">작업 저장</button><button onclick="loadLocal()">불러오기</button><button onclick="downloadProject()">프로젝트 백업</button><button class="primary" onclick="printAll()">인쇄 / PDF</button></div></header>
+<div class="toolbar"><button id="installBtn" class="primary" onclick="installApp()" hidden>⬇ 바탕화면에 설치</button><button onclick="saveLocal()">작업 저장</button><button onclick="loadLocal()">불러오기</button><button onclick="downloadProject()">프로젝트 백업</button><button class="primary" onclick="printAll()">인쇄 / PDF</button></div></header>
 <main>
 <section class="panel left">
 <h2>① 문서와 디자인</h2>
@@ -180,10 +184,18 @@ let w=$('canvas').getBoundingClientRect().width;area.querySelectorAll('.obj.text
 window.print()}
 async function showUsage(){try{let s=await idbGet(STORE.key),kb=s?Math.round(JSON.stringify(s).length/1024):0;$('storageInfo').textContent=`저장 위치: 스튜디오 전용 저장공간 (다른 앱과 분리) · 저장된 작업 ${kb.toLocaleString()}KB`}catch(e){}}
 function toast(t){let n=document.createElement('div');n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:30';document.body.appendChild(n);setTimeout(()=>n.remove(),2200)}
+/* ───── 바탕화면(앱) 설치 ───── */
+let installEvt=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(!standalone())$('installBtn').hidden=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installBtn').hidden=false});
+window.addEventListener('appinstalled',()=>{installEvt=null;$('installBtn').hidden=true;toast('설치했습니다. 바탕화면·시작 메뉴의 온결 스튜디오 아이콘으로 여세요.')});
+async function installApp(){if(installEvt){installEvt.prompt();let r=await installEvt.userChoice;installEvt=null;if(r.outcome!=='accepted')toast('설치를 취소했습니다.');return}
+let ua=navigator.userAgent,msg=/iPhone|iPad|iPod/.test(ua)?'사파리 아래쪽 공유 버튼 → "홈 화면에 추가"를 누르세요.':/Android/.test(ua)?'크롬 오른쪽 위 ⋮ 메뉴 → "앱 설치" 또는 "홈 화면에 추가"를 누르세요.':/Edg\//.test(ua)?'엣지 주소창 오른쪽의 앱 설치 아이콘을 누르거나, ⋯ 메뉴 → 앱 → "이 사이트를 앱으로 설치"를 누르세요.':/Chrome\//.test(ua)?'크롬 주소창 오른쪽의 설치 아이콘(모니터 모양)을 누르거나, ⋮ 메뉴 → "전송, 저장, 공유" → "페이지를 앱으로 설치"를 누르세요.':'이 브라우저는 앱 설치를 지원하지 않습니다. 크롬이나 엣지로 이 주소를 열어 설치하세요.';
+alert('바탕화면에 설치하는 방법\n\n'+msg+'\n\n설치하면 바탕화면·시작 메뉴에 아이콘이 생기고, 인터넷이 없어도 열립니다.')}
 $('canvas').addEventListener('pointerdown',e=>{if(!e.target.closest('.obj')&&selected!==null){selected=null;render()}});
 window.addEventListener('afterprint',()=>{$('printArea').innerHTML=''});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-// 스튜디오 전용 서비스워커(범위: 이 앱 폴더만) — 같은 주소의 다른 앱 서비스워커와 분리
+// 스튜디오 전용 서비스워커(범위: 이 앱 폴더만) — 앱 설치·오프라인 실행용, 다른 앱 서비스워커와 분리
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
 changeFormat();
 idbGet(STORE.key).then(s=>{if(s){applyState(s);toast('저장된 작업을 불러왔습니다.')}showUsage()}).catch(()=>{});
