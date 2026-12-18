@@ -14,28 +14,38 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f3ef;color:var(--ink);font-family:Arial,"Noto Sans KR",sans-serif}
 header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font:23px Georgia,serif;letter-spacing:.1em}.tag{font-size:11px;color:var(--muted);margin-top:3px}.toolbar{display:flex;gap:6px;flex-wrap:wrap}
-button{border:1px solid #d8d5cd;background:#fff;border-radius:8px;padding:9px 11px;font-size:12px;cursor:pointer;color:inherit}button.primary{background:var(--accent);border-color:var(--accent);color:white}button:disabled{opacity:.4;cursor:not-allowed}
+button{border:1px solid #d8d5cd;background:#fff;border-radius:8px;padding:9px 11px;font-size:12px;cursor:pointer;color:inherit}button.primary{background:var(--accent);border-color:var(--accent);color:white}button:disabled{opacity:.4;cursor:not-allowed}button.on{background:#e5e9e1;border-color:#899481}
 main{max-width:1500px;margin:16px auto;padding:0 12px;display:grid;grid-template-columns:285px minmax(300px,1fr) 285px;gap:12px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;height:max-content}.panel h2{font-size:14px;margin:0 0 10px}.section{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.section:first-of-type{border:0;margin:0;padding:0}
 label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,textarea{width:100%;padding:8px;border:1px solid #dedbd4;border-radius:7px;font:12px Arial,"Noto Sans KR",sans-serif;background:white;color:#292820}input[type=color]{height:34px;padding:2px}input[type=range]{padding:0}input[type=file]{font-size:11px}
 .row{display:flex;gap:6px}.row>*{flex:1;min-width:0}.small{font-size:10px;color:var(--muted);line-height:1.5}.swatches{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.swatches button{padding:6px 8px;font-size:10px}
 .stage{background:#e9e8e3;border:1px solid #dedbd4;border-radius:12px;padding:14px;min-height:650px;display:flex;align-items:center;flex-direction:column;gap:10px}.stagebar{width:100%;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;color:#666}
+#sheets{width:100%;display:flex;flex-direction:column;align-items:center;gap:22px}.sheetwrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px}
+.sheethead{width:min(100%,780px);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#55534c}.sheethead b{color:#292820}.sheetwrap.book .sheethead,.sheetwrap.poster .sheethead{width:min(100%,520px)}.sheetwrap.card .sheethead{width:min(100%,650px)}
+.sheetwrap.active .sheethead b{color:#3f5a37}.sheetwrap.active .sheet{box-shadow:0 0 0 2px #899481,0 7px 24px #0002}
+.panelbar{width:min(100%,780px);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;font-size:10.5px;color:#77756e;text-align:center}.panelbar span{border-bottom:1px solid #cfccc3;padding-bottom:2px;margin:0 2px}
 .sheet{position:relative;width:min(100%,780px);min-height:540px;aspect-ratio:1.414/1;background:var(--paper);box-shadow:0 7px 24px #0002;overflow:hidden;touch-action:pan-y}
-.sheet.book,.sheet.poster{width:min(100%,520px);aspect-ratio:1/1.414;min-height:600px}.sheet.card{width:min(100%,650px);aspect-ratio:1.75/1;min-height:350px}
+.sheet.book,.sheet.poster{width:min(100%,520px);aspect-ratio:1/1.414;min-height:600px}.sheet.card{width:min(100%,650px);aspect-ratio:1.8/1;min-height:350px}
 .sheet.trifold,.sheet.accordion{min-height:430px}
-.sheet .fold{position:absolute;top:0;bottom:0;border-left:1px dashed #aaa;pointer-events:none;z-index:5;opacity:.5}
-.sheet .fold.f1{left:33.333%}.sheet .fold.f2{left:66.666%}
-.obj{position:absolute;cursor:move;user-select:none;touch-action:none;outline:1px dashed transparent;padding:2px;min-width:24px}.obj.selected{outline:1px dashed #6c7866}.obj img{display:block;pointer-events:none}.obj.text{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45;overflow:hidden}
+.sheet .fold{position:absolute;top:0;bottom:0;border-left:1px dashed #aaa;pointer-events:none;z-index:500;opacity:.5}
+.obj{position:absolute;cursor:move;user-select:none;-webkit-user-select:none;touch-action:none;outline:1px dashed transparent;padding:2px;min-width:12px}.obj.selected{outline:1px dashed #6c7866;outline-offset:1px}.obj img{display:block;pointer-events:none}
+.obj.text .tx,.obj.text .hd{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45}
+.obj.text .hd{font-weight:700;text-align:center;font-size:1.15em;margin-bottom:.45em}
+.obj.text.box{border:1px solid #b9b6cc;background:#fbfbfe;padding:0 .7em .6em}.obj.text.box .hd{background:#e9e8f3;border-bottom:1px solid #b9b6cc;margin:0 -.7em .6em;padding:.35em}
+.obj.work{display:flex;flex-direction:column}.obj .ph{flex:1;min-height:0;position:relative;overflow:hidden}.obj .ph img{width:100%;height:100%}
+.obj .ph.empty{border:1px dashed #b5b2a8;background:#f1efe9;display:flex;align-items:center;justify-content:center;color:#9a978e;font-size:11px;text-align:center;white-space:pre-wrap;line-height:1.4}
+.obj .cap{font-size:9px;text-align:right;line-height:1.3;padding-top:3px;white-space:pre-wrap;word-break:keep-all}
+.obj .rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#5d6657;border:2px solid #fff;border-radius:3px;cursor:nwse-resize;touch-action:none;z-index:2}
 .pages{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pagechip{padding:6px 9px;font-size:11px}.pagechip.active{background:#e5e9e1;border-color:#899481}
-#thumbs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.thumb{width:55px;height:55px;object-fit:cover;border:2px solid #ddd;border-radius:5px;cursor:pointer}.thumb.on{border-color:var(--accent)}
+#thumbs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.thumbw{position:relative}.thumb{width:55px;height:55px;object-fit:cover;border:2px solid #ddd;border-radius:5px;cursor:pointer;display:block}.thumb.on{border-color:var(--accent)}.thumbw.used:after{content:"✓";position:absolute;right:3px;top:2px;background:#5d6657;color:#fff;border-radius:50%;width:15px;height:15px;font-size:10px;text-align:center;line-height:15px}
 .notice{background:#f6f5f0;border-radius:8px;padding:9px;font-size:10px;line-height:1.5;color:#666;margin-top:9px}
 #printArea{display:none}#printArea .sheet{container-type:inline-size}
 footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:10px;line-height:1.6}
 @media(max-width:1050px){main{grid-template-columns:250px 1fr}.right{grid-column:1/-1}}
 @media(max-width:700px){header{position:static}main{display:flex;flex-direction:column}.stage{order:-1;min-height:430px;padding:8px}.sheet{min-height:350px}.sheet.book,.sheet.poster{min-height:490px}.panel{width:100%}}
-@page{size:auto;margin:8mm}
-@media print{body{background:white}header,main,footer{display:none!important}#printArea{display:block}#printArea .sheet{width:100%!important;max-width:none!important;min-height:0!important;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printArea .sheet:last-child{break-after:auto}.obj{outline:0!important}.fold{display:none}}
-</style></head>
+@media print{body{background:white}header,main,footer{display:none!important}#printArea{display:block}#printArea .sheet{max-width:none!important;min-height:0!important;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printArea .sheet:last-child{break-after:auto}.obj{outline:0!important}.fold{display:none}.obj .ph.empty{border:0;background:transparent}.obj .ph.empty span{display:none}}
+</style>
+<style id="pageStyle"></style></head>
 <body>
 <header><div><div class="brand">ONGYEOL STUDIO PRO</div><div class="tag">전시 리플릿 · 작품집 · 초대장 · 포스터 · 명함 디자인 스튜디오</div></div>
 <div class="toolbar"><button id="installBtn" class="primary" onclick="installApp()" hidden>⬇ 바탕화면에 설치</button><button onclick="saveLocal()">작업 저장</button><button onclick="loadLocal()">불러오기</button><button onclick="downloadProject()">프로젝트 백업</button><button class="primary" onclick="printAll()">인쇄 / PDF</button></div></header>
@@ -43,7 +53,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <section class="panel left">
 <h2>① 문서와 디자인</h2>
 <div class="section"><label>제작 형식</label><select id="format" onchange="changeFormat()">
-<option value="trifold">A4 접이식 3단 리플릿</option><option value="a5">A5 노트형 작품집</option><option value="a4">A4 노트형 작품집</option><option value="accordion">병풍형 리플릿</option><option value="poster">전시 포스터</option><option value="invite">전시 초대장</option><option value="card">작가 명함</option></select>
+<option value="trifold">A4 3단 접이식 리플릿 (앞·뒤)</option><option value="a5">A5 노트형 작품집 (펼치면 A4)</option><option value="a4">A4 노트형 작품집 (펼치면 A3)</option><option value="accordion">병풍형 리플릿</option><option value="poster">전시 포스터</option><option value="invite">전시 초대장</option><option value="card">작가 명함</option></select>
 <label>디자인 분위기</label><select id="mood" onchange="suggestDesign()"><option value="classic">전통·단아함</option><option value="minimal">여백 중심 미니멀</option><option value="gallery">현대 갤러리</option><option value="ink">수묵·동양미</option></select>
 <label>바탕색</label><div class="row"><input id="bg" type="color" value="#FFFEFC" oninput="render()"><input id="hex" value="#FFFEFC" maxlength="7" onchange="hexChange()"></div>
 <div class="swatches"><button onclick="setBg('#FFFEFC')">웜화이트</button><button onclick="setBg('#FFFFFF')">순백</button><button onclick="setBg('#FFFEF9')">연아이보리</button><button onclick="setBg('#F8F7F3')">밝은 미색</button><button onclick="setBg('#F5F7F4')">연한 회백</button></div>
@@ -51,44 +61,57 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <label>글꼴</label><select id="font" onchange="render()"><option value="serif">명조·고전</option><option value="sans">고딕·현대</option><option value="cursive">붓글씨 느낌</option></select>
 <button class="primary" style="width:100%;margin-top:8px" onclick="suggestDesign()">디자인 추천 적용</button>
 <div class="small">선택한 분위기에 맞춘 규칙 기반 추천입니다. 생성형 AI 사진 분석·배경 제거는 외부 AI 서비스 연결이 필요합니다.</div></div>
-<div class="section"><h2>② 전시 정보</h2>
-<label>전시 제목</label><input id="title" value="Capturing the Whole Year in the Brush">
-<label>작가명</label><input id="artist" value="작가 이름">
-<label>전시 소개</label><textarea id="intro" rows="3">한 해의 시간과 마음을 붓끝에 담았습니다. 작품 하나하나에 깃든 여운을 함께 나눕니다.</textarea>
+<div class="section" id="info"><h2>② 전시 정보</h2>
+<div class="small">적는 즉시 리플릿 문구에 반영됩니다. 옮겨 둔 위치는 그대로 유지됩니다.</div>
+<label>단체·작가명</label><input id="artist" value="○○서예연구회">
+<label>표지 윗글 (연도 등)</label><input id="sub" value="2026">
+<label>전시 제목</label><input id="title" value="일상書展">
+<label>전시 기간</label><input id="dates" value="2026. 12. 23(수) – 12. 31(목)">
 <label>장소</label><input id="venue" value="돌담갤러리">
-<label>전시 기간</label><input id="dates" value="2026년 12월 23일 – 31일">
-<label>주소</label><input id="address" placeholder="예: 서울시 종로구 ○○길 12">
-<label>연락처</label><input id="phone" placeholder="예: 010-1234-5678">
-<button style="width:100%;margin-top:7px" onclick="refreshInfo()">전시 정보로 현재 페이지 다시 구성</button>
-<div class="small">현재 페이지의 기본 문구를 위 정보로 새로 채웁니다. (사진은 유지)</div>
+<label>주소</label><input id="address" placeholder="예: 제주시 ○○로 12">
+<label>연락처 (문의)</label><input id="phone" placeholder="예: 010-1234-5678">
+<label>인사말 · 전시 소개</label><textarea id="intro" rows="4">한 획 한 획에 담긴 마음, 일상의 숨결 속에서 피어나는 서예의 깊이를 나누고자 합니다. 오셔서 따뜻한 격려와 관심 부탁드립니다.</textarea>
+<label>인사말 서명</label><input id="sign" value="2026년 12월 23일  회장 ○○○">
+<label>연혁 (한 줄에 하나씩)</label><textarea id="history" rows="4">2019년 3월 창립
+2020년 12월 제1회 회원전
+2024년 8월 제5회 회원전</textarea>
+<label>회원 명단</label><textarea id="members" rows="2" placeholder="회원 이름을 적으세요"></textarea>
+<label>발행일</label><input id="pubdate" value="2026. 12. 23">
+<label>제작 표기</label><div class="row"><input id="makerLabel" value="디자인·제작" title="예: 디자인·제작, 디자인·인쇄, 편집" style="flex:.8"><input id="maker" value="온결스튜디오 064-723-5756" style="flex:1.4"></div>
+<div class="small">연혁 아래에 '발행일'과 '제작 표기'가 들어갑니다. 왼쪽 칸(이름표)과 오른쪽 칸(내용) 모두 바꿀 수 있고, 비우면 그 줄은 빠집니다.</div>
+<button style="width:100%;margin-top:7px" onclick="refreshInfo()">빠진 기본 문구 다시 넣기</button>
+<div class="small">지운 기본 문구를 현재 면에 다시 넣고, 직접 고친 문구를 위 정보로 되돌립니다.</div>
 <label>QR코드 연결 주소</label><input id="qrurl" placeholder="https://...">
 <button style="width:100%;margin-top:7px" onclick="makeQR()">QR코드 만들어 넣기</button>
 </div>
-<div class="section"><h2>③ 페이지 관리</h2><div class="row"><button onclick="addPage()">추가</button><button onclick="duplicatePage()">복제</button><button onclick="deletePage()">삭제</button></div><div id="pages" class="pages" style="margin-top:8px"></div><div class="small">책자 형식은 페이지를 추가해 여러 작품을 구성할 수 있습니다. 인쇄 시 모든 페이지가 함께 출력됩니다.</div></div>
+<div class="section"><h2>③ 페이지 관리</h2><div class="row"><button onclick="addPage()">추가</button><button onclick="duplicatePage()">복제</button><button onclick="deletePage()">삭제</button></div><div id="pages" class="pages" style="margin-top:8px"></div><div class="small">3단 리플릿·노트형은 바깥면·안쪽면 두 면으로 만들어집니다. 노트형 안쪽은 펼쳐서 한 페이지로 쓰므로 사진·글이 접는 선을 넘어가도 됩니다. 인쇄 시 모든 면이 함께 출력됩니다.</div></div>
 </section>
-<section class="stage"><div class="stagebar"><b id="formatLabel">A4 가로 · 3단 접지</b><span>요소를 선택한 뒤 드래그하여 이동하세요</span></div>
-<div id="canvas" class="sheet trifold" aria-label="디자인 미리보기"></div><div id="pages2" class="pages"></div>
-<div class="small">요소를 마우스/손가락으로 끌어 이동할 수 있습니다. 선택한 요소는 오른쪽 편집 패널에서 크기·색상·글자를 바꿉니다.</div></section>
+<section class="stage"><div class="stagebar"><b id="formatLabel">A4 가로 · 3단 접지</b><span>끌어서 이동 · 모서리 ■ 끌어서 크기 · 방향키로 미세 이동 · 녹색 테두리가 지금 편집 중인 면</span></div>
+<div id="sheets" aria-label="디자인 미리보기"></div><div id="pages2" class="pages"></div>
+<div class="small">빈 사진 틀을 누른 뒤 오른쪽 사진을 누르면 그 틀에 들어갑니다. 'Delete' 키로 선택한 요소를 지울 수 있습니다.</div></section>
 <section class="panel right">
 <h2>④ 작품 사진과 요소</h2>
 <label>작품 사진 여러 장 업로드</label><input type="file" id="files" accept="image/*" multiple onchange="uploadImages(event)">
+<div class="small">파일 이름이 캡션이 됩니다. 예: '사랑_최우 임규리.jpg' → '사랑  최우 임규리'</div>
 <div id="thumbs"></div>
-<div class="row" style="margin-top:6px"><button onclick="insertImage()">선택 사진 배치</button><button onclick="addText()">텍스트 추가</button></div>
+<div class="row" style="margin-top:6px"><button class="primary" onclick="autoFill()">빈 틀에 자동 채우기</button><button onclick="removeThumb()">목록에서 빼기</button></div>
+<div class="row" style="margin-top:6px"><button onclick="insertImage()">사진 틀 추가</button><button onclick="addText()">텍스트 추가</button></div>
 <label>사진 배치 방식</label><select id="imageFit" onchange="fitSelected()"><option value="contain">전체 보이기</option><option value="cover">틀에 맞춰 채우기</option></select>
-<label>선택 요소 크기</label><input type="range" id="objSize" min="5" max="100" value="45" oninput="resizeSelected()">
-<label>글자 크기</label><input type="range" id="fontSize" min="8" max="72" value="16" oninput="fontSizeSelected()">
+<label>선택 요소 크기</label><input type="range" id="objSize" min="3" max="100" value="45" oninput="resizeSelected()">
+<label>글자 크기 (사진 틀은 캡션 크기)</label><input type="range" id="fontSize" min="6" max="72" value="16" oninput="fontSizeSelected()">
+<label>글자 모양</label><div class="row"><input type="color" id="objColor" oninput="colorSelected()" title="글자 색"><button id="boldBtn" onclick="toggleSel('bold')">굵게</button><button id="boxBtn" onclick="toggleSel('box')">상자</button><select id="alignSel" onchange="alignSelected()"><option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option></select></div>
 <label>선택 요소 회전</label><input type="range" id="rotation" min="-180" max="180" value="0" oninput="rotateSelected()">
 <label>선택 요소 투명도</label><input type="range" id="opacity" min="10" max="100" value="100" oninput="opacitySelected()">
-<label>선택한 요소의 문구</label><textarea id="editText" rows="3" placeholder="텍스트 요소를 선택하면 편집할 수 있습니다." oninput="editSelectedText()"></textarea>
-<div class="row"><button onclick="bringFront()">맨 앞으로</button><button onclick="removeSelected()">선택 삭제</button></div>
+<label>선택한 요소의 문구 · 캡션</label><textarea id="editText" rows="3" placeholder="글자나 사진 틀을 선택하면 편집할 수 있습니다." oninput="editSelectedText()"></textarea>
+<div class="row"><button onclick="bringFront()">맨 앞으로</button><button onclick="sendBack()">맨 뒤로</button><button onclick="removeSelected()">삭제</button></div>
 <div class="section"><h2>⑤ 사진 보정</h2>
 <label>밝기</label><input id="brightness" type="range" min="50" max="150" value="100" oninput="filterSelected()">
 <label>대비</label><input id="contrast" type="range" min="50" max="160" value="100" oninput="filterSelected()">
 <label>채도</label><input id="saturate" type="range" min="0" max="180" value="100" oninput="filterSelected()">
 <div class="small">기본 밝기·대비·채도 보정입니다. 배경 자동 분리·제거는 AI 연결이 필요합니다.</div></div>
 <div class="section"><h2>⑥ 인쇄 설정</h2>
-<div class="notice">PDF 저장 시 브라우저 인쇄 창에서 'PDF로 저장'을 선택하고 '배경 그래픽'을 켜세요. 실제 인쇄 전에는 인쇄소에 도련·재단·접지 사양을 확인하세요. 가장자리 5mm 이내에는 중요한 글자를 두지 않는 것이 안전합니다.</div>
-<button class="primary" style="width:100%;margin-top:9px" onclick="printAll()">인쇄용 PDF 저장 (전체 페이지)</button>
+<div class="notice">인쇄 창에서 'PDF로 저장'을 고르고 '배경 그래픽'을 켜세요. 3단 리플릿과 A5 노트형은 A4 가로, A4 노트형은 A3 가로 2장(바깥면·안쪽면)으로 나옵니다. 양면 인쇄 시 '짧은 쪽으로 넘김'을 고르세요. 실제 인쇄 전에는 인쇄소에 도련·재단·접지 사양을 확인하세요.</div>
+<button class="primary" style="width:100%;margin-top:9px" onclick="printAll()">인쇄용 PDF 저장 (전체 면)</button>
 </div>
 <div class="section"><h2>⑦ 프로젝트 관리</h2><button style="width:100%" onclick="saveLocal()">이 기기에 저장</button><button style="width:100%;margin-top:6px" onclick="downloadProject()">프로젝트 파일 백업</button><label>백업 파일 불러오기</label><input type="file" accept=".json,application/json" onchange="importProject(event)">
 <button style="width:100%;margin-top:9px" onclick="wipeStudio()">스튜디오 저장 데이터 모두 지우기</button>
@@ -100,8 +123,13 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <script src="qrcode.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let imgs=[],pages=[],page=0,selected=null,uid=0,selectedImage=0;
-const formats={trifold:['A4 가로 · 3단 접지','trifold'],accordion:['병풍형 · 3면','accordion'],a5:['A5 세로 작품집','book'],a4:['A4 세로 작품집','book'],poster:['A4 세로 포스터','poster'],invite:['가로형 초대장','invite'],card:['작가 명함','card']};
+let imgs=[],pages=[],page=0,selected=null,uid=0,selectedImage=0,prevFormat='trifold';
+// [화면 이름, 틀 모양, 인쇄 가로mm, 세로mm]
+const formats={trifold:['A4 가로 · 3단 접지','trifold',297,210],accordion:['병풍형 · 3면','accordion',297,210],a5:['A5 노트형 · A4 한 장을 반으로 접기','spread',297,210],a4:['A4 노트형 · A3 한 장을 반으로 접기','spread',420,297],poster:['A4 세로 포스터','poster',210,297],invite:['A5 가로 초대장','invite',210,148],card:['작가 명함 90×50mm','card',90,50]};
+const INFO=['artist','sub','title','dates','venue','address','phone','intro','sign','history','members','pubdate','makerLabel','maker'];
+const fmt=()=>$('format').value,isNote=()=>fmt()==='a5'||fmt()==='a4';
+// 접는 면 수: 3단·병풍은 3면, 노트형은 반으로 접는 2면(펼치면 한 페이지)
+const panelCount=()=>fmt()==='trifold'||fmt()==='accordion'?3:isNote()?2:0,isFold=()=>panelCount()>0;
 
 /* ───── 전용 저장공간 (IndexedDB 'ongyeol-studio-pro') ─────
    localStorage는 쓰지 않습니다. 같은 사이트의 다른 앱과 키·용량을 공유하지 않도록 분리. */
@@ -113,81 +141,209 @@ const idbGet=k=>idbDo('readonly',s=>s.get(k));
 const idbPut=(k,v)=>idbDo('readwrite',s=>s.put(v,k));
 const idbClear=()=>idbDo('readwrite',s=>s.clear());
 
+/* ───── 문구 만들기: 전시 정보 → 각 문구(key) ───── */
+const v=id=>$(id).value.trim();
+const lines=a=>a.filter(Boolean).join('\n');
+function texts(){let contact=lines([v('address')&&'주소: '+v('address'),v('phone')&&'연락처: '+v('phone')]);
+let hist=v('history').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>/^[○●·\-•]/.test(s)?s:'○ '+s).join('\n');
+return {
+'cover-org':v('artist'),'cover-sub':v('sub'),'cover-title':v('title'),
+'cover-info':lines([v('dates')&&'전시기간 : '+v('dates'),v('venue')&&'장소 : '+v('venue'),v('phone')&&'문의 : '+v('phone')]),
+'cover-members':v('members')?'회원\n'+v('members'):'',
+'history':(v('artist')?v('artist')+' 연혁':'연혁')+'\n'+hist,
+// 연혁 아래: 주소·문의, 발행일, 제작 표기(이름표·내용 모두 고칠 수 있음)
+'colophon':lines([v('address')&&'주소 : '+v('address'),v('phone')&&'전시문의 : '+v('phone'),v('pubdate')&&'발행일 : '+v('pubdate'),v('maker')&&(v('makerLabel')?v('makerLabel')+' : ':'')+v('maker')]),
+'greeting':'인사말\n'+v('intro')+(v('sign')?'\n\n'+v('sign'):''),
+'special':'- 특별찬조작품 -',
+'acc-info':lines(['전시 안내',v('dates'),v('venue'),contact]),'acc-intro':v('artist')+'\n\n'+v('intro'),'acc-cover':lines([v('sub'),v('title'),'',v('artist'),v('dates'),v('venue')]),
+'title':lines([v('sub'),v('title')]),'intro':v('intro'),'info':lines([v('artist'),v('dates'),v('venue'),contact]),
+'card-name':v('artist'),'card-info':lines([v('venue'),contact,v('maker')&&'',])}}
+
 function el(type,content,x,y,w,h,extra={}){return {id:++uid,type,content,x,y,w,h,...extra}}
-function isFold(){let f=$('format').value;return f==='trifold'||f==='accordion'}
-// 주소·연락처를 '주소: …', '연락처: …' 줄로 나눠 씁니다. 비어 있는 칸은 빼고 씁니다.
-function contactText(){let a=$('address').value.trim(),t=$('phone').value.trim();return [a&&'주소: '+a,t&&'연락처: '+t].filter(Boolean).join('\n')}
-function defaultElements(){let title=$('title').value,artist=$('artist').value,venue=$('venue').value,dates=$('dates').value,intro=$('intro').value,contact=contactText(),f=$('format').value;
-if(isFold())return [el('text','전시 안내\n'+dates+'\n'+venue+(contact?'\n'+contact:''),4,30,26,40,{fontSize:14,align:'center',auto:1}),el('text',artist+'\n\n'+intro,37,25,26,50,{fontSize:13,align:'center',auto:1}),el('text',title+'\n\n'+artist+'\n'+dates+'\n'+venue,70,24,26,52,{fontSize:19,align:'center',auto:1})];
-if(f==='card')return [el('text',artist,10,22,80,22,{fontSize:24,align:'center',auto:1}),el('text',[venue,contact].filter(Boolean).join('\n'),10,58,80,25,{fontSize:12,align:'center',auto:1})];
-return [el('text',title,12,12,76,20,{fontSize:25,align:'center',auto:1}),el('text',intro,15,62,70,14,{fontSize:12,align:'center',auto:1}),el('text',artist+'\n'+dates+'\n'+venue+(contact?'\n'+contact:''),15,78,70,18,{fontSize:13,align:'center',auto:1})]}
+function tx(key,x,y,w,h,o={}){return el('text',texts()[key]||'',x,y,w,h,{key,auto:1,fontSize:12,align:'center',...o})}
+function frame(x,y,w,h,o={}){return el('work','',x,y,w,h,{caption:'',fit:'contain',...o})}
+
+/* ───── 3단 리플릿 기본 구성 (보내 주신 예시 배치) ───── */
+function leafletPages(){
+const W='#FFFFFF';
+const outside=[
+ // 표지(오른쪽 면): 배경 사진 틀 + 흰 글씨
+ frame(66.67,0,33.33,100,{fit:'cover',noCap:1,fill:'#3a3935',ph:'표지 배경 사진\n(먹 번짐 사진 등)'}),
+ tx('cover-org',68.5,7,29.5,6,{fontSize:12,color:W}),
+ tx('cover-sub',68.5,24,29.5,9,{fontSize:26,color:W}),
+ tx('cover-title',68.5,33,29.5,22,{fontSize:34,color:W}),
+ tx('cover-info',69.5,63,28,14,{fontSize:11,align:'left',bold:1,color:W}),
+ tx('cover-members',69.5,80,28,17,{fontSize:8,align:'left',color:W}),
+ // 왼쪽 면(안쪽 접힘면): 작품 6점
+ frame(2,4,14,28),frame(17.5,4,14,28),frame(2,36,14,28),frame(17.5,36,14,28),frame(2,68,14,28),frame(17.5,68,14,28),
+ // 가운데 면(뒷표지): 작품 3점 + 연혁 + 발행일·제작
+ frame(35.5,4,19,25),frame(56,4,8.6,29),frame(38,33,24,14),
+ tx('history',35.5,50,29,34,{fontSize:8.5,align:'left',head:1,box:1}),
+ tx('colophon',35.5,86,29,12,{fontSize:7.5}),
+];
+const inside=[
+ tx('greeting',2.5,5,28.5,38,{fontSize:9,align:'left',head:1}),
+ tx('special',2.5,45,28.5,5,{fontSize:11,bold:1}),
+ frame(3,52,12.5,22),frame(17,52,14,44),frame(3,76,12.5,21),
+ frame(36,3,14,46),frame(51.5,3,12,46),frame(35.5,52,9.3,45),frame(45.2,52,9.3,45),frame(55,52,9.3,45),
+ frame(68,4,14,21),frame(84,4,14,44),frame(68,27,14,21),frame(68,50,14,21),frame(84,50,14,21),frame(68,74,30,22),
+];
+return [{elements:outside},{elements:inside}]}
+/* ───── 노트형: 한 장을 반으로 접는 작품집. 안쪽은 펼쳐서 한 페이지로 씁니다 ───── */
+function notePages(){
+const outside=[
+ tx('cover-sub',56,16,38,8,{fontSize:22}),tx('cover-title',56,25,38,20,{fontSize:32}),tx('cover-org',56,50,38,6,{fontSize:13}),
+ frame(60,58,30,26,{noCap:1,ph:'표지 사진'}),tx('cover-info',56,87,38,10,{fontSize:10}),
+ tx('history',6,10,38,48,{fontSize:9,align:'left',head:1,box:1}),tx('colophon',6,84,38,12,{fontSize:8}),
+];
+const inside=[
+ tx('greeting',5,7,40,36,{fontSize:10,align:'left',head:1}),
+ frame(7,48,36,46),
+ frame(53,5,42,89),
+];
+return [{elements:outside},{elements:inside}]}
+function defaultPages(){let f=fmt();
+if(f==='trifold')return leafletPages();
+if(isNote())return notePages();
+if(f==='accordion')return [{elements:[tx('acc-info',4,30,26,40,{fontSize:14}),tx('acc-intro',37,25,26,50,{fontSize:13}),tx('acc-cover',70,24,26,52,{fontSize:19})]}];
+if(f==='card')return [{elements:[tx('card-name',10,22,80,22,{fontSize:24}),tx('card-info',10,58,80,30,{fontSize:12})]}];
+return [{elements:[tx('title',12,12,76,20,{fontSize:25}),tx('intro',15,62,70,14,{fontSize:12}),tx('info',15,78,70,18,{fontSize:13})]}]}
+function sideNames(){return fmt()==='trifold'?['앞면(바깥)','뒷면(안쪽)']:isNote()?['바깥면 (표지)','안쪽 펼침면 (한 페이지)']:[]}
+function panelNames(i){if(!isFold())return null;if(isNote())return i===0?['뒷표지','앞표지']:['왼쪽 쪽','오른쪽 쪽'];let n=fmt()==='trifold'?(i===0?['안쪽 접힘면','뒷표지','앞표지']:i===1?['안쪽 왼쪽','안쪽 가운데','안쪽 오른쪽']:['왼쪽 면','가운데 면','오른쪽 면']):['1면','2면','3면'];return n}
+// 전체 크기 표시: 종이 전체 mm, 접는 형식은 각 면 mm
+function sizeText(){let [, ,W,H]=formats[fmt()],n=panelCount();return `전체 ${W} × ${H} mm`+(n?` · ${n===2?'접은 크기':'각 면'} ${Math.round(W/n*2)/2} × ${H} mm`:'')}
+const activeSheet=()=>document.querySelector('#sheets .sheetwrap.active .sheet')||document.querySelector('#sheets .sheet');
+// 3단 리플릿은 앞면·뒷면을 위아래로 함께 보여 줍니다. 다른 형식은 고른 쪽 하나만.
+const shownPages=()=>fmt()==='trifold'||isNote()?pages.map((_,i)=>i):[page];
+
 function current(){return pages[page]}
-function changeFormat(keep){let f=$('format').value;$('formatLabel').textContent=formats[f][0];if(!keep){pages=[{elements:defaultElements()}];page=0;selected=null}render()}
-function refreshInfo(){current().elements=current().elements.filter(o=>!o.auto).concat(defaultElements());selected=null;render()}
-function setBg(v){$('bg').value=v;$('hex').value=v.toUpperCase();render()}
-function hexChange(){let v=$('hex').value.trim();if(/^#[0-9a-f]{6}$/i.test(v))setBg(v);else alert('색상 코드는 #RRGGBB 형식으로 입력해 주세요.')}
+function hasWork(){return pages.some(p=>p.elements.some(o=>(o.type==='work'&&(o.ref||o.content))||o.type==='image'||(o.type==='text'&&!o.auto)))}
+function changeFormat(keep){let f=fmt();
+if(!keep&&hasWork()&&!confirm('형식을 바꾸면 지금 구성이 새 틀로 바뀝니다. 계속할까요? (먼저 저장하거나 백업해 두세요)')){$('format').value=prevFormat;return}
+prevFormat=f;$('formatLabel').textContent=formats[f][0];if(!keep){pages=defaultPages();page=0;selected=null}render()}
+// 전시 정보를 적으면 기본 문구(auto)만 바로 바뀝니다. 위치·크기는 그대로.
+function syncInfo(){let t=texts();pages.forEach(p=>p.elements.forEach(o=>{if(o.type==='text'&&o.key&&o.auto&&t[o.key]!==undefined)o.content=t[o.key]}));render()}
+function refreshInfo(){let tpl=defaultPages()[page];if(!tpl){toast('이 면에는 기본 문구가 없습니다.');return}let t=texts(),n=0;
+tpl.elements.filter(o=>o.type==='text').forEach(d=>{let e=current().elements.find(o=>o.key===d.key);if(e){e.content=t[d.key];e.auto=1}else{current().elements.push(d);n++}});selected=null;render();toast(n?`기본 문구 ${n}개를 다시 넣었습니다.`:'기본 문구를 전시 정보로 맞췄습니다.')}
+function setBg(c){$('bg').value=c;$('hex').value=c.toUpperCase();render()}
+function hexChange(){let c=$('hex').value.trim();if(/^#[0-9a-f]{6}$/i.test(c))setBg(c);else alert('색상 코드는 #RRGGBB 형식으로 입력해 주세요.')}
 function fontFamily(){let f=$('font').value;return f==='sans'?'Arial,"Noto Sans KR",sans-serif':f==='cursive'?'"Nanum Brush Script",cursive':'Georgia,"Noto Serif KR",serif'}
+const imgById=id=>imgs.find(i=>i.id===id);
+const srcOf=o=>o.ref?(imgById(o.ref)||{}).data||'':o.content;
+const filt=o=>`brightness(${o.brightness||100}%) contrast(${o.contrast||100}%) saturate(${o.saturate||100}%)`;
 
-// 한 페이지를 주어진 틀(sheet)에 그립니다. 편집 화면·인쇄 공용.
-function drawPage(c,p,editable){c.innerHTML='';c.className='sheet '+formats[$('format').value][1];c.style.background=$('bg').value;c.style.color=$('ink').value;c.style.fontFamily=fontFamily();
-p.elements.forEach(o=>{let d=document.createElement('div');d.className='obj '+(o.type==='text'?'text':'image')+(editable&&selected===o.id?' selected':'');d.dataset.id=o.id;d.style.left=o.x+'%';d.style.top=o.y+'%';d.style.width=o.w+'%';d.style.height=o.h+'%';d.style.transform='rotate('+(o.rotation||0)+'deg)';d.style.opacity=(o.opacity??100)/100;
-if(o.type==='text'){d.textContent=o.content;d.style.fontSize=(o.fontSize||16)+'px';d.style.textAlign=o.align||'left';if(o.color)d.style.color=o.color}
-else{let im=document.createElement('img');im.src=o.content;im.alt='';im.style.width='100%';im.style.height='100%';im.style.objectFit=o.fit||'contain';if(o.qr)im.style.imageRendering='pixelated';im.style.filter=`brightness(${o.brightness||100}%) contrast(${o.contrast||100}%) saturate(${o.saturate||100}%)`;d.appendChild(im)}
-if(editable)d.addEventListener('pointerdown',startDrag);c.appendChild(d)});
-if(isFold())['f1','f2'].forEach(cl=>{let l=document.createElement('div');l.className='fold '+cl;c.appendChild(l)})}
+// 한 면을 주어진 틀(sheet)에 그립니다. 편집 화면·인쇄 공용.
+function drawPage(c,p,editable,isCur=true){c.innerHTML='';c.className='sheet '+formats[fmt()][1];c.style.background=$('bg').value;c.style.color=$('ink').value;c.style.fontFamily=fontFamily();
+p.elements.forEach(o=>{let d=document.createElement('div');d.className='obj '+o.type+(o.box?' box':'')+(editable&&isCur&&selected===o.id?' selected':'');d.dataset.id=o.id;
+Object.assign(d.style,{left:o.x+'%',top:o.y+'%',width:o.w+'%',height:o.h+'%',transform:'rotate('+(o.rotation||0)+'deg)',opacity:(o.opacity??100)/100});
+if(o.type==='text'){d.style.fontSize=(o.fontSize||16)+'px';d.style.textAlign=o.align||'left';if(o.color)d.style.color=o.color;if(o.bold)d.style.fontWeight=700;
+ let body=o.content||'';if(o.head){let i=body.indexOf('\n'),h=document.createElement('div');h.className='hd';h.textContent=i<0?body:body.slice(0,i);d.appendChild(h);body=i<0?'':body.slice(i+1)}
+ let t=document.createElement('div');t.className='tx';t.textContent=body;d.appendChild(t)}
+else if(o.type==='work'){let ph=document.createElement('div'),s=srcOf(o);ph.className='ph';if(o.fill)ph.style.background=o.fill;
+ if(s){let im=document.createElement('img');im.src=s;im.alt='';im.style.objectFit=o.fit||'contain';im.style.filter=filt(o);ph.appendChild(im)}
+ else{ph.classList.add('empty');let sp=document.createElement('span');sp.textContent=o.ph||'사진 넣기';if(o.fill){sp.style.color='#bdbab2';ph.style.alignItems='flex-end';ph.style.paddingBottom='8%'}ph.appendChild(sp)}
+ d.appendChild(ph);if(!o.noCap){let cp=document.createElement('div');cp.className='cap';cp.textContent=o.caption||'';cp.style.fontSize=(o.capSize||9)+'px';if(o.align)cp.style.textAlign=o.align;if(o.color)cp.style.color=o.color;d.appendChild(cp)}}
+else{let im=document.createElement('img');im.src=srcOf(o);im.alt='';im.style.width='100%';im.style.height='100%';im.style.objectFit=o.fit||'contain';if(o.qr)im.style.imageRendering='pixelated';im.style.filter=filt(o);d.appendChild(im)}
+if(editable){d.addEventListener('pointerdown',startDrag);if(isCur&&selected===o.id){let r=document.createElement('div');r.className='rz';r.title='끌어서 크기 조절';r.addEventListener('pointerdown',startResize);d.appendChild(r)}}
+c.appendChild(d)});
+let n=panelCount();for(let k=1;k<n;k++){let l=document.createElement('div');l.className='fold';l.style.left=(k/n*100)+'%';c.appendChild(l)}}
 
-function render(){$('hex').value=$('bg').value.toUpperCase();drawPage($('canvas'),current(),true);updatePages();
-let o=chosen();if(o){$('editText').value=o.type==='text'?o.content:'';$('objSize').value=o.w;$('fontSize').value=o.fontSize||16;$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type==='image')$('imageFit').value=o.fit||'contain'}else $('editText').value=''}
-function select(id){selected=id;render()}
-function startDrag(e){let t=e.currentTarget,id=+t.dataset.id,o=current().elements.find(x=>x.id===id);if(!o)return;
-if(selected!==id){selected=id;document.querySelectorAll('#canvas .obj.selected').forEach(n=>n.classList.remove('selected'));t.classList.add('selected');render();t=document.querySelector(`#canvas [data-id="${id}"]`)}
-let rect=$('canvas').getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;t.setPointerCapture(e.pointerId);
-function move(ev){o.x=Math.max(-o.w+5,Math.min(98,ox+(ev.clientX-sx)/rect.width*100));o.y=Math.max(-o.h+5,Math.min(98,oy+(ev.clientY-sy)/rect.height*100));t.style.left=o.x+'%';t.style.top=o.y+'%'}
+function setIf(id,val){if($(id).value!==String(val))$(id).value=val}
+function render(){$('hex').value=$('bg').value.toUpperCase();let box=$('sheets'),kind=formats[fmt()][1],mm=panelCount()?Math.round(formats[fmt()][2]/panelCount()*2)/2:0;box.innerHTML='';
+shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetwrap '+kind+(i===page&&shownPages().length>1?' active':'');
+ let hd=document.createElement('div');hd.className='sheethead';let b=document.createElement('b');b.textContent=pageName(i);let sz=document.createElement('span');sz.textContent=sizeText();hd.append(b,sz);w.appendChild(hd);
+ let pn=panelNames(i);if(pn){let bar=document.createElement('div');bar.className='panelbar';pn.forEach(n=>{let sp=document.createElement('span');sp.textContent=n+' · '+mm+'mm';bar.appendChild(sp)});w.appendChild(bar)}
+ let sh=document.createElement('div');sh.dataset.page=i;w.appendChild(sh);box.appendChild(w);drawPage(sh,pages[i],true,i===page)});
+updatePages();
+$('formatLabel').textContent=formats[fmt()][0]+' · '+sizeText();
+let o=chosen();
+if(o){setIf('editText',o.type==='text'?o.content:o.type==='work'?(o.caption||''):'');$('objSize').value=o.w;$('fontSize').value=o.type==='work'?(o.capSize||9):(o.fontSize||16);$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type!=='text')$('imageFit').value=o.fit||'contain';$('objColor').value=o.color||$('ink').value;$('alignSel').value=o.align||(o.type==='work'?'right':'left');$('boldBtn').classList.toggle('on',!!o.bold);$('boxBtn').classList.toggle('on',!!o.box)}
+else{setIf('editText','');$('boldBtn').classList.remove('on');$('boxBtn').classList.remove('on')}
+markUsed()}
+function startDrag(e){if(e.target.classList.contains('rz'))return;let t=e.currentTarget,id=+t.dataset.id,pi=+t.closest('.sheet').dataset.page,o=pages[pi].elements.find(x=>x.id===id);if(!o)return;
+if(selected!==id||page!==pi){page=pi;selected=id;render();t=document.querySelector(`#sheets .sheet[data-page="${pi}"] [data-id="${id}"]`)}
+let rect=t.closest('.sheet').getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;t.setPointerCapture(e.pointerId);
+function move(ev){o.x=Math.max(-o.w+3,Math.min(97,ox+(ev.clientX-sx)/rect.width*100));o.y=Math.max(-o.h+3,Math.min(97,oy+(ev.clientY-sy)/rect.height*100));t.style.left=o.x+'%';t.style.top=o.y+'%'}
 function up(){t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up)}
 t.addEventListener('pointermove',move);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);e.preventDefault();e.stopPropagation()}
+function startResize(e){let h=e.currentTarget,d=h.parentElement,o=chosen();if(!o)return;let rect=d.closest('.sheet').getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ow=o.w,oh=o.h;h.setPointerCapture(e.pointerId);
+function move(ev){o.w=Math.max(3,ow+(ev.clientX-sx)/rect.width*100);o.h=Math.max(2,oh+(ev.clientY-sy)/rect.height*100);d.style.width=o.w+'%';d.style.height=o.h+'%'}
+function up(){h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);$('objSize').value=o.w}
+h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);e.preventDefault();e.stopPropagation()}
 
-function uploadImages(ev){let files=[...ev.target.files];ev.target.value='';files.forEach(file=>{let r=new FileReader();r.onload=()=>{imgs.push({name:file.name,data:r.result});selectedImage=imgs.length-1;updateThumbs()};r.readAsDataURL(file)})}
-function updateThumbs(){$('thumbs').innerHTML='';imgs.forEach((im,i)=>{let x=document.createElement('img');x.src=im.data;x.className='thumb'+(i===selectedImage?' on':'');x.title=im.name;x.onclick=()=>{selectedImage=i;updateThumbs();toast(im.name+' 선택됨')};$('thumbs').appendChild(x)})}
-function insertImage(){if(!imgs.length){alert('먼저 작품 사진을 업로드하세요.');return}let im=imgs[selectedImage]||imgs[0];current().elements.push(el('image',im.data,25,25,45,45,{fit:$('imageFit').value}));selected=current().elements.at(-1).id;render()}
+/* ───── 사진 ───── */
+const capFromName=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,'  ').trim();
+// 큰 사진은 긴 변 2400px로 줄여 저장 (A4 인쇄에 충분, 저장공간 절약)
+function loadPhoto(file){return new Promise(ok=>{let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let m=Math.max(im.width,im.height),k=Math.min(1,2400/m);if(k===1){ok(r.result);return}
+let c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(/png|gif|webp/.test(file.type)?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9))};im.onerror=()=>ok(r.result);im.src=r.result};r.readAsDataURL(file)})}
+async function uploadImages(ev){let files=[...ev.target.files];ev.target.value='';for(let f of files){imgs.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,data:await loadPhoto(f)})}selectedImage=imgs.length-1;updateThumbs();if(files.length)toast(`사진 ${files.length}장을 올렸습니다. '빈 틀에 자동 채우기'를 누르거나, 틀을 고른 뒤 사진을 누르세요.`)}
+function updateThumbs(){$('thumbs').innerHTML='';imgs.forEach((im,i)=>{let w=document.createElement('div'),x=document.createElement('img');w.className='thumbw';w.dataset.id=im.id;x.src=im.data;x.className='thumb'+(i===selectedImage?' on':'');x.title=im.name;x.onclick=()=>pickThumb(i);w.appendChild(x);$('thumbs').appendChild(w)});markUsed()}
+function markUsed(){let used=new Set(pages.flatMap(p=>p.elements.map(o=>o.ref)));document.querySelectorAll('#thumbs .thumbw').forEach(w=>w.classList.toggle('used',used.has(w.dataset.id)))}
+function pickThumb(i){selectedImage=i;let im=imgs[i],o=chosen();
+if(o&&o.type==='work'){o.ref=im.id;o.content='';if(!o.caption&&!o.noCap)o.caption=capFromName(im.name);toast('선택한 틀에 넣었습니다.')}
+else if(o&&o.type==='image'&&!o.qr){o.ref=im.id;o.content='';toast('사진을 바꿨습니다.')}
+else toast(im.name+' 선택됨 — 사진 틀을 먼저 누르면 그 틀에 들어갑니다.');
+updateThumbs();render()}
+function autoFill(){if(!imgs.length){alert('먼저 작품 사진을 업로드하세요.');return}
+let used=new Set(pages.flatMap(p=>p.elements.map(o=>o.ref))),free=imgs.filter(i=>!used.has(i.id)),n=0;
+for(let p of pages)for(let o of p.elements){if(!free.length)break;if(o.type==='work'&&!o.ref&&!o.content&&!o.fill){let im=free.shift();o.ref=im.id;if(!o.caption)o.caption=capFromName(im.name);n++}}
+render();toast(n?`빈 틀 ${n}곳에 사진을 넣었습니다.`+(free.length?` (남은 사진 ${free.length}장 — '사진 틀 추가'로 넣으세요)`:''):'채울 빈 틀이나 남은 사진이 없습니다.')}
+function removeThumb(){let im=imgs[selectedImage];if(!im)return;if(!confirm(`'${im.name}'을(를) 목록에서 뺄까요? 이 사진이 들어간 틀은 비워집니다.`))return;
+pages.forEach(p=>p.elements.forEach(o=>{if(o.ref===im.id){o.ref='';if(o.type==='image')o.dead=1}}));pages.forEach(p=>p.elements=p.elements.filter(o=>!o.dead));imgs.splice(selectedImage,1);selectedImage=Math.max(0,selectedImage-1);updateThumbs();render()}
+function insertImage(){let im=imgs[selectedImage];current().elements.push(frame(30,30,20,30,{ref:im?im.id:'',caption:im?capFromName(im.name):'',fit:$('imageFit').value}));selected=current().elements.at(-1).id;render()}
 function addText(){let t=prompt('추가할 문구를 입력하세요.','작품 제목');if(t){current().elements.push(el('text',t,25,40,50,12,{fontSize:18,align:'center'}));selected=current().elements.at(-1).id;render()}}
-function chosen(){return selected===null?null:current().elements.find(x=>x.id===selected)}
-function resizeSelected(){let o=chosen();if(o){let r=o.h/o.w||1;o.w=+$('objSize').value;if(o.type==='image')o.h=o.w*r;render()}}
-function fontSizeSelected(){let o=chosen();if(o&&o.type==='text'){o.fontSize=+$('fontSize').value;render()}}
-function fitSelected(){let o=chosen();if(o&&o.type==='image'){o.fit=$('imageFit').value;render()}}
+
+/* ───── 선택 요소 편집 ───── */
+function chosen(){return selected===null||!current()?null:current().elements.find(x=>x.id===selected)}
+function resizeSelected(){let o=chosen();if(o){let r=o.h/o.w||1;o.w=+$('objSize').value;if(o.type!=='text')o.h=o.w*r;render()}}
+function fontSizeSelected(){let o=chosen();if(!o)return;if(o.type==='text')o.fontSize=+$('fontSize').value;else if(o.type==='work')o.capSize=+$('fontSize').value;render()}
+function colorSelected(){let o=chosen();if(o){o.color=$('objColor').value;render()}}
+function alignSelected(){let o=chosen();if(o){o.align=$('alignSel').value;render()}}
+function toggleSel(k){let o=chosen();if(o&&o.type==='text'){o[k]=o[k]?0:1;render()}}
+function fitSelected(){let o=chosen();if(o&&o.type!=='text'){o.fit=$('imageFit').value;render()}}
 function rotateSelected(){let o=chosen();if(o){o.rotation=+$('rotation').value;render()}}
 function opacitySelected(){let o=chosen();if(o){o.opacity=+$('opacity').value;render()}}
-function editSelectedText(){let o=chosen();if(o&&o.type==='text'){o.content=$('editText').value;o.auto=0;let d=document.querySelector(`#canvas [data-id="${o.id}"]`);if(d)d.textContent=o.content}}
-function filterSelected(){let o=chosen();if(o&&o.type==='image'){o.brightness=+$('brightness').value;o.contrast=+$('contrast').value;o.saturate=+$('saturate').value;render()}}
+function editSelectedText(){let o=chosen();if(!o)return;if(o.type==='text'){o.content=$('editText').value;o.auto=0}else if(o.type==='work')o.caption=$('editText').value;else return;render()}
+function filterSelected(){let o=chosen();if(o&&o.type!=='text'){o.brightness=+$('brightness').value;o.contrast=+$('contrast').value;o.saturate=+$('saturate').value;render()}}
 function removeSelected(){if(selected===null)return;current().elements=current().elements.filter(o=>o.id!==selected);selected=null;render()}
 function bringFront(){let o=chosen();if(o){current().elements=current().elements.filter(x=>x.id!==o.id);current().elements.push(o);render()}}
+function sendBack(){let o=chosen();if(o){current().elements=current().elements.filter(x=>x.id!==o.id);current().elements.unshift(o);render()}}
 function addPage(){pages.splice(page+1,0,{elements:[]});page++;selected=null;render()}
 function duplicatePage(){let cp=JSON.parse(JSON.stringify(current()));cp.elements.forEach(o=>o.id=++uid);pages.splice(page+1,0,cp);page++;selected=null;render()}
-function deletePage(){if(pages.length===1){alert('마지막 페이지는 삭제할 수 없습니다.');return}if(!confirm((page+1)+'쪽을 삭제할까요?'))return;pages.splice(page,1);page=Math.max(0,page-1);selected=null;render()}
-function updatePages(){let h='';pages.forEach((p,i)=>h+=`<button class="pagechip ${i===page?'active':''}" onclick="goPage(${i})">${i+1}쪽</button>`);$('pages').innerHTML=h;$('pages2').innerHTML=h}
-function goPage(n){page=n;selected=null;render()}
+function deletePage(){if(pages.length===1){alert('마지막 페이지는 삭제할 수 없습니다.');return}if(!confirm(pageName(page)+'을(를) 삭제할까요?'))return;pages.splice(page,1);page=Math.max(0,page-1);selected=null;render()}
+const pageName=i=>sideNames()[i]||(i+1)+'쪽';
+function updatePages(){let h='';pages.forEach((p,i)=>h+=`<button class="pagechip ${i===page?'active':''}" onclick="goPage(${i})">${pageName(i)}</button>`);$('pages').innerHTML=h;$('pages2').innerHTML=h}
+function goPage(n){page=n;selected=null;render();let w=document.querySelector(`#sheets .sheet[data-page="${n}"]`);if(w)w.closest('.sheetwrap').scrollIntoView({behavior:'smooth',block:'center'})}
 function suggestDesign(){let m=$('mood').value,s={minimal:['#FFFEFC','#282720','sans'],classic:['#FFFEF9','#39352D','serif'],gallery:['#FFFFFF','#202020','sans'],ink:['#F8F7F3','#292820','cursive']}[m];$('ink').value=s[1];$('font').value=s[2];setBg(s[0]);toast('선택한 분위기에 어울리는 색상과 글꼴을 적용했습니다.')}
 function makeQR(){let u=$('qrurl').value.trim();if(!u){alert('먼저 QR코드로 연결할 주소를 입력하세요.');return}
-try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];let q=qrcode(0,'M');q.addData(u);q.make();let data=q.createDataURL(8,2),c=$('canvas').getBoundingClientRect(),w=16,h=w*c.width/c.height;
+try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];let q=qrcode(0,'M');q.addData(u);q.make();let data=q.createDataURL(8,2),c=activeSheet().getBoundingClientRect(),w=12,h=w*c.width/c.height;
 current().elements.push(el('image',data,100-w-4,100-h-4,w,h,{fit:'contain',qr:1}));selected=current().elements.at(-1).id;render();toast('QR코드를 넣었습니다. 끌어서 위치를 옮기세요.')}catch(e){alert('QR코드를 만들 수 없습니다. 주소가 너무 길지 않은지 확인해 주세요.')}}
 
-function state(){return {app:'ongyeol-studio-pro',v:1,format:$('format').value,bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,title:$('title').value,artist:$('artist').value,intro:$('intro').value,venue:$('venue').value,dates:$('dates').value,address:$('address').value,phone:$('phone').value,qrurl:$('qrurl').value,pages,imgs,page,uid}}
+/* ───── 저장·불러오기 ───── */
+function state(){let s={app:'ongyeol-studio-pro',v:2,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,pages,imgs,page,uid};INFO.forEach(k=>s[k]=$(k).value);return s}
+const okData=s=>typeof s==='string'&&/^data:image\//.test(s);
 function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');
-['format','bg','ink','mood','font','title','artist','intro','venue','dates','address','phone','qrurl'].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
+['format','bg','ink','mood','font','qrurl',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
 if(typeof s.contact==='string'&&s.address===undefined){$('address').value=s.contact;$('phone').value=''} // 예전 저장본: 한 칸에 적은 주소·연락처는 '주소' 칸으로
-pages=s.pages.map(p=>({elements:(p.elements||[]).filter(o=>o&&(o.type==='text'||(o.type==='image'&&/^data:image\//.test(o.content))))}));
-imgs=(s.imgs||[]).filter(i=>i&&/^data:image\//.test(i.data));selectedImage=0;
+imgs=(s.imgs||[]).filter(i=>i&&okData(i.data)).map((i,n)=>({id:typeof i.id==='string'?i.id:'old'+n,name:String(i.name||'사진'),data:i.data}));selectedImage=0;
+pages=s.pages.map(p=>({elements:(p.elements||[]).filter(o=>o&&(o.type==='text'&&typeof o.content==='string'||(o.type==='image'&&(okData(o.content)||imgById(o.ref)))||(o.type==='work'&&(!o.content||okData(o.content)))))}));
 uid=Math.max(s.uid||0,...pages.flatMap(p=>p.elements.map(o=>o.id||0)));page=Math.min(s.page||0,pages.length-1);selected=null;updateThumbs();changeFormat(true)}
 async function saveLocal(){try{await idbPut(STORE.key,state());toast('스튜디오 전용 저장공간에 저장했습니다.');showUsage()}catch(e){toast('저장하지 못했습니다. 프로젝트 백업을 이용하세요.')}}
 async function loadLocal(){try{let s=await idbGet(STORE.key);if(!s){toast('저장된 작업이 없습니다.');return}applyState(s);toast('작업을 불러왔습니다.')}catch(e){toast('불러오지 못했습니다.')}}
 async function wipeStudio(){if(!confirm('이 스튜디오에 저장된 작업을 모두 지울까요? (다른 앱 데이터는 영향 없음)'))return;await idbClear();toast('스튜디오 저장 데이터를 지웠습니다.');showUsage()}
 function downloadProject(){let b=new Blob([JSON.stringify(state())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ongyeol-studio-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function importProject(e){let f=e.target.files[0];e.target.value='';if(!f)return;let r=new FileReader();r.onload=()=>{try{applyState(JSON.parse(r.result));toast('프로젝트를 불러왔습니다.')}catch(err){alert('올바른 프로젝트 파일이 아닙니다.')}};r.readAsText(f)}
-function printAll(){let area=$('printArea');area.innerHTML='';selected=null;render();
+
+/* ───── 인쇄: 형식별 실제 종이 크기(mm)로, 모든 면 ───── */
+function printAll(){let area=$('printArea'),[, ,W,H]=formats[fmt()];area.innerHTML='';selected=null;render();
+$('pageStyle').textContent=`@page{size:${W}mm ${H}mm;margin:0}@media print{#printArea .sheet{width:${W}mm!important;height:${H}mm!important;aspect-ratio:auto!important}}`;
+let w=activeSheet().getBoundingClientRect().width;
 pages.forEach(p=>{let s=document.createElement('div');area.appendChild(s);drawPage(s,p,false)});
-let w=$('canvas').getBoundingClientRect().width;area.querySelectorAll('.obj.text').forEach(n=>n.style.fontSize=(parseFloat(n.style.fontSize)/w*100)+'cqw');
+area.querySelectorAll('[style*="font-size"]').forEach(n=>{if(/px$/.test(n.style.fontSize))n.style.fontSize=(parseFloat(n.style.fontSize)/w*100)+'cqw'});
 window.print()}
 async function showUsage(){try{let s=await idbGet(STORE.key),kb=s?Math.round(JSON.stringify(s).length/1024):0;$('storageInfo').textContent=`저장 위치: 스튜디오 전용 저장공간 (다른 앱과 분리) · 저장된 작업 ${kb.toLocaleString()}KB`}catch(e){}}
-function toast(t){let n=document.createElement('div');n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:30';document.body.appendChild(n);setTimeout(()=>n.remove(),2200)}
+function toast(t){let n=document.createElement('div');n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:30;max-width:90vw';document.body.appendChild(n);setTimeout(()=>n.remove(),2600)}
+
 /* ───── 바탕화면(앱) 설치 ───── */
 let installEvt=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 if(!standalone())$('installBtn').hidden=false;
@@ -196,7 +352,14 @@ window.addEventListener('appinstalled',()=>{installEvt=null;$('installBtn').hidd
 async function installApp(){if(installEvt){installEvt.prompt();let r=await installEvt.userChoice;installEvt=null;if(r.outcome!=='accepted')toast('설치를 취소했습니다.');return}
 let ua=navigator.userAgent,msg=/iPhone|iPad|iPod/.test(ua)?'사파리 아래쪽 공유 버튼 → "홈 화면에 추가"를 누르세요.':/Android/.test(ua)?'크롬 오른쪽 위 ⋮ 메뉴 → "앱 설치" 또는 "홈 화면에 추가"를 누르세요.':/Edg\//.test(ua)?'엣지 주소창 오른쪽의 앱 설치 아이콘을 누르거나, ⋯ 메뉴 → 앱 → "이 사이트를 앱으로 설치"를 누르세요.':/Chrome\//.test(ua)?'크롬 주소창 오른쪽의 설치 아이콘(모니터 모양)을 누르거나, ⋮ 메뉴 → "전송, 저장, 공유" → "페이지를 앱으로 설치"를 누르세요.':'이 브라우저는 앱 설치를 지원하지 않습니다. 크롬이나 엣지로 이 주소를 열어 설치하세요.';
 alert('바탕화면에 설치하는 방법\n\n'+msg+'\n\n설치하면 바탕화면·시작 메뉴에 아이콘이 생기고, 인터넷이 없어도 열립니다.')}
-$('canvas').addEventListener('pointerdown',e=>{if(!e.target.closest('.obj')&&selected!==null){selected=null;render()}});
+
+/* ───── 시작 ───── */
+$('info').addEventListener('input',e=>{if(INFO.includes(e.target.id))syncInfo()});
+$('sheets').addEventListener('pointerdown',e=>{let sh=e.target.closest('.sheet');if(!sh||e.target.closest('.obj'))return;let pi=+sh.dataset.page;if(selected!==null||pi!==page){page=pi;selected=null;render()}});
+// 방향키: 미세 이동(Shift는 크게), Delete: 선택 삭제 — 입력칸에 글을 쓰는 중에는 동작하지 않음
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;let o=chosen();if(!o)return;
+let st=e.shiftKey?2:.4,m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+if(m){o.x+=m[0];o.y+=m[1];render();e.preventDefault()}else if(e.key==='Delete'||e.key==='Backspace'){removeSelected();e.preventDefault()}});
 window.addEventListener('afterprint',()=>{$('printArea').innerHTML=''});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 // 스튜디오 전용 서비스워커(범위: 이 앱 폴더만) — 앱 설치·오프라인 실행용, 다른 앱 서비스워커와 분리
