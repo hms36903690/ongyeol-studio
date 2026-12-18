@@ -27,7 +27,7 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 .sheet{position:relative;width:min(100%,780px);min-height:540px;aspect-ratio:1.414/1;background:var(--paper);box-shadow:0 7px 24px #0002;overflow:hidden;touch-action:pan-y}
 .sheet.book,.sheet.poster{width:min(100%,520px);aspect-ratio:1/1.414;min-height:600px}.sheet.card{width:min(100%,650px);aspect-ratio:1.8/1;min-height:350px}
 .sheet.trifold,.sheet.accordion{min-height:430px}
-.sheet .fold{position:absolute;top:0;bottom:0;border-left:1px dashed #aaa;pointer-events:none;z-index:500;opacity:.5}
+.sheet .fold{position:absolute;top:0;bottom:0;border-left:1.5px dashed #8d8a80;pointer-events:none;z-index:500;opacity:.75}
 .obj{position:absolute;cursor:move;user-select:none;-webkit-user-select:none;touch-action:none;outline:1px dashed transparent;padding:2px;min-width:12px}.obj.selected{outline:1px dashed #6c7866;outline-offset:1px}.obj img{display:block;pointer-events:none}
 .obj.text .tx,.obj.text .hd{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45}
 .obj.text .hd{font-weight:700;text-align:center;font-size:1.15em;margin-bottom:.45em}
@@ -45,7 +45,7 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:10px;line-height:1.6}
 @media(max-width:1050px){main{grid-template-columns:250px 1fr}.right{grid-column:1/-1}}
 @media(max-width:700px){header{position:static}main{display:flex;flex-direction:column}.stage{order:-1;min-height:430px;padding:8px}.sheet{min-height:350px}.sheet.book,.sheet.poster{min-height:490px}.panel{width:100%}}
-@media print{body{background:white}header,main,footer{display:none!important}#printArea{display:block}#printArea .sheet{max-width:none!important;min-height:0!important;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printArea .sheet:last-child{break-after:auto}.obj{outline:0!important}.fold{display:none}.obj .ph.empty{border:0;background:transparent}.obj .ph.empty span{display:none}}
+@media print{body{background:white}header,main,footer{display:none!important}#printArea{display:block}#printArea .sheet{max-width:none!important;min-height:0!important;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printArea .sheet:last-child{break-after:auto}.obj{outline:0!important}.fold{display:none}#printArea.showfold .fold{display:block;opacity:.6}.obj .ph.empty{border:0;background:transparent}.obj .ph.empty span{display:none}}
 </style>
 <style id="pageStyle"></style></head>
 <body>
@@ -113,6 +113,9 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <label>채도</label><input id="saturate" type="range" min="0" max="180" value="100" oninput="filterSelected()">
 <div class="small">기본 밝기·대비·채도 보정입니다. 배경 자동 분리·제거는 AI 연결이 필요합니다.</div></div>
 <div class="section"><h2>⑥ 인쇄 설정</h2>
+<label>3단 접지: 안으로 접혀 들어가는 면</label><select id="inset" onchange="render()"><option value="3">3mm 좁게 (97 · 100 · 100mm) 권장</option><option value="2">2mm 좁게 (97.7 · 99.7 · 99.7mm)</option><option value="0">똑같이 나누기 (99 · 99 · 99mm)</option></select>
+<div class="small">접혀 들어가는 면이 바깥 면보다 좁아야 접었을 때 구겨지지 않습니다. 바깥면에서는 왼쪽, 안쪽면에서는 오른쪽 면입니다. 접는 위치는 면 위에 점선으로 표시됩니다.</div>
+<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="printFold" style="width:auto"> 인쇄할 때도 접는 선(점선) 넣기</label>
 <div class="notice">인쇄 창에서 'PDF로 저장'을 고르고 '배경 그래픽'을 켜세요. 3단 리플릿과 A5 노트형은 A4 가로, A4 노트형은 A3 가로 2장(바깥면·안쪽면)으로 나옵니다. 양면 인쇄 시 '짧은 쪽으로 넘김'을 고르세요. 실제 인쇄 전에는 인쇄소에 도련·재단·접지 사양을 확인하세요.</div>
 <button class="primary" style="width:100%;margin-top:9px" onclick="printAll()">인쇄용 PDF 저장 (전체 면)</button>
 </div>
@@ -171,7 +174,7 @@ function leafletPages(){
 const W='#FFFFFF';
 const outside=[
  // 표지(오른쪽 면): 배경 사진 틀 + 흰 글씨
- frame(66.67,0,33.33,100,{fit:'cover',noCap:1,fill:'#3a3935',ph:'표지 배경 사진\n(먹 번짐 사진 등)'}),
+ frame(66.33,0,33.67,100,{fit:'cover',noCap:1,fill:'#3a3935',ph:'표지 배경 사진\n(먹 번짐 사진 등)'}),
  tx('cover-org',68.5,7,29.5,6,{fontSize:12,color:W}),
  tx('cover-sub',68.5,24,29.5,9,{fontSize:26,color:W}),
  tx('cover-title',68.5,33,29.5,22,{fontSize:34,color:W}),
@@ -214,7 +217,13 @@ return [{elements:[tx('title',12,12,76,20,{fontSize:25}),tx('intro',15,62,70,14,
 function sideNames(){return fmt()==='trifold'?['앞면(바깥)','뒷면(안쪽)']:isNote()?['바깥면 (표지)','안쪽 펼침면 (한 페이지)']:[]}
 function panelNames(i){if(!isFold())return null;if(isNote())return i===0?['뒷표지','앞표지']:['왼쪽 쪽','오른쪽 쪽'];let n=fmt()==='trifold'?(i===0?['안쪽 접힘면','뒷표지','앞표지']:i===1?['안쪽 왼쪽','안쪽 가운데','안쪽 오른쪽']:['왼쪽 면','가운데 면','오른쪽 면']):['1면','2면','3면'];return n}
 // 전체 크기 표시: 종이 전체 mm, 접는 형식은 각 면 mm
-function sizeText(){let [, ,W,H]=formats[fmt()],n=panelCount();return `전체 ${W} × ${H} mm`+(n?` · ${n===2?'접은 크기':'각 면'} ${Math.round(W/n*2)/2} × ${H} mm`:'')}
+// 각 면의 폭(mm). 3단 접지: 접혀 들어가는 면만 d mm 좁게 → 바깥면 [좁은 면,넓은,넓은], 안쪽면은 뒤집혀 [넓은,넓은,좁은]
+function panelWidths(i){let W=formats[fmt()][2],n=panelCount();if(!n)return null;
+ if(fmt()!=='trifold')return Array(n).fill(W/n);let d=+$('inset').value||0,x=(W+d)/3,inner=x-d;return i%2===0?[inner,x,x]:[x,x,inner]}
+const mmText=m=>(Math.round(m*10)/10).toString();
+function sizeText(i=page){let [, ,W,H]=formats[fmt()],n=panelCount();if(!n)return `전체 ${W} × ${H} mm`;
+ if(fmt()==='trifold')return `전체 ${W} × ${H} mm · 면 ${panelWidths(i).map(mmText).join(' · ')} mm`;
+ return `전체 ${W} × ${H} mm · ${n===2?'접은 크기':'각 면'} ${mmText(W/n)} × ${H} mm`}
 const activeSheet=()=>document.querySelector('#sheets .sheetwrap.active .sheet')||document.querySelector('#sheets .sheet');
 // 3단 리플릿은 앞면·뒷면을 위아래로 함께 보여 줍니다. 다른 형식은 고른 쪽 하나만.
 const shownPages=()=>fmt()==='trifold'||isNote()?pages.map((_,i)=>i):[page];
@@ -249,16 +258,16 @@ else if(o.type==='work'){let ph=document.createElement('div'),s=srcOf(o);ph.clas
 else{let im=document.createElement('img');im.src=srcOf(o);im.alt='';im.style.width='100%';im.style.height='100%';im.style.objectFit=o.fit||'contain';if(o.qr)im.style.imageRendering='pixelated';im.style.filter=filt(o);d.appendChild(im)}
 if(editable){d.addEventListener('pointerdown',startDrag);if(isCur&&selected===o.id){let r=document.createElement('div');r.className='rz';r.title='끌어서 크기 조절';r.addEventListener('pointerdown',startResize);d.appendChild(r)}}
 c.appendChild(d)});
-let n=panelCount();for(let k=1;k<n;k++){let l=document.createElement('div');l.className='fold';l.style.left=(k/n*100)+'%';c.appendChild(l)}}
+let pw=panelWidths(Math.max(0,pages.indexOf(p)));if(pw){let W=formats[fmt()][2],acc=0;for(let k=0;k<pw.length-1;k++){acc+=pw[k];let l=document.createElement('div');l.className='fold';l.style.left=(acc/W*100)+'%';c.appendChild(l)}}}
 
 function setIf(id,val){if($(id).value!==String(val))$(id).value=val}
-function render(){$('hex').value=$('bg').value.toUpperCase();let box=$('sheets'),kind=formats[fmt()][1],mm=panelCount()?Math.round(formats[fmt()][2]/panelCount()*2)/2:0;box.innerHTML='';
+function render(){$('hex').value=$('bg').value.toUpperCase();let box=$('sheets'),kind=formats[fmt()][1];box.innerHTML='';
 shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetwrap '+kind+(i===page&&shownPages().length>1?' active':'');
- let hd=document.createElement('div');hd.className='sheethead';let b=document.createElement('b');b.textContent=pageName(i);let sz=document.createElement('span');sz.textContent=sizeText();hd.append(b,sz);w.appendChild(hd);
- let pn=panelNames(i);if(pn){let bar=document.createElement('div');bar.className='panelbar';pn.forEach(n=>{let sp=document.createElement('span');sp.textContent=n+' · '+mm+'mm';bar.appendChild(sp)});w.appendChild(bar)}
+ let hd=document.createElement('div');hd.className='sheethead';let b=document.createElement('b');b.textContent=pageName(i);let sz=document.createElement('span');sz.textContent=sizeText(i);hd.append(b,sz);w.appendChild(hd);
+ let pn=panelNames(i);if(pn){let pw=panelWidths(i),bar=document.createElement('div');bar.className='panelbar';bar.style.gridTemplateColumns=pw.map(x=>x+'fr').join(' ');pn.forEach((n,k)=>{let sp=document.createElement('span');sp.textContent=n+' · '+mmText(pw[k])+'mm';bar.appendChild(sp)});w.appendChild(bar)}
  let sh=document.createElement('div');sh.dataset.page=i;w.appendChild(sh);box.appendChild(w);drawPage(sh,pages[i],true,i===page)});
 updatePages();
-$('formatLabel').textContent=formats[fmt()][0]+' · '+sizeText();
+$('formatLabel').textContent=formats[fmt()][0]+' · '+sizeText(page);
 let o=chosen();
 if(o){setIf('editText',o.type==='text'?o.content:o.type==='work'?(o.caption||''):'');$('objSize').value=o.w;$('fontSize').value=o.type==='work'?(o.capSize||9):(o.fontSize||16);$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type!=='text')$('imageFit').value=o.fit||'contain';$('objColor').value=o.color||$('ink').value;$('alignSel').value=o.align||(o.type==='work'?'right':'left');$('boldBtn').classList.toggle('on',!!o.bold);$('boxBtn').classList.toggle('on',!!o.box)}
 else{setIf('editText','');$('boldBtn').classList.remove('on');$('boxBtn').classList.remove('on')}
@@ -349,10 +358,10 @@ try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];let q=qrcode(0,'M');
 current().elements.push(el('image',data,100-w-4,100-h-4,w,h,{fit:'contain',qr:1}));selected=current().elements.at(-1).id;render();toast('QR코드를 넣었습니다. 끌어서 위치를 옮기세요.')}catch(e){alert('QR코드를 만들 수 없습니다. 주소가 너무 길지 않은지 확인해 주세요.')}}
 
 /* ───── 저장·불러오기 ───── */
-function state(){let s={app:'ongyeol-studio-pro',v:2,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,pages,imgs,page,uid};INFO.forEach(k=>s[k]=$(k).value);return s}
+function state(){let s={app:'ongyeol-studio-pro',v:2,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,inset:$('inset').value,pages,imgs,page,uid};INFO.forEach(k=>s[k]=$(k).value);return s}
 const okData=s=>typeof s==='string'&&/^data:image\//.test(s);
 function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');
-['format','bg','ink','mood','font','qrurl',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
+['format','bg','ink','mood','font','qrurl','inset',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
 if(typeof s.contact==='string'&&s.address===undefined){$('address').value=s.contact;$('phone').value=''} // 예전 저장본: 한 칸에 적은 주소·연락처는 '주소' 칸으로
 imgs=(s.imgs||[]).filter(i=>i&&okData(i.data)).map((i,n)=>({id:typeof i.id==='string'?i.id:'old'+n,name:String(i.name||'사진'),data:i.data}));selectedImage=0;
 pages=s.pages.map(p=>({elements:(p.elements||[]).filter(o=>o&&(o.type==='text'&&typeof o.content==='string'||(o.type==='image'&&(okData(o.content)||imgById(o.ref)))||(o.type==='work'&&(!o.content||okData(o.content)))))}));
@@ -364,7 +373,7 @@ function downloadProject(){let b=new Blob([JSON.stringify(state())],{type:'appli
 function importProject(e){let f=e.target.files[0];e.target.value='';if(!f)return;let r=new FileReader();r.onload=()=>{try{applyState(JSON.parse(r.result));toast('프로젝트를 불러왔습니다.')}catch(err){alert('올바른 프로젝트 파일이 아닙니다.')}};r.readAsText(f)}
 
 /* ───── 인쇄: 형식별 실제 종이 크기(mm)로, 모든 면 ───── */
-function printAll(){let area=$('printArea'),[, ,W,H]=formats[fmt()];area.innerHTML='';selected=null;render();
+function printAll(){let area=$('printArea'),[, ,W,H]=formats[fmt()];area.innerHTML='';area.classList.toggle('showfold',$('printFold').checked);selected=null;render();
 $('pageStyle').textContent=`@page{size:${W}mm ${H}mm;margin:0}@media print{#printArea .sheet{width:${W}mm!important;height:${H}mm!important;aspect-ratio:auto!important}}`;
 let w=activeSheet().getBoundingClientRect().width;
 pages.forEach(p=>{let s=document.createElement('div');area.appendChild(s);drawPage(s,p,false)});
