@@ -41,7 +41,7 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 .obj.text.box{border:1px solid #b9b6cc;background:#fbfbfe;padding:0 .7em .6em}.obj.text.box .hd{background:#e9e8f3;border-bottom:1px solid #b9b6cc;margin:0 -.7em .6em;padding:.35em}
 .obj.work{display:flex;flex-direction:column}.obj .ph{flex:1;min-height:0;position:relative;overflow:hidden}.obj .ph img{width:100%;height:100%}
 .obj .ph.empty{border:1px dashed #b5b2a8;background:#f1efe9;display:flex;align-items:center;justify-content:center;color:#9a978e;font-size:11px;text-align:center;white-space:pre-wrap;line-height:1.4}
-.obj .cap{font-size:9px;text-align:left;line-height:1.3;padding-top:3px;white-space:nowrap;overflow:visible}.obj .cap.two{display:flex;justify-content:space-between;gap:1em}.obj .cap.two span{flex:none}
+.obj .cap{font-size:9px;text-align:left;line-height:1.3;padding-top:3px;white-space:nowrap;overflow:visible}.obj .cap.two{display:flex;justify-content:space-between;gap:1em}.obj .cap.two span{flex:none}.obj .cap.capbox{outline:1px dashed #a9a69c;outline-offset:1px;margin-top:3px;padding:2px 3px;min-height:1.5em}.obj .cap .hint{opacity:.35}.obj .cap [contenteditable]{user-select:text;-webkit-user-select:text;cursor:text;outline:1px solid #5d6657;min-width:2em;opacity:1}
 .obj .unset{position:absolute;right:4px;top:4px;z-index:3;padding:3px 7px;font-size:11px;border-radius:6px;background:#fff;border:1px solid #b9b6ad;box-shadow:0 1px 4px #0002;cursor:pointer}.thumbw .del{position:absolute;left:2px;top:2px;width:17px;height:17px;padding:0;border-radius:50%;font-size:10px;line-height:15px;background:#fff;border:1px solid #bbb;cursor:pointer}
 .dragghost{position:fixed;z-index:60;width:70px;height:70px;object-fit:cover;border-radius:6px;box-shadow:0 6px 18px #0004;pointer-events:none;opacity:.9;transform:translate(-50%,-50%)}
 .obj .rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#5d6657;border:2px solid #fff;border-radius:3px;cursor:nwse-resize;touch-action:none;z-index:2}
@@ -422,9 +422,11 @@ else if(o.type==='work'){let ph=document.createElement('div'),s=srcOf(o);ph.clas
  else{ph.classList.add('empty');let sp=document.createElement('span');sp.textContent=o.ph||'사진 넣기';if(o.fill){sp.style.color='#bdbab2';ph.style.alignItems='flex-end';ph.style.paddingBottom='8%'}ph.appendChild(sp)}
  d.appendChild(ph);if(!o.noCap){let cp=document.createElement('div');cp.className='cap';capText(o);let t=(o.wt||'').trim(),a=(o.wa||'').trim();
   // 작품명은 작품 왼쪽 끝, 작가명은 작품 오른쪽 끝에 맞춥니다
-  if(t&&a){cp.classList.add('two');let s1=document.createElement('span'),s2=document.createElement('span');s1.textContent=t;s2.textContent=a;s1.dataset.f='workTitle';s2.dataset.f='workArtist';cp.append(s1,s2)}
-  else{cp.textContent=t||a;cp.style.textAlign=t||!a?'left':'right';cp.dataset.f=t||!a?'workTitle':'workArtist'}
-  if(o.capInset){cp.style.paddingLeft=cp.style.paddingRight=o.capInset+'%'}
+  // 편집 화면: 작품 아래에 점선 칸을 두고, 비어 있으면 연한 '작품명'·'작가이름'을 보여 줌 (눌러서 바로 적음). 인쇄에는 점선·연한 글씨가 나오지 않음
+  if(editable){cp.classList.add('two','capbox');[['workTitle',t,'작품명'],['workArtist',a,'작가이름']].forEach(([f,v,ph])=>{let sp=document.createElement('span');sp.dataset.f=f;sp.textContent=v||ph;if(!v)sp.classList.add('hint');cp.appendChild(sp)})}
+  else if(t&&a){cp.classList.add('two');let s1=document.createElement('span'),s2=document.createElement('span');s1.textContent=t;s2.textContent=a;cp.append(s1,s2)}
+  else{cp.textContent=t||a;cp.style.textAlign=t||!a?'left':'right'}
+  if(o.capInset){cp.style.marginLeft=cp.style.marginRight=o.capInset+'%'}
   cp.style.fontSize=(o.capFit||o.capSize||9)+'px';if(o.color)cp.style.color=o.color;d.appendChild(cp)}}
 else{let im=document.createElement('img');im.src=srcOf(o);im.alt='';im.style.width='100%';im.style.height='100%';im.style.objectFit=o.fit||'contain';if(o.qr)im.style.imageRendering='pixelated';im.style.filter=filt(o);d.appendChild(im)}
 if(editable){d.addEventListener('pointerdown',startDrag);if(isCur&&selected===o.id&&o.type==='work'&&srcOf(o)){let u=document.createElement('button');u.className='unset';u.textContent='✕ 사진 빼기';u.title='이 틀에서 사진만 뺍니다 (틀은 남음)';u.addEventListener('pointerdown',e=>e.stopPropagation());u.onclick=e=>{e.stopPropagation();unsetPhoto(o)};d.appendChild(u)}
@@ -448,9 +450,16 @@ function fitCaps(){let B=baseW();document.querySelectorAll('#sheets .obj.work').
  let z=sh.clientWidth/B||1,ph=d.querySelector('.ph'),im=ph&&ph.querySelector('img'),inset=0;
  // 사진이 틀보다 좁게 보이면(전체 보이기) 이름을 실제 작품 끝에 맞춤
  if(im&&!o.round&&(o.fit||'contain')==='contain'){if(!im.naturalWidth){im.onload=capsLater}else{let r=im.naturalWidth/im.naturalHeight,pw=ph.clientWidth,shown=Math.min(pw,ph.clientHeight*r);if(d.clientWidth>0)inset=Math.max(0,Math.round((pw-shown)/2/d.clientWidth*1000)/10)}}
- o.capInset=inset;if(!cp)return;cp.style.paddingLeft=cp.style.paddingRight=inset?inset+'%':'';
- let base=o.capSize||9;cp.style.fontSize=(base*z)+'px';let avail=cp.clientWidth-(inset?2*inset/100*d.clientWidth:0),need=cp.scrollWidth-(inset?2*inset/100*d.clientWidth:0);
+ o.capInset=inset;if(!cp)return;cp.style.marginLeft=cp.style.marginRight=inset?inset+'%':'';
+ let base=o.capSize||9;cp.style.fontSize=(base*z)+'px';let avail=cp.clientWidth-(cp.classList.contains('capbox')?6:0),need=cp.scrollWidth;
  o.capFit=need>avail+0.5&&avail>0?Math.max(5,Math.floor(base*avail/need*10)/10):0;cp.style.fontSize=((o.capFit||base)/B*100)+'cqw'});markFolds()}
+// 작품 아래 점선 칸에서 바로 적기: 누르면 그 자리에서 글자 입력, Enter나 다른 곳을 누르면 끝
+function inlineCap(sp,o,f){let k=f==='workTitle'?'wt':'wa';if(sp.classList.contains('hint')){sp.textContent='';sp.classList.remove('hint')}
+ sp.contentEditable='true';sp.focus();let r=document.createRange();r.selectNodeContents(sp);let sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+ sp.addEventListener('pointerdown',ev=>ev.stopPropagation());
+ sp.oninput=()=>{o[k]=sp.textContent.replace(/\s+/g,' ');o.caption='';o.autoName=0;setIf(f,o[k])};
+ sp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();sp.blur()}if(ev.key==='Tab'){ev.preventDefault();let other=sp.parentElement.querySelector(`[data-f="${f==='workTitle'?'workArtist':'workTitle'}"]`);sp.blur();setTimeout(()=>{let n=document.querySelector(`#sheets .obj[data-id="${o.id}"] [data-f="${f==='workTitle'?'workArtist':'workTitle'}"]`);if(n)inlineCap(n,o,f==='workTitle'?'workArtist':'workTitle')},0)}};
+ sp.onblur=()=>{sp.contentEditable='false';o[k]=(o[k]||'').trim();render()}}
 function setIf(id,val){if($(id).value!==String(val))$(id).value=val}
 function render(){triSync();$('hex').value=$('bg').value.toUpperCase();let box=$('sheets'),kind=formats[fmt()][1];box.innerHTML='';
 shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetwrap '+kind+(i===page&&shownPages().length>1?' active':'');
@@ -466,7 +475,7 @@ $('fixTarget').textContent=$('fixAll').checked?'— 올린 사진 모두':'';
 {let o=chosen(),on=!!(o&&o.type==='work'&&!o.noCap);['workTitle','workArtist'].forEach(k=>$(k).disabled=!on);
  if(on){capText(o);setIf('workTitle',o.wt||'');setIf('workArtist',o.wa||'');$('workHint').textContent='— 면 위의 이름 글자를 눌러도 여기서 고칠 수 있습니다'}else{setIf('workTitle','');setIf('workArtist','');$('workHint').textContent=o&&o.noCap?'— 이 틀(표지 배경 등)은 이름을 넣지 않습니다':'— 사진 틀을 누르면 적을 수 있습니다'}}
 markUsed()}
-function startDrag(e){if(e.target.classList.contains('rz'))return;if(curTab!=='photo'&&curTab!=='edit')showTab('edit');let t=e.currentTarget,id=+t.dataset.id,pi=+t.closest('.sheet').dataset.page,o=pages[pi].elements.find(x=>x.id===id);if(!o)return;
+function startDrag(e){if(e.target.classList.contains('rz')||e.target.isContentEditable)return;if(curTab!=='photo'&&curTab!=='edit')showTab('edit');let t=e.currentTarget,id=+t.dataset.id,pi=+t.closest('.sheet').dataset.page,o=pages[pi].elements.find(x=>x.id===id);if(!o)return;
 if(selected!==id||page!==pi){page=pi;selected=id;render();t=document.querySelector(`#sheets .sheet[data-page="${pi}"] [data-id="${id}"]`)}
 let capF=e.target.closest&&e.target.closest('[data-f]'),capField=o.type==='work'&&capF?capF.dataset.f:'';
 let home=t.closest('.sheet'),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y,tr=t.getBoundingClientRect(),gx=sx-tr.left,gy=sy-tr.top,ghost=null,over=null,scy=scrollY;t.setPointerCapture(e.pointerId);
@@ -485,7 +494,7 @@ function up(ev){let target=over;showGhost(false);if(over)over.classList.remove('
  if(target&&ev.type==='pointerup'){let ti=+target.dataset.page,r2=target.getBoundingClientRect();o.x=ox;o.y=oy;
   pages[pi].elements=pages[pi].elements.filter(x=>x!==o);o.x=Math.max(-o.w+3,Math.min(97,(ev.clientX-gx-r2.left)/r2.width*100));o.y=Math.max(-o.h+3,Math.min(97,(ev.clientY-gy-r2.top)/r2.height*100));
   pages[ti].elements.push(o);page=ti;selected=o.id;render();toast('옮겼습니다 → '+pageName(ti))}
- if(capField&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5){showTab('edit');let f=$(capField);setTimeout(()=>{f.focus();f.select()},0)}t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up)}
+ if(capField&&!target&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5){let sp=document.querySelector(`#sheets .sheet[data-page="${page}"] .obj[data-id="${o.id}"] [data-f="${capField}"]`);if(sp)inlineCap(sp,o,capField)}t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up)}
 t.addEventListener('pointermove',move);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);e.preventDefault();e.stopPropagation()}
 function startResize(e){let h=e.currentTarget,d=h.parentElement,o=chosen();if(!o)return;let rect=d.closest('.sheet').getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ow=o.w,oh=o.h;h.setPointerCapture(e.pointerId);
 function move(ev){o.w=Math.max(3,ow+(ev.clientX-sx)/rect.width*100);o.h=Math.max(2,oh+(ev.clientY-sy)/rect.height*100);d.style.width=o.w+'%';d.style.height=o.h+'%'}
@@ -728,7 +737,7 @@ $('info').addEventListener('input',e=>{if(INFO.includes(e.target.id))syncInfo()}
 $('sheets').addEventListener('dblclick',e=>{let sh=e.target.closest('.sheet');if(!sh||e.target.closest('.obj'))return;let r=sh.getBoundingClientRect();addText((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100,+sh.dataset.page)});
 $('sheets').addEventListener('pointerdown',e=>{let sh=e.target.closest('.sheet');if(!sh||e.target.closest('.obj'))return;let pi=+sh.dataset.page;if(selected!==null||pi!==page){page=pi;selected=null;render()}});
 // 방향키: 미세 이동(Shift는 크게), Delete: 선택 삭제 — 입력칸에 글을 쓰는 중에는 동작하지 않음
-document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;let o=chosen();if(!o)return;
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.isContentEditable)return;let o=chosen();if(!o)return;
 let st=e.shiftKey?2:.4,m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
 if(m){o.x+=m[0];o.y+=m[1];render();e.preventDefault()}else if(e.key==='Delete'||e.key==='Backspace'){removeSelected();e.preventDefault()}});
 window.addEventListener('afterprint',()=>{$('printArea').innerHTML=''});
