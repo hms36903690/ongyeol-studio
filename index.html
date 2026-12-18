@@ -27,7 +27,7 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 .row{display:flex;gap:6px}.row>*{flex:1;min-width:0}.small{font-size:10px;color:var(--muted);line-height:1.5}.swatches{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.swatches button{padding:6px 8px;font-size:10px}
 .stage{background:#e9e8e3;border:1px solid #dedbd4;border-radius:12px;padding:14px;min-height:650px;min-width:0;display:flex;align-items:center;flex-direction:column;gap:10px}.stagebar{width:100%;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;color:#666}
 #sheets{width:100%;display:flex;flex-direction:column;align-items:center;gap:22px}.sheetwrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px}
-.sheethead{width:min(100%,1200px);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#55534c}.sheethead b{color:#292820}.sheetwrap.book .sheethead,.sheetwrap.poster .sheethead{width:min(100%,800px)}.sheetwrap.card .sheethead{width:min(100%,1000px)}
+.sheethead{width:min(100%,1200px);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#55534c}.sheethead b{color:#292820}.sheethead{align-items:center}.facedel{margin-left:auto;padding:4px 9px;font-size:11px;color:#9a3b2b;border-color:#e2c3bb;background:#fff}.facedel:hover{background:#fbeeea}.sheetwrap.book .sheethead,.sheetwrap.poster .sheethead{width:min(100%,800px)}.sheetwrap.card .sheethead{width:min(100%,1000px)}
 .sheetwrap.active .sheethead b{color:#3f5a37}.sheetwrap.active .sheet{box-shadow:0 0 0 2px #899481,0 7px 24px #0002}
 .panelbar{width:min(100%,1200px);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;font-size:10.5px;color:#77756e;text-align:center}.panelbar span{border-bottom:1px solid #cfccc3;padding-bottom:2px;margin:0 2px}
 .sheet{position:relative;width:min(100%,1200px);container-type:inline-size;aspect-ratio:1.414/1;background:var(--paper);box-shadow:0 7px 24px #0002;overflow:hidden;touch-action:pan-y}
@@ -298,11 +298,12 @@ function pamphletPages(){
  const card=(x,y,n)=>[st('작품 '+n,x,y,19.5,3.6,{bg:B2,color:'#FFFFFF',radius:100,bold:1,align:'center'}),
   frame(x,y+5,19.5,25,{fit:'contain',color:B1}),
   st('작품 설명을 짧게 적으세요.',x,y+31.5,19.5,5,{fontSize:6.5,color:'#555555'})];
- const inside=[
+ // A형: 왼쪽 흰 바탕(작품 카드 2점·전시 이야기) + 오른쪽 색 바탕(작품 4점)
+ const insideA=n=>[
   // ── 왼쪽 쪽 (흰 바탕) ──
   st('작품을 소개합니다\n한 점 한 점의 이야기',4,5,40,10,{fontSize:17,bold:1,color:B1}),
   st('전시에 나오는 작품을 소개합니다.',4,15.5,40,3,{fontSize:7,color:'#666666'}),
-  ...card(4,20,1),...card(26.5,20,2),
+  ...card(4,20,n*2-1),...card(26.5,20,n*2),
   st('전시 이야기',4,60,30,5,{fontSize:15,bold:1,color:B1}),
   st('강조\n문구',37,57.5,7,10,{fontSize:8,bold:1,align:'center',bg:B2,color:'#FFFFFF',radius:100,border:'dashed',bcolor:'#FFFFFF'}),
   shp(4,68,42,0.6,{kind:'line',border:'dashed',color:'#9AA7B8'}),
@@ -315,9 +316,33 @@ function pamphletPages(){
   shp(54,14.5,42,0.5,{kind:'line',border:'solid',color:B1}),
   frame(54,18,19.5,30,{fit:'contain',color:B1}),frame(76.5,18,19.5,30,{fit:'contain',color:B1}),
   frame(54,52,19.5,30,{fit:'contain',color:B1}),frame(76.5,52,19.5,30,{fit:'contain',color:B1}),
-  tx('pm-contact',54,88,42,8,{fontSize:7.5,color:B1,ff:'sans'}),
+  st(String(n*2),4,93,4,4,{fontSize:7,color:'#888888'}),st(String(n*2+1),92,93,4,4,{fontSize:7,color:B1,align:'right'}),
  ];
- return [{elements:outside},{elements:inside}]}
+ // B형: 왼쪽 색 바탕(큰 작품 1점) + 오른쪽 흰 바탕(작품 2점·설명)
+ const insideB=n=>[
+  shp(0,0,50,100,{fill:SKY}),
+  st('대표 작품',4,5,30,7,{fontSize:20,bold:1,color:B1}),
+  st('강조\n문구',37,4,7,10,{fontSize:8,bold:1,align:'center',bg:'#FFFFFF',color:B1,radius:100,border:'dashed',bcolor:B1}),
+  shp(4,14.5,42,0.5,{kind:'line',border:'solid',color:B1}),
+  frame(8,18,34,62,{fit:'contain',color:B1}),
+  st('작품 설명을 적으세요.',4,84,42,8,{fontSize:6.5,color:B1,align:'center'}),
+  st('작품 이야기',54,5,40,7,{fontSize:17,bold:1,color:B1}),
+  st('작품에 담긴 마음을 짧게 적으세요.',54,12.5,40,3,{fontSize:7,color:'#666666'}),
+  frame(54,18,19.5,30,{fit:'contain',color:B1}),frame(76.5,18,19.5,30,{fit:'contain',color:B1}),
+  shp(54,54,42,0.6,{kind:'line',border:'dashed',color:'#9AA7B8'}),
+  st('작품 설명이나 작가 소개를 적으세요.',54,57,42,30,{fontSize:6.5,bg:CREAM,radius:12}),
+  st(String(n*2),4,93,4,4,{fontSize:7,color:B1}),st(String(n*2+1),92,93,4,4,{fontSize:7,color:B1,align:'right'}),
+ ];
+ // C형: 양쪽 흰 바탕, 쪽마다 작품 4점(2×2)
+ const insideC=n=>{let a=[st('작품 모음',4,4,40,6,{fontSize:15,bold:1,color:B1}),shp(4,11,42,0.5,{kind:'line',border:'solid',color:B1}),
+   st('작품 모음',54,4,40,6,{fontSize:15,bold:1,color:B1}),shp(54,11,42,0.5,{kind:'line',border:'solid',color:B1})];
+  [4,54].forEach(x=>[14,53].forEach(y=>a.push(frame(x,y,19.5,34,{fit:'contain',color:B1}),frame(x+22.5,y,19.5,34,{fit:'contain',color:B1}))));
+  a.push(st(String(n*2),4,93,4,4,{fontSize:7,color:B1}),st(String(n*2+1),92,93,4,4,{fontSize:7,color:B1,align:'right'}));return a};
+ // 기본 10면: 바깥면(표지) 1 + 안쪽 펼침면 9 (A·B·C형을 돌아가며). 필요 없는 면은 각 면 위의 '✕ 이 면 삭제'로 지웁니다.
+ const kinds=[insideA,insideB,insideC],inner=[];for(let n=1;n<=9;n++)inner.push({elements:kinds[(n-1)%3](n)});
+ // 마지막 안쪽 면에는 연락처를 넣습니다
+ inner[8].elements.push(tx('pm-contact',54,88,42,5,{fontSize:7.5,color:B1,ff:'sans'}));
+ return [{elements:outside},...inner]}
 const FF={sans:'Arial,"Noto Sans KR","Malgun Gothic",sans-serif',serif:'Georgia,"Noto Serif KR","Batang",serif',hand:'"Nanum Pen Script","Gaegu","Comic Sans MS",cursive'};
 // 꾸미기 요소 추가
 function addDeco(k){if(!k)return;$('decoSel').value='';let a={
@@ -330,7 +355,7 @@ function addDeco(k){if(!k)return;$('decoSel').value='';let a={
  line:()=>shp(30,50,40,0.6,{kind:'line',border:'solid',color:B1}),
  round:()=>frame(30,30,9,12.7,{round:1,noCap:1,fit:'cover'}),
 }[k]();a.tpl=0;current().elements.push(a);selected=a.id;render();toast('추가했습니다. 끌어서 옮기고, 왼쪽 편집 메뉴에서 색·글씨를 바꾸세요.')}
-function sideNames(){return fmt()==='trifold'?['앞면(바깥)','뒷면(안쪽)']:isNote()?['바깥면 (표지)','안쪽 펼침면 (왼쪽 쪽 · 오른쪽 쪽)']:[]}
+function sideNames(){return fmt()==='trifold'?['앞면(바깥)','뒷면(안쪽)']:isNote()?pages.map((_,i)=>i===0?'1면 · 바깥면 (표지)':(i+1)+'면 · 안쪽 펼침면 (왼쪽 쪽 · 오른쪽 쪽)'):[]}
 function panelNames(i){if(!isFold())return null;if(isNote())return i===0?['뒷표지','앞표지']:['왼쪽 쪽','오른쪽 쪽'];let n=fmt()==='trifold'?(i===0?['안쪽 접힘면','뒷표지','앞표지']:i===1?['안쪽 왼쪽','안쪽 가운데','안쪽 오른쪽']:['왼쪽 면','가운데 면','오른쪽 면']):['1면','2면','3면'];return n}
 // 전체 크기 표시: 종이 전체 mm, 접는 형식은 각 면 mm
 // 각 면의 폭(mm). 3단 접지: 접혀 들어가는 면만 d mm 좁게 → 바깥면 [좁은 면,넓은,넓은], 안쪽면은 뒤집혀 [넓은,넓은,좁은]
@@ -402,7 +427,7 @@ function fitCaps(){let B=baseW();document.querySelectorAll('#sheets .obj.work').
 function setIf(id,val){if($(id).value!==String(val))$(id).value=val}
 function render(){$('hex').value=$('bg').value.toUpperCase();let box=$('sheets'),kind=formats[fmt()][1];box.innerHTML='';
 shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetwrap '+kind+(i===page&&shownPages().length>1?' active':'');
- let hd=document.createElement('div');hd.className='sheethead';let b=document.createElement('b');b.textContent=pageName(i);let sz=document.createElement('span');sz.textContent=sizeText(i);hd.append(b,sz);w.appendChild(hd);
+ let hd=document.createElement('div');hd.className='sheethead';let b=document.createElement('b');b.textContent=pageName(i);let sz=document.createElement('span');sz.textContent=sizeText(i);hd.append(b,sz);if(isPam()&&pages.length>1){let x=document.createElement('button');x.className='facedel';x.textContent='✕ 이 면 삭제';x.title='이 면을 지웁니다';x.onclick=()=>{page=i;selected=null;deletePage()};hd.appendChild(x)}w.appendChild(hd);
  let pn=panelNames(i);if(pn){let pw=panelWidths(i),bar=document.createElement('div');bar.className='panelbar';bar.style.gridTemplateColumns=pw.map(x=>x+'fr').join(' ');pn.forEach((n,k)=>{let sp=document.createElement('span');sp.textContent=n+' · '+mmText(pw[k])+'mm';bar.appendChild(sp)});w.appendChild(bar)}
  let sh=document.createElement('div');sh.dataset.page=i;w.appendChild(sh);box.appendChild(w);drawPage(sh,pages[i],true,i===page);zoomFonts(sh)});
 fitCaps();updatePages();
@@ -549,7 +574,7 @@ function filterSelected(){let o=chosen();if(o&&o.type!=='text'){o.brightness=+$(
 function removeSelected(){if(selected===null)return;current().elements=current().elements.filter(o=>o.id!==selected);selected=null;render()}
 function bringFront(){let o=chosen();if(o){current().elements=current().elements.filter(x=>x.id!==o.id);current().elements.push(o);render()}}
 function sendBack(){let o=chosen();if(o){current().elements=current().elements.filter(x=>x.id!==o.id);current().elements.unshift(o);render()}}
-function addPage(){pages.splice(page+1,0,{elements:[]});page++;selected=null;render()}
+function addPage(){let np={elements:[]};if(isPam()){let d=pamphletPages();np=d[1+(pages.length-1)%9]||np}pages.splice(page+1,0,np);page++;selected=null;render()}
 function duplicatePage(){let cp=JSON.parse(JSON.stringify(current()));cp.elements.forEach(o=>o.id=++uid);pages.splice(page+1,0,cp);page++;selected=null;render()}
 function resetPage(){let d=defaultPages()[page];if(!d){alert('이 면에는 기본 틀이 없습니다.');return}if(!confirm(pageName(page)+'을(를) 새 기본 틀로 바꿀까요? 이 면에 넣은 사진 배치·문구는 기본 틀로 바뀝니다. (올린 사진 목록은 그대로)'))return;pages[page]=d;selected=null;syncInfo();render();toast('새 기본 틀로 바꿨습니다.')}
 function deletePage(){if(pages.length===1){alert('마지막 페이지는 삭제할 수 없습니다.');return}if(!confirm(pageName(page)+'을(를) 삭제할까요?'))return;pages.splice(page,1);page=Math.max(0,page-1);selected=null;render()}
