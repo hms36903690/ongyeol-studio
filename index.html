@@ -109,19 +109,19 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 
 <div class="tab" id="tab-photo">
 <label class="drop" id="dropzone"><input type="file" id="files" accept="image/*" multiple onchange="uploadImages(event)"><div class="ic">📷</div><b>작품 사진 올리기</b>눌러서 고르거나, 사진을 여기로 끌어다 놓으세요<br><span class="small">여러 장을 한꺼번에 올릴 수 있습니다</span></label>
-<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="autoFix" style="width:auto" checked> 올릴 때 작품 바탕을 연한 아이보리로 자동 교정</label>
+<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="autoFix" style="width:auto" checked> 올릴 때 작품 바탕을 따뜻한 흰색으로 자동 교정</label>
 <div class="small adv">파일 이름이 작품명·작가명이 됩니다. 카카오톡·카메라가 붙인 이름(KakaoTalk_…, IMG_… 등)은 넣지 않습니다. 예: '사랑_최우 임규리.jpg' → 작품명 '사랑', 작가명 '최우 임규리'</div>
 <div class="photocount" id="photoCount">올린 사진 없음</div>
 <div id="thumbs"></div>
 <div class="small">사진을 리플릿의 틀 위로 끌어다 놓거나, 틀을 누른 뒤 사진을 누르세요.</div>
 <div class="row" style="margin-top:6px"><button class="primary" onclick="autoFill()">빈 틀에 자동 채우기</button><button onclick="removeThumb()">목록에서 빼기</button></div>
 <div class="section"><h2>사진 바탕색 교정 <span id="fixTarget" class="small"></span></h2>
-<button class="primary" style="width:100%" onclick="fixBg('paper')">바탕을 연한 아이보리로 교정</button>
+<button class="primary" style="width:100%" onclick="fixBg('paper')">바탕을 따뜻한 흰색으로 교정</button>
 <div class="row" style="margin-top:6px"><button onclick="fixBg('reset')">원래 사진으로</button><button class="adv" onclick="fixBg('clear')">바탕 투명하게</button></div>
 <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fixAll" style="width:auto" onchange="render()"> 올린 사진 모두에 함께 적용</label>
 <div class="adv">
-<label>바꿀 바탕색</label><div class="row"><input type="color" id="fixColor" value="#FDFAF2" oninput="$('fixHex').value=this.value.toUpperCase()"><input id="fixHex" value="#FDFAF2" maxlength="7" onchange="if(/^#[0-9a-f]{6}$/i.test(this.value))$('fixColor').value=this.value"></div>
-<div class="swatches"><button onclick="setFix('#FDFAF2')">연한 아이보리 (기본)</button><button onclick="setFix('#FFFDF7')">더 연한 아이보리</button><button onclick="setFix('#FBF7EC')">조금 진한 아이보리</button><button onclick="setFix('#F7F1E1')">진한 아이보리</button><button onclick="setFix('#FFFFFF')">순백</button><button onclick="setFix($('bg').value)">리플릿 바탕색</button></div>
+<label>바꿀 바탕색</label><div class="row"><input type="color" id="fixColor" value="#FFFCF6" oninput="$('fixHex').value=this.value.toUpperCase()"><input id="fixHex" value="#FFFCF6" maxlength="7" onchange="if(/^#[0-9a-f]{6}$/i.test(this.value))$('fixColor').value=this.value"></div>
+<div class="swatches"><button onclick="setFix('#FFFCF6')">거의 흰색 따뜻한 아이보리 (기본)</button><button onclick="setFix('#FDFAF2')">연한 아이보리</button><button onclick="setFix('#FBF7EC')">조금 진한 아이보리</button><button onclick="setFix('#F7F1E1')">진한 아이보리</button><button onclick="setFix('#FFFFFF')">순백</button><button onclick="setFix($('bg').value)">리플릿 바탕색</button></div>
 <label>교정 강도 <span class="small">(높을수록 바탕을 더 밝게 지움)</span></label><input type="range" id="fixStrength" min="0" max="100" value="40" onchange="refix()">
 <div class="small">누렇거나 회색으로 찍힌 화선지 바탕을 고른 색으로 바꿉니다. 먹 글씨와 붉은 낙관 색은 살립니다. 바탕이 종이가 아닌 사진에는 맞지 않을 수 있으니 '원래 사진으로'로 되돌리세요.</div>
 <label>밝기</label><input id="brightness" type="range" min="50" max="150" value="100" oninput="filterSelected()">
@@ -467,9 +467,9 @@ let c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=M
 async function uploadImages(ev){let files=[...ev.target.files];ev.target.value='';await addFiles(files)}
 async function addFiles(files){files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return [];let added=[];let auto=$('autoFix').checked,st=+$('fixStrength').value,col=$('fixColor').value;
  for(let f of files){let im={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,data:await loadPhoto(f)};
-  // 올릴 때 작품 바탕을 연한 아이보리로 자동 교정 ('원래 사진으로'로 언제든 되돌림)
+  // 올릴 때 작품 바탕을 따뜻한 흰색으로 자동 교정 ('원래 사진으로'로 언제든 되돌림)
   if(auto){try{im.orig=im.data;im.data=await bgCorrect(im.orig,'paper',st,hexRgb(col));im.fix={mode:'paper',strength:st,color:col}}catch(e){im.data=im.orig;delete im.orig}}
-  imgs.push(im);added.push(im)}selectedImage=imgs.length-1;updateThumbs();if(files.length)toast(`사진 ${files.length}장을 올렸습니다${auto?' (바탕을 연한 아이보리로 교정)':''}. '빈 틀에 자동 채우기'를 누르거나, 틀을 고른 뒤 사진을 누르세요.`);return added}
+  imgs.push(im);added.push(im)}selectedImage=imgs.length-1;updateThumbs();if(files.length)toast(`사진 ${files.length}장을 올렸습니다${auto?' (바탕을 따뜻한 흰색으로 교정)':''}. '빈 틀에 자동 채우기'를 누르거나, 틀을 고른 뒤 사진을 누르세요.`);return added}
 function updateThumbs(){$('thumbs').innerHTML='';imgs.forEach((im,i)=>{let w=document.createElement('div'),x=document.createElement('img');w.className='thumbw';w.dataset.id=im.id;x.src=im.data;x.className='thumb'+(i===selectedImage?' on':'');x.title=im.name;x.draggable=false;x.addEventListener('pointerdown',e=>thumbDown(e,i));let del=document.createElement('button');del.className='del';del.textContent='✕';del.title='목록에서 지우기';del.onclick=e=>{e.stopPropagation();selectedImage=i;removeThumb()};w.append(x,del);$('thumbs').appendChild(w)});markUsed()}
 function markUsed(){let used=new Set(pages.flatMap(p=>p.elements.map(o=>o.ref)));let u=imgs.filter(i=>used.has(i.id)).length;$('photoCount').textContent=imgs.length?`올린 사진 ${imgs.length}장 · 리플릿에 넣은 사진 ${u}장 · 남은 사진 ${imgs.length-u}장`:'올린 사진 없음';document.querySelectorAll('#thumbs .thumbw').forEach(w=>w.classList.toggle('used',used.has(w.dataset.id)))}
 function pickThumb(i){selectedImage=i;let im=imgs[i],o=chosen();
