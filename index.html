@@ -68,7 +68,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <style id="pageStyle"></style></head>
 <body class="simple">
 <header><div><div class="brand">ONGYEOL STUDIO PRO</div><div class="tag">전시 리플릿 · 팜플릿 · 포스터 · 초대장 디자인 스튜디오</div></div>
-<div class="toolbar"><button id="installBtn" class="primary" onclick="installApp()" hidden>⬇ 바탕화면에 설치</button><button onclick="saveLocal()">작업 저장</button><button onclick="loadLocal()">불러오기</button><button onclick="downloadProject()">프로젝트 백업</button><button class="primary" onclick="printAll()">📄 PDF 저장 · 인쇄</button></div></header>
+<div class="toolbar"><button id="installBtn" class="primary" onclick="installApp()" hidden>⬇ 바탕화면에 설치</button><button onclick="saveLocal()">작업 저장</button><button onclick="loadLocal()">불러오기</button><button onclick="downloadProject()">프로젝트 백업</button><button class="primary" id="pdfBtnTop" onclick="downloadPdf()">📥 PDF 바로 받기</button><button onclick="printAll()">🖨 인쇄 창</button></div></header>
 <main>
 <aside class="side" id="side">
 <div class="tabs" role="tablist">
@@ -167,8 +167,10 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 </div>
 
 <div class="tab" id="tab-out">
-<button class="primary" style="width:100%" onclick="printAll()">📄 PDF 파일로 저장 (전체 면)</button>
-<div class="notice"><b>PDF 파일로 저장한 뒤 그 파일로 인쇄하세요.</b><br>① 위 버튼을 누름 → ② 열린 창의 <b>대상</b>에서 <b>'PDF로 저장'</b> 고르기 → ③ <b>저장</b> (보통 '다운로드' 폴더에 저장됨) → ④ 저장된 PDF 파일을 열어 인쇄하거나 인쇄소에 보내기.<br><span class="small">'설정 더보기'에서 '머리글과 바닥글'은 끄고 '배경 그래픽'은 켜세요. 양면 인쇄는 '짧은 쪽으로 넘김'.</span></div>
+<button class="primary" style="width:100%" id="pdfBtn" onclick="downloadPdf()">📥 PDF 바로 받기 (전체 면)</button>
+<div class="notice" style="margin-bottom:10px"><b>버튼 한 번이면 PDF 파일이 바로 저장됩니다</b> (보통 '다운로드' 폴더). 크기는 실제 크기(예: 604×260mm)로 맞춰지고, 날짜·주소 같은 머리글은 찍히지 않습니다. 그 파일을 열어 인쇄하거나 인쇄소에 보내세요.</div>
+<button style="width:100%" onclick="printAll()">🖨 인쇄 창으로 PDF 저장 (글자 가장 선명, 인쇄소용)</button>
+<div class="notice"><b>인쇄 창을 거쳐 저장하는 방법:</b><br>① 위 버튼을 누름 → ② 열린 창의 <b>대상</b>에서 <b>'PDF로 저장'</b> 고르기 → ③ <b>저장</b> (보통 '다운로드' 폴더에 저장됨) → ④ 저장된 PDF 파일을 열어 인쇄하거나 인쇄소에 보내기.<br><span class="small">'설정 더보기'에서 '머리글과 바닥글'은 끄고 '배경 그래픽'은 켜세요. 양면 인쇄는 '짧은 쪽으로 넘김'.</span></div>
 <div class="section"><h2>저장</h2><button style="width:100%" onclick="saveLocal()">이 기기에 저장</button><button style="width:100%;margin-top:6px" onclick="loadLocal()">저장한 작업 불러오기</button><button style="width:100%;margin-top:6px" onclick="downloadProject()">프로젝트 파일 백업</button>
 <div class="small" id="storageInfo">저장 위치: 이 스튜디오 전용 저장공간 (다른 앱과 분리)</div></div>
 <div class="adv section"><h2>인쇄 설정</h2>
@@ -815,6 +817,40 @@ $('pageStyle').textContent=`@page{size:${W}mm ${H}mm;margin:0}@media print{#prin
 pages.forEach(p=>{let s=document.createElement('div');area.appendChild(s);drawPage(s,p,false)});
 zoomFonts(area);
 let oldTitle=document.title;document.title=' ';window.print();setTimeout(()=>{document.title=oldTitle},1500)}
+/* ───── PDF 바로 받기: 각 면을 고해상도(300dpi) 그림으로 그려 실제 크기의 PDF로 만들어 내려받음 (외부 프로그램 없이) ───── */
+const PDF_DPI=300;
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+async function pageToJpeg(p){let [, ,W,H]=formats[fmt()],cw=1200,ch=Math.round(cw*H/W);
+ let host=document.createElement('div');host.style.cssText=`position:fixed;left:-20000px;top:0;width:${cw}px`;document.body.appendChild(host);
+ let sh=document.createElement('div');host.appendChild(sh);drawPage(sh,p,false);zoomFonts(host);
+ sh.style.width=cw+'px';sh.style.height=ch+'px';sh.style.maxWidth='none';sh.style.boxShadow='none';sh.style.aspectRatio='auto';sh.style.margin='0';
+ if(!$('printFold').checked)sh.querySelectorAll('.fold').forEach(n=>n.remove());
+ await Promise.all([...sh.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));await wait(30);
+ let css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/\]\]>/g,'');
+ let html=new XMLSerializer().serializeToString(sh);host.remove();
+ let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${cw}" height="${ch}" viewBox="0 0 ${cw} ${ch}"><foreignObject x="0" y="0" width="${cw}" height="${ch}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${cw}px;height:${ch}px;margin:0"><style><![CDATA[${css}]]></style>${html}</div></foreignObject></svg>`;
+ let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+ let tw=Math.round(W/25.4*PDF_DPI),th=Math.round(H/25.4*PDF_DPI),c=document.createElement('canvas');c.width=tw;c.height=th;let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,tw,th);x.drawImage(img,0,0,tw,th);
+ let blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));c.width=c.height=1;return {data:new Uint8Array(await blob.arrayBuffer()),w:tw,h:th,W,H}}
+// JPEG 그림을 면마다 한 장씩 넣은 PDF 만들기
+function buildPdf(list){let chunks=[],off=0,xr=[];const put=x=>{chunks.push(x);off+=x.length};
+ const obj=(n,parts)=>{xr[n]=off;put(n+' 0 obj\n');parts.forEach(put);put('\nendobj\n')};
+ put('%PDF-1.4\n');let n=list.length,ids=list.map((_,i)=>3+i*3),f=v=>v.toFixed(2);
+ obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,[`<< /Type /Pages /Kids [${ids.map(k=>k+' 0 R').join(' ')}] /Count ${n} >>`]);
+ list.forEach((pg,i)=>{let id=ids[i],pw=pg.W*72/25.4,ph=pg.H*72/25.4,cs=`q ${f(pw)} 0 0 ${f(ph)} 0 0 cm /Im0 Do Q`;
+  obj(id,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /Resources << /XObject << /Im0 ${id+2} 0 R >> >> /Contents ${id+1} 0 R >>`]);
+  obj(id+1,[`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`]);
+  obj(id+2,[`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.data.length} >>\nstream\n`,pg.data,'\nendstream'])});
+ let tot=2+n*3,x0=off;put(`xref\n0 ${tot+1}\n0000000000 65535 f \n`);for(let k=1;k<=tot;k++)put(String(xr[k]).padStart(10,'0')+' 00000 n \n');
+ put(`trailer\n<< /Size ${tot+1} /Root 1 0 R >>\nstartxref\n${x0}\n%%EOF\n`);return new Blob(chunks,{type:'application/pdf'})}
+let pdfBusy=false;
+async function downloadPdf(){if(pdfBusy)return;pdfBusy=true;let btns=[$('pdfBtn'),$('pdfBtnTop')];btns.forEach(b=>b&&(b.disabled=true));
+ try{triSync();selected=null;render();let list=[];for(let i=0;i<pages.length;i++){toast(`PDF 만드는 중… (${i+1}/${pages.length}면)`);await wait(20);list.push(await pageToJpeg(pages[i]))}
+  let blob=buildPdf(list),name=((v('title')||'온결스튜디오')+' '+(fmt()==='trifold'?'3단 리플릿':isPam()?'팜플릿':'인쇄물')).replace(/[\\/:*?"<>|]+/g,' ').trim()+'.pdf';
+  let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  toast(`PDF를 저장했습니다: ${name} (${(blob.size/1048576).toFixed(1)}MB, '다운로드' 폴더)`)}
+ catch(e){console.error(e);alert('PDF를 바로 만들지 못했습니다. 인쇄·저장 탭의 \'인쇄 창으로 PDF 저장\'을 이용해 주세요.')}
+ finally{pdfBusy=false;btns.forEach(b=>b&&(b.disabled=false))}}
 async function showUsage(){try{let s=await idbGet(STORE.key),kb=s?Math.round(JSON.stringify(s).length/1024):0;$('storageInfo').textContent=`저장 위치: 스튜디오 전용 저장공간 (다른 앱과 분리) · 저장된 작업 ${kb.toLocaleString()}KB`}catch(e){}}
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());let n=document.createElement('div');n.className='toast';n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:1500;max-width:90vw';document.body.appendChild(n);setTimeout(()=>n.remove(),2600)}
 
