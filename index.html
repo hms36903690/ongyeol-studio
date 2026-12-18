@@ -431,21 +431,26 @@ if(editable){d.addEventListener('pointerdown',startDrag);if(isCur&&selected===o.
  if(isCur&&selected===o.id){let r=document.createElement('div');r.className='rz';r.title='끌어서 크기 조절';r.addEventListener('pointerdown',startResize);d.appendChild(r)}}
 c.appendChild(d)});
 let pw=panelWidths(Math.max(0,pages.indexOf(p)));if(pw){let W=formats[fmt()][2],acc=0,folds=[];for(let k=0;k<pw.length-1;k++){acc+=pw[k];folds.push(acc/W*100);let l=document.createElement('div');l.className='fold';l.style.left=(acc/W*100)+'%';c.appendChild(l)}
- // 접는 선에 걸친 작품·글은 주황 테두리로 알려 줍니다 (편집 화면에만)
- if(editable)p.elements.forEach(o=>{if(o.type==='shape')return;let cross=folds.some(f=>o.x<f-0.3&&o.x+o.w>f+0.3);if(cross){let n=c.querySelector(`.obj[data-id="${o.id}"]`);if(n){n.classList.add('crossfold');n.title='접는 선에 걸쳐 있습니다. 접으면 이 부분이 접힙니다.'}}})}}
+}}
 
 // 한 줄 캡션이 틀보다 길면 글자 크기를 줄여 맞춤 (최소 5px)
 const baseW=()=>{let [, k,W,H]=formats[fmt()];return k==='trifold'||k==='spread'?550*W/H:({poster:520,book:520,card:650})[k]||780};
 // 글자 크기(px)는 기준 폭(baseW)에서의 크기입니다. 화면·인쇄 폭에 맞춰 비례로 커지고 작아집니다.
 function zoomFonts(root){let B=baseW();root.querySelectorAll('[style*="font-size"]').forEach(n=>{if(/px$/.test(n.style.fontSize))n.style.fontSize=(parseFloat(n.style.fontSize)/B*100)+'cqw'})}
 let capTimer=0;const capsLater=()=>{clearTimeout(capTimer);capTimer=setTimeout(fitCaps,60)};
-function fitCaps(){let B=baseW();document.querySelectorAll('#sheets .obj.work').forEach(d=>{let cp=d.querySelector('.cap'),sh=d.closest('.sheet'),pi=+sh.dataset.page,o=pages[pi]&&pages[pi].elements.find(x=>x.id===+d.dataset.id);if(!cp||!o)return;
+// 접는 선 경고(주황 테두리, 편집 화면에만): 실제로 보이는 작품 사진이나 글이 접는 선에 걸칠 때만.
+// 사진 틀이 작품보다 넓어 틀의 빈 부분만 선에 닿는 경우는 표시하지 않음
+function markFolds(){document.querySelectorAll('#sheets .sheet').forEach(sh=>{let pi=+sh.dataset.page,pw=panelWidths(pi);if(!pw||!pages[pi])return;let W=formats[fmt()][2],acc=0,folds=[];for(let k=0;k<pw.length-1;k++){acc+=pw[k];folds.push(acc/W*100)}
+ pages[pi].elements.forEach(o=>{let n=sh.querySelector(`.obj[data-id="${o.id}"]`);if(!n)return;n.classList.remove('crossfold');n.removeAttribute('title');if(o.type==='shape')return;
+  let L=o.x,R=o.x+o.w;if(o.type==='work'){if(!srcOf(o))return;let ins=o.capInset||0;L=o.x+o.w*ins/100;R=o.x+o.w*(1-ins/100)}
+  if(folds.some(f=>L<f-0.3&&R>f+0.3)){n.classList.add('crossfold');n.title='작품(글)이 접는 선에 걸쳐 있습니다. 접으면 이 부분이 접힙니다. (인쇄에는 테두리가 나오지 않음)'}})})}
+function fitCaps(){let B=baseW();document.querySelectorAll('#sheets .obj.work').forEach(d=>{let cp=d.querySelector('.cap'),sh=d.closest('.sheet'),pi=+sh.dataset.page,o=pages[pi]&&pages[pi].elements.find(x=>x.id===+d.dataset.id);if(!o)return;
  let z=sh.clientWidth/B||1,ph=d.querySelector('.ph'),im=ph&&ph.querySelector('img'),inset=0;
  // 사진이 틀보다 좁게 보이면(전체 보이기) 이름을 실제 작품 끝에 맞춤
  if(im&&!o.round&&(o.fit||'contain')==='contain'){if(!im.naturalWidth){im.onload=capsLater}else{let r=im.naturalWidth/im.naturalHeight,pw=ph.clientWidth,shown=Math.min(pw,ph.clientHeight*r);if(d.clientWidth>0)inset=Math.max(0,Math.round((pw-shown)/2/d.clientWidth*1000)/10)}}
- o.capInset=inset;cp.style.paddingLeft=cp.style.paddingRight=inset?inset+'%':'';
+ o.capInset=inset;if(!cp)return;cp.style.paddingLeft=cp.style.paddingRight=inset?inset+'%':'';
  let base=o.capSize||9;cp.style.fontSize=(base*z)+'px';let avail=cp.clientWidth-(inset?2*inset/100*d.clientWidth:0),need=cp.scrollWidth-(inset?2*inset/100*d.clientWidth:0);
- o.capFit=need>avail+0.5&&avail>0?Math.max(5,Math.floor(base*avail/need*10)/10):0;cp.style.fontSize=((o.capFit||base)/B*100)+'cqw'})}
+ o.capFit=need>avail+0.5&&avail>0?Math.max(5,Math.floor(base*avail/need*10)/10):0;cp.style.fontSize=((o.capFit||base)/B*100)+'cqw'});markFolds()}
 function setIf(id,val){if($(id).value!==String(val))$(id).value=val}
 function render(){triSync();$('hex').value=$('bg').value.toUpperCase();let box=$('sheets'),kind=formats[fmt()][1];box.innerHTML='';
 shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetwrap '+kind+(i===page&&shownPages().length>1?' active':'');
