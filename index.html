@@ -42,7 +42,7 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 .obj.text .hd{font-weight:700;text-align:center;font-size:1.15em;margin-bottom:.45em}
 .obj.text.box{border:1px solid #a9a7b4;background:#fff;padding:0 .7em .6em}.obj.text.box .hd{background:#d6d5f2;border-bottom:1px solid #a9a7b4;margin:0 -.412em .45em;padding:.18em .2em;font-size:1.7em;color:#1f1f2a;line-height:1.3}.obj.text.box .tx{line-height:1.75;color:#3a3a3a}
 .obj.work{display:flex;flex-direction:column}
-.obj .cap.free{position:absolute;width:max-content;max-width:none;margin:0!important;white-space:nowrap}.obj .cap.free.two{display:block}.obj .cap.free span{display:block;text-align:left}.obj .cap.vert{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.08em;padding-bottom:.5em}.obj .cap.vert.free span{margin-left:.35em}
+.obj .cap.free{position:absolute;width:max-content;max-width:none;margin:0!important;white-space:nowrap}.obj .cap.free.two{display:block}.obj .cap.free span{display:block;text-align:left}.obj .cap.free.line span{display:inline-block}.obj .cap.free.line span+span{margin-left:1em}
 .obj .cap .cmv{position:absolute;left:-1.5em;top:-.35em;width:1.3em;height:1.3em;display:flex!important;align-items:center;justify-content:center;font-size:max(11px,1em);background:#5d6657;color:#fff;border-radius:50%;cursor:grab;touch-action:none;opacity:.85;line-height:1;writing-mode:horizontal-tb;margin:0!important}.obj:not(.selected) .cap .cmv{opacity:.35}.obj .ph{flex:1;min-height:0;position:relative;overflow:hidden}.obj .ph img{width:100%;height:100%}
 .obj .ph.empty{border:1px dashed #b5b2a8;background:#f1efe9;display:flex;align-items:center;justify-content:center;color:#9a978e;font-size:11px;text-align:center;white-space:pre-wrap;line-height:1.4}
 .obj .cap{font-size:9px;text-align:left;line-height:1.3;padding-top:3px;white-space:nowrap;overflow:visible}.obj .cap.two{display:flex;justify-content:space-between;gap:1em}.obj .cap.two span{flex:none}.obj .cap.capbox{outline:1px dashed #a9a69c;outline-offset:1px;margin-top:3px;padding:2px 3px;min-height:1.5em}.obj .cap .hint{opacity:.35}.obj .cap [contenteditable]{user-select:text;-webkit-user-select:text;cursor:text;outline:1px solid #5d6657;min-width:2em;opacity:1}
@@ -145,7 +145,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <div class="notice" id="workBox" style="background:#f2f4ef;margin-top:0"><b style="font-size:12px;color:#292820">작품 이름</b> <span id="workHint">— 사진 틀을 누르면 적을 수 있습니다</span>
 <label>작품명 <span class="small">(작품 왼쪽 끝에 맞춤)</span></label><input id="workTitle" placeholder="예: 사랑, 물외유(物外遊)" oninput="editWork()" disabled>
 <label>작가명 <span class="small">(작품 오른쪽 끝에 맞춤)</span></label><input id="workArtist" placeholder="예: 최우 임규리" oninput="editWork()" disabled>
-<label>작품 이름 칸 위치 <span class="small">(점선 칸의 ✥를 끌어서 아무 데나 옮길 수도 있음)</span></label><div class="row" id="capPosRow"><button data-p="below" onclick="setCapPos('below')">아래</button><button data-p="right" onclick="setCapPos('right')">오른쪽 옆</button><button data-p="left" onclick="setCapPos('left')">왼쪽 옆</button><button id="capVertBtn" onclick="setCapPos('vert')">세로쓰기</button></div>
+<label>작품 이름 칸 위치 <span class="small">(점선 칸의 ✥를 끌어서 아무 데나 옮길 수도 있음)</span></label><div class="row" id="capPosRow"><button data-p="below" onclick="setCapPos('below')">아래</button><button data-p="right" onclick="setCapPos('right')">오른쪽 옆</button><button data-p="left" onclick="setCapPos('left')">왼쪽 옆</button></div><div class="row" id="capDirRow" style="margin-top:4px"><button data-d="line" onclick="setCapDir('line')">가로 한 줄</button><button data-d="two" onclick="setCapDir('two')">가로 두 줄</button></div>
 <div class="row" style="margin-top:6px"><button onclick="unsetPhoto()">틀에서 사진 빼기</button><button onclick="removeSelected()">틀 삭제</button></div></div>
 <label>선택한 글자 고치기</label><textarea id="editText" rows="3" placeholder="글자를 누르면 여기서 고칠 수 있습니다." oninput="editSelectedText()"></textarea>
 <label>크기</label><input type="range" id="objSize" min="3" max="100" value="45" oninput="resizeSelected()">
@@ -470,9 +470,9 @@ else if(o.type==='work'){let ph=document.createElement('div'),s=srcOf(o);ph.clas
   if(editable){cp.classList.add('two','capbox');[['workTitle',t,'작품명'],['workArtist',a,'작가이름']].forEach(([f,v,ph])=>{let sp=document.createElement('span');sp.dataset.f=f;sp.textContent=v||ph;if(!v)sp.classList.add('hint');cp.appendChild(sp)})}
   else if(t&&a){cp.classList.add('two');let s1=document.createElement('span'),s2=document.createElement('span');s1.textContent=t;s2.textContent=a;cp.append(s1,s2)}
   else{cp.textContent=t||a;cp.style.textAlign=t||!a?'left':'right'}
-  // 작품 이름 칸을 옮긴 경우: 작품 틀 기준 위치(%)에 두고, 작품명·작가명을 두 줄로(세로쓰기면 두 세로줄로)
+  // 작품 이름 칸을 옮긴 경우: 작품 틀 기준 위치(%)에 두고, 작품명·작가명을 두 줄로(가로 한 줄도 가능)
   if(o.capFree){cp.classList.add('free');cp.style.left=(o.capX||0)+'%';cp.style.top=(o.capY||0)+'%';if(!editable&&!(t&&a)&&cp.textContent){cp.style.textAlign='left'}}
-  if(o.capVert)cp.classList.add('vert');
+  if(o.capLine)cp.classList.add('line');
   if(editable){let hd=document.createElement('b');hd.className='cmv';hd.textContent='✥';hd.title='끌어서 작품 이름 칸 옮기기';cp.appendChild(hd)}
   if(o.capInset){cp.style.marginLeft=cp.style.marginRight=o.capInset+'%'}
   cp.style.fontSize=(o.capFit||o.capSize||9)+'px';if(o.color)cp.style.color=o.color;d.appendChild(cp)}}
@@ -515,10 +515,12 @@ function capDrag(e,o,t){e.preventDefault();e.stopPropagation();let cp=t.querySel
   if(!moved){moved=true;cp.classList.add('free');cp.style.marginLeft=cp.style.marginRight=''}o.capX=Math.round((x0+dx)*10)/10;o.capY=Math.round((y0+dy)*10)/10;cp.style.left=o.capX+'%';cp.style.top=o.capY+'%'};
  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(moved){o.capFree=1;render()}};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
+// 작품 이름 쓰는 방식: 가로 한 줄(작품명 작가명) · 가로 두 줄. 아래 칸에서 두 줄을 고르면 오른쪽 옆으로 옮겨서 적용
+function setCapDir(k){let o=chosen();if(!o||o.type!=='work')return;let ins=o.capInset||0;delete o.capVert;
+ let wasLeft=o.capFree&&o.capX<ins;if(!o.capFree&&k==='two'){o.capFree=1;o.capX=100-ins+2;o.capY=80}o.capLine=k==='line'?1:0;if(wasLeft)setCapPos('left');else render()}
 function setCapPos(k){let o=chosen();if(!o||o.type!=='work')return;let ins=o.capInset||0;
- if(k==='below'){delete o.capFree;delete o.capX;delete o.capY;delete o.capVert;render();return}
- if(k==='vert'){o.capVert=o.capVert?0:1;if(!o.capFree){o.capFree=1;o.capX=100-ins+2;o.capY=o.capVert?2:80}else if(o.capVert&&o.capY>40)o.capY=2;else if(!o.capVert&&o.capY<10)o.capY=80;render();return}
- o.capFree=1;if(o.capY==null)o.capY=o.capVert?2:80;
+ if(k==='below'){delete o.capFree;delete o.capX;delete o.capY;delete o.capVert;delete o.capLine;render();return}
+ delete o.capVert;o.capFree=1;if(o.capY==null)o.capY=80;
  if(k==='right'){o.capX=100-ins+2;render();return}
  o.capX=0;render();let d=document.querySelector(`#sheets .obj[data-id="${o.id}"]`),cp=d&&d.querySelector('.cap');if(cp){let w=cp.offsetWidth/d.clientWidth*100;o.capX=Math.round((ins-2-w)*10)/10;render()}}
 function setIf(id,val){if($(id).value!==String(val))$(id).value=val}
@@ -533,7 +535,7 @@ shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetw
 fitCaps();updatePages();
 $('formatLabel').textContent=formats[fmt()][0]+' · '+sizeText(page);
 let o=chosen();
-{let isW=o&&o.type==='work';document.querySelectorAll('#capPosRow button[data-p]').forEach(b=>b.classList.toggle('on',!!isW&&(b.dataset.p==='below'?!o.capFree:b.dataset.p===(o.capFree?(o.capX>50?'right':o.capX<0?'left':''):''))));$('capVertBtn').classList.toggle('on',!!(isW&&o.capVert))}
+{let isW=o&&o.type==='work';document.querySelectorAll('#capPosRow button[data-p]').forEach(b=>b.classList.toggle('on',!!isW&&(b.dataset.p==='below'?!o.capFree:b.dataset.p===(o.capFree?(o.capX>50?'right':o.capX<0?'left':''):''))));document.querySelectorAll('#capDirRow button').forEach(b=>b.classList.toggle('on',!!isW&&b.dataset.d===(o.capLine||!o.capFree?'line':'two')))}
 {let q=$('alignQuick'),isT=o&&o.type==='text'&&!o.fixed;q.classList.toggle('show',!!isT);if(isT)q.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a===(o.align||'left')))}
 $('editText').readOnly=!!(o&&o.fixed);$('editText').title=o&&o.fixed?'발행일은 전시 정보 탭에서 고칩니다':'';
 if(o){setIf('editText',o.type==='text'?o.content:'');$('objSize').value=o.w;$('fontSize').value=o.type==='work'?(o.capSize||9):(o.fontSize||16);$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type!=='text')$('imageFit').value=o.fit||'contain';$('objColor').value=o.color||$('ink').value;$('alignSel').value=o.align||'left';$('boldBtn').classList.toggle('on',!!o.bold);$('boxBtn').classList.toggle('on',!!o.box);$('ffSel').value=o.ff||'';$('borderSel').value=o.border||'';$('radius').value=o.radius||0;$('objBg').value=/^#[0-9a-f]{6}$/i.test(o.bg||o.fill||'')?(o.bg||o.fill):'#ffffff';$('roundBtn').classList.toggle('on',!!o.round);$('roundBtn').style.display=o.type==='work'?'':'none'}
