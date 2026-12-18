@@ -56,8 +56,6 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 /* 출품작가 블록 */
 .obj.text .ah{font-weight:700;font-size:1.3em;margin-bottom:.55em;letter-spacing:.05em}.obj.text .al{word-break:keep-all;overflow-wrap:normal;line-height:1.75;word-spacing:.55em;margin-bottom:.15em}.obj.text .al.one{display:flex;gap:.6em}.obj.text .al.one .nm{flex:1}.obj.text .al .lab{font-size:.8em;opacity:.85;word-spacing:0;margin-right:.45em;white-space:nowrap}.obj.text .al .sep{opacity:.6;margin:0 .5em}
 .obj.text .vt{display:flex;flex-direction:row-reverse;justify-content:center;gap:.35em;height:100%}.obj.text .vc{display:flex;flex-direction:column;align-items:center;line-height:1.12}.obj.text .vc span{display:block}
-.covers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}.covers button{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:8px;text-align:left;font-size:12px;line-height:1.35}.covers button small{color:#77756e;font-size:10.5px}
-.cv{position:relative;aspect-ratio:202/260;border:1px solid #ccc;border-radius:3px;overflow:hidden;background:#fff}.cv i{position:absolute;display:block}
 #printArea{display:none}.modal{position:fixed;inset:0;background:#0006;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px}.modal[hidden]{display:none}.modalbox{background:#fff;border-radius:14px;padding:20px 22px;max-width:440px;width:100%;box-shadow:0 10px 40px #0004;font-size:13px;line-height:1.6}.modalbox h3{margin:0 0 8px;font-size:16px}.modalbox ol{margin:6px 0 8px;padding-left:20px}.modalbox li{margin:3px 0}#printArea .sheet{container-type:inline-size}
 footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:10px;line-height:1.6}
 @media(max-width:1050px){main{grid-template-columns:280px minmax(0,1fr)}}
@@ -179,17 +177,9 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <button style="width:100%;margin-top:9px" onclick="wipeStudio()">스튜디오 저장 데이터 모두 지우기</button></div>
 </div>
 </aside>
-<section class="stage"><div class="stagebar"><b id="formatLabel">3단 리플릿</b><span class="quick"><button class="primary" onclick="addText()">＋ 글자 추가</button><button onclick="insertImage()">＋ 사진 틀 추가</button><button id="coverBtn" onclick="openCovers()">🎨 표지 틀</button><span id="alignQuick"><span style="font-size:11px">글 정렬</span><button data-a="left" onclick="setAlign('left')" title="줄 앞(왼쪽)에 맞춤">⇤ 앞으로</button><button data-a="center" onclick="setAlign('center')" title="가운데 맞춤">가운데</button><button data-a="right" onclick="setAlign('right')" title="줄 끝(오른쪽)에 맞춤">끝으로 ⇥</button></span></span><span>빈 곳을 두 번 누르면 그 자리에 글자 추가 · 끌어서 이동 · 모서리 ■ 끌어서 크기 · 방향키로 미세 이동 · Delete 키로 삭제 · 녹색 테두리가 지금 편집 중인 면</span></div>
+<section class="stage"><div class="stagebar"><b id="formatLabel">3단 리플릿</b><span class="quick"><button class="primary" onclick="addText()">＋ 글자 추가</button><button onclick="insertImage()">＋ 사진 틀 추가</button><span id="alignQuick"><span style="font-size:11px">글 정렬</span><button data-a="left" onclick="setAlign('left')" title="줄 앞(왼쪽)에 맞춤">⇤ 앞으로</button><button data-a="center" onclick="setAlign('center')" title="가운데 맞춤">가운데</button><button data-a="right" onclick="setAlign('right')" title="줄 끝(오른쪽)에 맞춤">끝으로 ⇥</button></span></span><span>빈 곳을 두 번 누르면 그 자리에 글자 추가 · 끌어서 이동 · 모서리 ■ 끌어서 크기 · 방향키로 미세 이동 · Delete 키로 삭제 · 녹색 테두리가 지금 편집 중인 면</span></div>
 <div id="sheets" aria-label="디자인 미리보기"></div><div id="pages2" class="pages"></div></section>
 </main>
-<div id="coverModal" class="modal" hidden><div class="modalbox" style="max-width:560px">
-<h3>표지 틀 고르기</h3><p class="small" style="margin:0">고르면 표지 면이 새 틀로 바뀝니다. 표지에 넣어 둔 작품 사진과 출품작가 글은 그대로 옮겨집니다. 제목·기간은 전시 정보 탭에서 고칩니다.</p>
-<div class="covers">
-<button onclick="applyCover('ink')"><div class="cv" style="background:#2E2B21"><i style="left:9%;top:6%;width:82%;height:44%;background:#6b6450"></i><i style="left:20%;top:55%;width:60%;height:6%;background:#F4EEDC"></i><i style="left:30%;top:64%;width:40%;height:2.5%;background:#C9B37A"></i><i style="left:9%;top:76%;width:82%;height:2%;background:#F4EEDC"></i><i style="left:9%;top:82%;width:82%;height:2%;background:#F4EEDC"></i><i style="left:9%;top:88%;width:60%;height:2%;background:#C9B37A"></i></div><b>먹빛 표지</b><small>어두운 바탕에 작품을 크게, 금빛 글자. 가장 고급스러움</small></button>
-<button onclick="applyCover('ivory')"><div class="cv" style="background:#FBF8EF"><i style="left:10%;top:6%;width:80%;height:47%;background:#cfc7b3"></i><i style="left:20%;top:58%;width:60%;height:6%;background:#222"></i><i style="left:35%;top:67%;width:30%;height:2.5%;background:#777"></i><i style="left:10%;top:80%;width:80%;height:2%;background:#333"></i><i style="left:10%;top:86%;width:80%;height:2%;background:#333"></i><i style="left:10%;top:92%;width:55%;height:2%;background:#9A7B4F"></i></div><b>아이보리 작품형</b><small>따뜻한 미색 바탕에 작품 한 점을 크게</small></button>
-<button onclick="applyCover('vertical')"><div class="cv"><i style="left:8%;top:8%;width:60%;height:55%;background:#d7d3c9"></i><i style="left:77%;top:7%;width:10%;height:48%;background:#222"></i><i style="left:78%;top:58%;width:8%;height:6.2%;background:#B5332A"></i><i style="left:8%;top:67%;width:40%;height:3%;background:#333"></i><i style="left:8%;top:81%;width:84%;height:2%;background:#333"></i><i style="left:8%;top:87%;width:84%;height:2%;background:#333"></i></div><b>세로 제목 + 여백</b><small>서예다운 세로 제목, 붉은 낙관 하나로 포인트</small></button>
-<button onclick="applyCover('band')"><div class="cv"><i style="left:0;top:0;width:100%;height:56%;background:#bdb6a2"></i><i style="left:0;top:56%;width:100%;height:44%;background:#3B3A30"></i><i style="left:20%;top:61%;width:60%;height:6%;background:#fff"></i><i style="left:30%;top:70%;width:40%;height:2.5%;background:#C9B37A"></i><i style="left:9%;top:80%;width:82%;height:2%;background:#eee"></i><i style="left:9%;top:86%;width:82%;height:2%;background:#eee"></i></div><b>띠형</b><small>위쪽은 작품 가득, 아래는 짙은 띠에 제목·작가</small></button>
-</div><div class="row"><button onclick="$('coverModal').hidden=true">닫기</button></div></div></div>
 <div id="printHelp" class="modal" hidden><div class="modalbox">
 <h3>인쇄 전에 한 번만 확인하세요</h3>
 <p>종이 가장자리에 <b>날짜 · 제목 · 사이트 주소 · 쪽 번호</b>가 찍히지 않게 하려면, 인쇄 창에서:</p>
@@ -306,30 +296,6 @@ const ARTISTS_DEFAULT=`출품작가
 function artistsBox(x,y,w,h,o={}){return el('text',ARTISTS_DEFAULT,x,y,w,h,{fontSize:8,align:'left',artists:1,ff:'serif',...o})}
 // 표지 면(바깥면의 오른쪽 끝 면)의 가로 범위(%)
 function coverRect(){let pw=panelWidths(0),W=formats[fmt()][2];if(!pw)return {L:50,R:100};return {L:(W-pw[pw.length-1])/W*100,R:100}}
-function coverLayout(k,keep={}){let {L,R}=coverRect(),cw=R-L,X=x=>L+x*cw/100,Wd=w=>w*cw/100,sq=w=>Wd(w)*formats[fmt()][2]/formats[fmt()][3];
- let art=(o)=>{let a=artistsBox(X(8),0,Wd(84),0,o);if(keep.artists)a.content=keep.artists;return a};
- let ph=(x,y,w,h,o={})=>{let f=frame(X(x),y,Wd(w),h,{noCap:1,...o});if(keep.ref)f.ref=keep.ref;if(keep.content)f.content=keep.content;return f};
- const T={
- ink:()=>[el('shape','',X(0),0,Wd(100),100,{fill:'#2E2B21',coverbg:1}),ph(9,7,82,44),
-  tx('cover-title',X(6),54,Wd(88),9,{fontSize:30,bold:1,ff:'serif',color:'#F4EEDC'}),tx('cover-info',X(8),64,Wd(84),8,{fontSize:7.5,color:'#C9B37A'}),
-  Object.assign(art({color:'#F4EEDC',labelColor:'#C9B37A'}),{y:75,h:21})],
- ivory:()=>[el('shape','',X(0),0,Wd(100),100,{fill:'#FBF8EF',coverbg:1}),ph(10,6,80,47),
-  tx('cover-title',X(6),57,Wd(88),9,{fontSize:28,bold:1,ff:'serif',color:'#222222'}),tx('cover-org',X(8),66,Wd(84),5,{fontSize:11,color:'#555555'}),tx('cover-info',X(8),71,Wd(84),7,{fontSize:7,color:'#666666'}),
-  Object.assign(art({color:'#2A2A2A',labelColor:'#9A7B4F'}),{y:79,h:18})],
- vertical:()=>[ph(8,8,60,55),tx('cover-title',X(74),7,Wd(17),48,{fontSize:30,bold:1,ff:'serif',vert:1,align:'left'}),el('shape','',X(78),58,Wd(8),sq(8),{fill:'#B5332A'}),
-  tx('cover-org',X(8),66,Wd(60),5,{fontSize:11,align:'left'}),tx('cover-info',X(8),71,Wd(84),7,{fontSize:7,align:'left',color:'#666666'}),
-  Object.assign(art({color:'#222222',labelColor:'#B5332A'}),{y:80,h:17})],
- band:()=>[ph(0,0,100,56,{fit:'cover'}),el('shape','',X(0),56,Wd(100),44,{fill:'#3B3A30',coverbg:1}),
-  tx('cover-title',X(6),60,Wd(88),9,{fontSize:28,bold:1,ff:'serif',color:'#FFFFFF'}),tx('cover-info',X(8),69,Wd(84),7,{fontSize:7,color:'#C9B37A'}),
-  Object.assign(art({color:'#F1EEE6',labelColor:'#C9B37A'}),{y:78,h:19})]};
- return T[k]()}
-function openCovers(){if(!(fmt()==='trifold'||isPam())){alert('표지 틀은 3단 리플릿과 팜플릿에서 쓸 수 있습니다.');return}$('coverModal').hidden=false}
-function applyCover(k){$('coverModal').hidden=true;let p=pages[0],{L,R}=coverRect(),inC=o=>o.x+o.w/2>=L&&o.x+o.w/2<=R;
- let olds=p.elements.filter(o=>inC(o)&&!o.fixed&&!o.histbox),keep={},a=olds.find(o=>o.artists),w=olds.find(o=>o.type==='work'&&(o.ref||o.content))||olds.find(o=>o.type==='image');
- if(a)keep.artists=a.content;else{let a2=pages.flatMap(q=>q.elements).find(o=>o.artists);if(a2)keep.artists=a2.content}
- if(w){if(w.ref)keep.ref=w.ref;else if(w.content)keep.content=w.content}
- if(olds.some(o=>!o.artists)&&!confirm('표지에 있던 내용을 새 틀로 바꿀까요? (작품 사진과 출품작가 글은 옮겨집니다)'))return;
- p.elements=p.elements.filter(o=>!olds.includes(o));p.elements.push(...coverLayout(k,keep));page=0;selected=null;render();toast('표지 틀을 넣었습니다. 작품 사진을 표지의 틀에 끌어다 놓으세요.')}
 function defaultPages(){let f=fmt();
 // 3단 리플릿·팜플릿은 백지로 시작합니다 (사진 틀·예시 글 없음). 편집 화면에만 연하게 '표지'·'뒷면' 안내가 보입니다.
 if(f==='trifold'){let {L,R}=coverRect(),c=R-L;return [{elements:[histBox(34.6,53,30.4,31,8.5),artistsBox(L+c*.08,76,c*.84,20)]},{elements:[]}]}
