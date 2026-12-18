@@ -68,7 +68,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <style id="pageStyle"></style></head>
 <body class="simple">
 <header><div><div class="brand">ONGYEOL STUDIO PRO</div><div class="tag">전시 리플릿 · 팜플릿 · 포스터 · 초대장 디자인 스튜디오</div></div>
-<div class="toolbar"><button id="installBtn" class="primary" onclick="installApp()" hidden>⬇ 바탕화면에 설치</button><button onclick="saveLocal()">작업 저장</button><button onclick="loadLocal()">불러오기</button><button onclick="downloadProject()">프로젝트 백업</button><button class="primary" id="pdfBtnTop" onclick="downloadPdf()">📥 PDF 바로 받기</button><button onclick="printAll()">🖨 인쇄 창</button></div></header>
+<div class="toolbar"><button id="installBtn" class="primary" onclick="installApp()" hidden>⬇ 바탕화면에 설치</button><button onclick="saveLocal()">작업 저장</button><button onclick="loadLocal()">불러오기</button><button onclick="downloadProject()">프로젝트 백업</button><button class="primary" onclick="printA4()">🖨 인쇄</button><button class="primary" id="pdfBtnTop" onclick="downloadPdf()">📄 PDF 파일</button></div></header>
 <main>
 <aside class="side" id="side">
 <div class="tabs" role="tablist">
@@ -167,10 +167,10 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 </div>
 
 <div class="tab" id="tab-out">
-<button class="primary" style="width:100%" id="pdfBtn" onclick="downloadPdf()">📥 PDF 바로 받기 (전체 면)</button>
-<div class="notice" style="margin-bottom:10px"><b>버튼 한 번이면 PDF 파일이 바로 저장됩니다</b> (보통 '다운로드' 폴더). 크기는 실제 크기(예: 604×260mm)로 맞춰지고, 날짜·주소 같은 머리글은 찍히지 않습니다. 그 파일을 열어 인쇄하거나 인쇄소에 보내세요.</div>
-<button style="width:100%" onclick="printAll()">🖨 인쇄 창으로 PDF 저장 (글자 가장 선명, 인쇄소용)</button>
-<div class="notice"><b>인쇄 창을 거쳐 저장하는 방법:</b><br>① 위 버튼을 누름 → ② 열린 창의 <b>대상</b>에서 <b>'PDF로 저장'</b> 고르기 → ③ <b>저장</b> (보통 '다운로드' 폴더에 저장됨) → ④ 저장된 PDF 파일을 열어 인쇄하거나 인쇄소에 보내기.<br><span class="small">'설정 더보기'에서 '머리글과 바닥글'은 끄고 '배경 그래픽'은 켜세요. 양면 인쇄는 '짧은 쪽으로 넘김'.</span></div>
+<button class="primary" style="width:100%" onclick="printA4()">🖨 인쇄</button>
+<div class="small" style="margin:4px 0 10px">집 프린터 A4 용지에 맞춰 바로 인쇄 (확인용)</div>
+<button class="primary" style="width:100%" id="pdfBtn" onclick="downloadPdf()">📄 PDF 파일</button>
+<div class="small" style="margin:4px 0 12px">실제 크기 PDF 파일로 바로 저장 ('다운로드' 폴더, 인쇄소용)</div>
 <div class="section"><h2>저장</h2><button style="width:100%" onclick="saveLocal()">이 기기에 저장</button><button style="width:100%;margin-top:6px" onclick="loadLocal()">저장한 작업 불러오기</button><button style="width:100%;margin-top:6px" onclick="downloadProject()">프로젝트 파일 백업</button>
 <div class="small" id="storageInfo">저장 위치: 이 스튜디오 전용 저장공간 (다른 앱과 분리)</div></div>
 <div class="adv section"><h2>인쇄 설정</h2>
@@ -185,14 +185,6 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <section class="stage"><div class="stagebar"><b id="formatLabel">3단 리플릿</b><span class="quick"><button class="primary" onclick="addText()">＋ 글자 추가</button><button onclick="insertImage()">＋ 사진 틀 추가</button><span id="alignQuick"><span style="font-size:11px">글 정렬</span><button data-a="left" onclick="setAlign('left')" title="줄 앞(왼쪽)에 맞춤">⇤ 앞으로</button><button data-a="center" onclick="setAlign('center')" title="가운데 맞춤">가운데</button><button data-a="right" onclick="setAlign('right')" title="줄 끝(오른쪽)에 맞춤">끝으로 ⇥</button></span></span><span>빈 곳을 두 번 누르면 그 자리에 글자 추가 · 끌어서 이동 · 모서리 ■ 끌어서 크기 · 방향키로 미세 이동 · Delete 키로 삭제 · 녹색 테두리가 지금 편집 중인 면</span></div>
 <div id="sheets" aria-label="디자인 미리보기"></div><div id="pages2" class="pages"></div></section>
 </main>
-<div id="printHelp" class="modal" hidden><div class="modalbox">
-<h3>📄 PDF 파일로 저장해서 인쇄하세요</h3>
-<p>먼저 <b>PDF 파일로 저장</b>하고, 저장된 PDF 파일로 인쇄하면 크기·색이 정확하게 나옵니다. 인쇄소에 맡길 때도 이 PDF 파일을 보내면 됩니다.</p>
-<ol><li>다음 창의 <b>대상(프린터)</b>에서 <b>'PDF로 저장'</b>을 고르세요</li><li><b>설정 더보기</b> → <b>머리글과 바닥글</b> 끄기 ☐ · <b>배경 그래픽</b> 켜기 ☑ · <b>여백</b> '없음'</li><li><b>저장</b>을 누르면 PDF 파일이 생깁니다 (보통 <b>'다운로드' 폴더</b>)</li><li>저장된 PDF 파일을 열어 <b>인쇄</b>하세요 (양면은 '짧은 쪽으로 넘김')</li></ol>
-<p class="small">머리글과 바닥글을 끄면 종이 가장자리에 날짜·제목·주소·쪽 번호가 찍히지 않습니다. 한 번 끄면 브라우저가 기억합니다. 사파리는 '머리말 및 꼬리말 프린트'를 끄세요.</p>
-<label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" id="printHelpSkip" style="width:auto"> 다음부터 이 안내 보지 않기</label>
-<div class="row" style="margin-top:12px"><button onclick="closePrintHelp(false)">닫기</button><button class="primary" onclick="closePrintHelp(true)">알겠습니다, PDF 저장 창 열기</button></div>
-</div></div>
 <div id="printArea"></div>
 <footer>온결 스튜디오 PRO · 단독 앱 — 사진과 프로젝트는 이 스튜디오 전용 저장공간(IndexedDB)에만 저장되며, 같은 사이트의 다른 앱 데이터와 섞이지 않습니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 '프로젝트 파일 백업'을 함께 사용하세요.</footer>
 <script src="qrcode.js"></script>
@@ -810,17 +802,18 @@ function importProject(e){let f=e.target.files[0];e.target.value='';if(!f)return
 /* ───── 인쇄: 형식별 실제 종이 크기(mm)로, 모든 면 ───── */
 // 인쇄 전 안내: 브라우저가 종이 가장자리에 붙이는 날짜·제목·주소·쪽 번호(머리글과 바닥글)를 끄는 방법
 let skipPrintHelp=false;
-function printAll(){if(skipPrintHelp){doPrint();return}$('printHelp').hidden=false}
-function closePrintHelp(go){$('printHelp').hidden=true;if($('printHelpSkip').checked)skipPrintHelp=true;if(go)doPrint()}
-function doPrint(){triSync();let area=$('printArea'),[, ,W,H]=formats[fmt()];area.innerHTML='';area.classList.toggle('showfold',$('printFold').checked);selected=null;render();
-$('pageStyle').textContent=`@page{size:${W}mm ${H}mm;margin:0}@media print{#printArea .sheet{width:${W}mm!important;height:${H}mm!important;aspect-ratio:auto!important}}`;
-pages.forEach(p=>{let s=document.createElement('div');area.appendChild(s);drawPage(s,p,false)});
-zoomFonts(area);
-let oldTitle=document.title;document.title=' ';window.print();setTimeout(()=>{document.title=oldTitle},1500)}
+// 인쇄: 집 프린터 A4 가로 용지에 펼친 면 한 장씩 맞춰 줄여서 (여백 0이라 날짜·주소 같은 머리글이 찍히지 않음)
+function printA4(){triSync();let area=$('printArea'),[, ,W,H]=formats[fmt()],PW=297,PH=210,m=8,sc=Math.min((PW-2*m)/W,(PH-2*m)/H);area.innerHTML='';area.classList.toggle('showfold',$('printFold').checked);selected=null;render();
+ $('pageStyle').textContent=`@page{size:A4 landscape;margin:0}@media print{#printArea .a4pg{width:${PW}mm;height:${PH}mm;display:flex;align-items:center;justify-content:center;break-after:page;overflow:hidden}#printArea .a4pg:last-child{break-after:auto}#printArea .a4pg .sheet{width:${(W*sc).toFixed(2)}mm!important;height:${(H*sc).toFixed(2)}mm!important;aspect-ratio:auto!important;break-after:auto!important;outline:.2mm solid #ccc}}`;
+ pages.forEach(p=>{let pg=document.createElement('div');pg.className='a4pg';let s=document.createElement('div');pg.appendChild(s);area.appendChild(pg);drawPage(s,p,false)});zoomFonts(area);
+ let oldTitle=document.title;document.title=' ';window.print();setTimeout(()=>{document.title=oldTitle},1500)}
 /* ───── PDF 바로 받기: 각 면을 고해상도(300dpi) 그림으로 그려 실제 크기의 PDF로 만들어 내려받음 (외부 프로그램 없이) ───── */
 const PDF_DPI=300;
 function wait(ms){return new Promise(r=>setTimeout(r,ms))}
-async function pageToJpeg(p){let [, ,W,H]=formats[fmt()],cw=1200,ch=Math.round(cw*H/W);
+async function pageToJpeg(p,dpi){let r=await pageCanvas(p,dpi),j=await jpegOf(r.c);r.c.width=r.c.height=1;return {data:j.data,w:j.w,h:j.h,W:r.W,H:r.H}}
+async function jpegOf(c,sx,sy,sw,sh){let src=c;if(sw){src=document.createElement('canvas');src.width=sw;src.height=sh;src.getContext('2d').drawImage(c,sx,sy,sw,sh,0,0,sw,sh)}
+ let blob=await new Promise(r=>src.toBlob(r,'image/jpeg',0.92)),w=src.width,h=src.height;if(src!==c)src.width=src.height=1;return {data:new Uint8Array(await blob.arrayBuffer()),w,h}}
+async function pageCanvas(p,dpi=PDF_DPI){let [, ,W,H]=formats[fmt()],cw=1200,ch=Math.round(cw*H/W);
  let host=document.createElement('div');host.style.cssText=`position:fixed;left:-20000px;top:0;width:${cw}px`;document.body.appendChild(host);
  let sh=document.createElement('div');host.appendChild(sh);drawPage(sh,p,false);zoomFonts(host);
  sh.style.width=cw+'px';sh.style.height=ch+'px';sh.style.maxWidth='none';sh.style.boxShadow='none';sh.style.aspectRatio='auto';sh.style.margin='0';
@@ -830,14 +823,14 @@ async function pageToJpeg(p){let [, ,W,H]=formats[fmt()],cw=1200,ch=Math.round(c
  let html=new XMLSerializer().serializeToString(sh);host.remove();
  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${cw}" height="${ch}" viewBox="0 0 ${cw} ${ch}"><foreignObject x="0" y="0" width="${cw}" height="${ch}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${cw}px;height:${ch}px;margin:0"><style><![CDATA[${css}]]></style>${html}</div></foreignObject></svg>`;
  let img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
- let tw=Math.round(W/25.4*PDF_DPI),th=Math.round(H/25.4*PDF_DPI),c=document.createElement('canvas');c.width=tw;c.height=th;let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,tw,th);x.drawImage(img,0,0,tw,th);
- let blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));c.width=c.height=1;return {data:new Uint8Array(await blob.arrayBuffer()),w:tw,h:th,W,H}}
+ let tw=Math.round(W/25.4*dpi),th=Math.round(H/25.4*dpi),c=document.createElement('canvas');c.width=tw;c.height=th;let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,tw,th);x.drawImage(img,0,0,tw,th);return {c,W,H}}
 // JPEG 그림을 면마다 한 장씩 넣은 PDF 만들기
 function buildPdf(list){let chunks=[],off=0,xr=[];const put=x=>{chunks.push(x);off+=x.length};
  const obj=(n,parts)=>{xr[n]=off;put(n+' 0 obj\n');parts.forEach(put);put('\nendobj\n')};
  put('%PDF-1.4\n');let n=list.length,ids=list.map((_,i)=>3+i*3),f=v=>v.toFixed(2);
  obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,[`<< /Type /Pages /Kids [${ids.map(k=>k+' 0 R').join(' ')}] /Count ${n} >>`]);
- list.forEach((pg,i)=>{let id=ids[i],pw=pg.W*72/25.4,ph=pg.H*72/25.4,cs=`q ${f(pw)} 0 0 ${f(ph)} 0 0 cm /Im0 Do Q`;
+ list.forEach((pg,i)=>{let id=ids[i],k=72/25.4,pw=(pg.PW||pg.W)*k,ph=(pg.PH||pg.H)*k,dw=pg.W*k,dh=pg.H*k,dx=(pg.X||0)*k,dy=ph-dh-(pg.Y||0)*k,
+  cs=`q ${f(dw)} 0 0 ${f(dh)} ${f(dx)} ${f(dy)} cm /Im0 Do Q`+(pg.PW?` 0.6 G 0.4 w ${f(dx)} ${f(dy)} ${f(dw)} ${f(dh)} re S`:'');
   obj(id,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /Resources << /XObject << /Im0 ${id+2} 0 R >> >> /Contents ${id+1} 0 R >>`]);
   obj(id+1,[`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`]);
   obj(id+2,[`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.data.length} >>\nstream\n`,pg.data,'\nendstream'])});
