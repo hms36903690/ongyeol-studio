@@ -108,6 +108,14 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <label>선택한 요소의 문구 · 캡션</label><textarea id="editText" rows="3" placeholder="글자나 사진 틀을 선택하면 편집할 수 있습니다." oninput="editSelectedText()"></textarea>
 <div class="row"><button onclick="bringFront()">맨 앞으로</button><button onclick="sendBack()">맨 뒤로</button><button onclick="removeSelected()">삭제</button></div>
 <div class="section"><h2>⑤ 사진 보정</h2>
+<label>사진 바탕색 교정 <span id="fixTarget" class="small"></span></label>
+<label>바꿀 바탕색</label><div class="row"><input type="color" id="fixColor" value="#FFFEF8" oninput="$('fixHex').value=this.value.toUpperCase()"><input id="fixHex" value="#FFFEF8" maxlength="7" onchange="if(/^#[0-9a-f]{6}$/i.test(this.value))$('fixColor').value=this.value"></div>
+<div class="swatches"><button onclick="setFix('#FFFEF8')">아주 연한 아이보리</button><button onclick="setFix('#FFFCF2')">연아이보리</button><button onclick="setFix('#FFFFFF')">순백</button><button onclick="setFix($('bg').value)">리플릿 바탕색</button></div>
+<button class="primary" style="width:100%;margin-top:8px" onclick="fixBg('paper')">이 색으로 바탕 교정</button>
+<div class="row" style="margin-top:6px"><button onclick="fixBg('clear')">바탕 투명하게</button><button onclick="fixBg('reset')">원래 사진으로</button></div>
+<label>교정 강도 <span class="small">(높을수록 바탕을 더 밝게 지움)</span></label><input type="range" id="fixStrength" min="0" max="100" value="40" onchange="refix()">
+<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fixAll" style="width:auto" onchange="render()"> 올린 사진 모두에 함께 적용</label>
+<div class="small">누렇거나 회색으로 찍힌 화선지 바탕을 고른 색(기본: 아주 하얀색에 가까운 아이보리)으로 깨끗하게 바꿉니다. 먹 글씨와 붉은 낙관 색은 살립니다. '바탕 투명하게'는 글씨만 남겨 리플릿 바탕 위에 올립니다. 액자·족자·부채처럼 바탕이 종이가 아닌 사진에는 맞지 않을 수 있으니 '원래 사진으로'로 되돌리세요.</div>
 <label>밝기</label><input id="brightness" type="range" min="50" max="150" value="100" oninput="filterSelected()">
 <label>대비</label><input id="contrast" type="range" min="50" max="160" value="100" oninput="filterSelected()">
 <label>채도</label><input id="saturate" type="range" min="0" max="180" value="100" oninput="filterSelected()">
@@ -271,6 +279,7 @@ $('formatLabel').textContent=formats[fmt()][0]+' · '+sizeText(page);
 let o=chosen();
 if(o){setIf('editText',o.type==='text'?o.content:o.type==='work'?(o.caption||''):'');$('objSize').value=o.w;$('fontSize').value=o.type==='work'?(o.capSize||9):(o.fontSize||16);$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type!=='text')$('imageFit').value=o.fit||'contain';$('objColor').value=o.color||$('ink').value;$('alignSel').value=o.align||(o.type==='work'?'right':'left');$('boldBtn').classList.toggle('on',!!o.bold);$('boxBtn').classList.toggle('on',!!o.box)}
 else{setIf('editText','');$('boldBtn').classList.remove('on');$('boxBtn').classList.remove('on')}
+let ft=fixTargets();$('fixTarget').textContent=$('fixAll').checked?'— 올린 사진 모두':ft&&ft[0]?'— '+ft[0].name+(ft[0].fix?' (교정됨)':''):'';
 markUsed()}
 function startDrag(e){if(e.target.classList.contains('rz'))return;let t=e.currentTarget,id=+t.dataset.id,pi=+t.closest('.sheet').dataset.page,o=pages[pi].elements.find(x=>x.id===id);if(!o)return;
 if(selected!==id||page!==pi){page=pi;selected=id;render();t=document.querySelector(`#sheets .sheet[data-page="${pi}"] [data-id="${id}"]`)}
@@ -301,6 +310,46 @@ function autoFill(){if(!imgs.length){alert('먼저 작품 사진을 업로드하
 let used=new Set(pages.flatMap(p=>p.elements.map(o=>o.ref))),free=imgs.filter(i=>!used.has(i.id)),n=0;
 for(let p of pages)for(let o of p.elements){if(!free.length)break;if(o.type==='work'&&!o.ref&&!o.content&&!o.fill){let im=free.shift();o.ref=im.id;if(!o.caption)o.caption=capFromName(im.name);n++}}
 render();toast(n?`빈 틀 ${n}곳에 사진을 넣었습니다.`+(free.length?` (남은 사진 ${free.length}장 — '사진 틀 추가'로 넣으세요)`:''):'채울 빈 틀이나 남은 사진이 없습니다.')}
+/* ───── 사진 바탕색 교정 (브라우저 안에서만 처리) ─────
+   1) 사진에서 종이 바탕색을 찾음: 밝은 쪽 40% 픽셀의 채널별 중앙값
+   2) 종이색이 흰색이 되도록 채널별로 맞춤(누런·푸른 기운 제거)
+   3) 강도만큼 종이 근처 밝기를 흰색으로 밀고, 먹은 조금 더 진하게
+   4) 모드: 흰 종이 / 리플릿 바탕색 곱하기 / 투명(흰 바탕 위 합성의 역계산 → 낙관 색 유지) */
+const loadImg=src=>new Promise((ok,no)=>{let i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+function median(h,n){let k=n/2,a=0;for(let i=0;i<256;i++){a+=h[i];if(a>=k)return i}return 255}
+async function bgCorrect(src,mode,strength,target){
+ let im=await loadImg(src),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;let x=c.getContext('2d');x.drawImage(im,0,0);
+ let id=x.getImageData(0,0,c.width,c.height),d=id.data,N=d.length/4,L=new Uint32Array(256);
+ for(let i=0;i<d.length;i+=4)L[(d[i]*299+d[i+1]*587+d[i+2]*114)/1000|0]++;
+ let T=0,acc=0;for(let i=255;i>=0;i--){acc+=L[i];if(acc>=N*.4){T=i;break}}
+ let hr=new Uint32Array(256),hg=new Uint32Array(256),hb=new Uint32Array(256),n=0;
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;if((d[i]*299+d[i+1]*587+d[i+2]*114)/1000>=T){hr[d[i]]++;hg[d[i+1]]++;hb[d[i+2]]++;n++}}
+ let paper=[median(hr,n),median(hg,n),median(hb,n)].map(v=>Math.max(v,40));
+ let t=1-strength/200,g=1.25,lut=new Float32Array(256*3);
+ for(let ch=0;ch<3;ch++)for(let v=0;v<256;v++){let y=Math.min(1,v/paper[ch]/t);lut[ch*256+v]=Math.pow(y,g)}
+ let tc=target.map(v=>v/255);
+ for(let i=0;i<d.length;i+=4){let r=lut[d[i]],gg=lut[256+d[i+1]],b=lut[512+d[i+2]];
+  if(mode==='clear'){let a=1-Math.min(r,gg,b);if(a<.02){d[i+3]=0;continue}
+   d[i]=255*(1-(1-r)/a);d[i+1]=255*(1-(1-gg)/a);d[i+2]=255*(1-(1-b)/a);d[i+3]=255*a*(d[i+3]/255)}
+  else if(mode==='paper'){d[i]=255*r*tc[0];d[i+1]=255*gg*tc[1];d[i+2]=255*b*tc[2]}
+  else{d[i]=255*r;d[i+1]=255*gg;d[i+2]=255*b}}
+ x.putImageData(id,0,0);return mode==='clear'?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.92)}
+function setFix(c){c=c.toUpperCase();$('fixColor').value=c;$('fixHex').value=c}
+function fixTargets(){if($('fixAll').checked)return imgs.slice();let o=chosen();if(o&&o.ref)return [imgById(o.ref)].filter(Boolean);if(o&&o.type!=='text')return null;return imgs[selectedImage]?[imgs[selectedImage]]:[]}
+const hexRgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+async function fixBg(mode){let list=fixTargets();
+ if(list===null){alert('이 사진은 예전 방식으로 넣은 사진이라 교정할 수 없습니다. 사진 목록에서 다시 넣어 주세요.');return}
+ if(!list.length){alert('사진 틀을 선택하거나, 오른쪽 목록에서 사진을 먼저 고르세요.');return}
+ let st=+$('fixStrength').value,col=$('fixColor').value,bg=hexRgb(col),done=0;
+ for(let im of list){
+  if(mode==='reset'){if(im.orig){im.data=im.orig;delete im.orig;delete im.fix;done++}continue}
+  try{im.orig=im.orig||im.data;im.data=await bgCorrect(im.orig,mode,st,bg);im.fix={mode,strength:st,color:col};done++}catch(e){}
+  if(list.length>3)toast(`바탕색 교정 중… ${done}/${list.length}`)}
+ updateThumbs();render();
+ toast(mode==='reset'?(done?`사진 ${done}장을 원래대로 되돌렸습니다.`:'되돌릴 교정이 없습니다.'):`사진 ${done}장의 바탕색을 고쳤습니다.`+(mode==='paper'?` (바탕색 ${col.toUpperCase()})`:''))}
+// 강도를 바꾸면, 이미 교정한 사진에 같은 방식으로 다시 적용
+async function refix(){let list=(fixTargets()||[]).filter(i=>i.fix);if(!list.length)return;let st=+$('fixStrength').value;
+ for(let im of list){try{im.data=await bgCorrect(im.orig,im.fix.mode,st,hexRgb(im.fix.color||'#FFFFFF'));im.fix.strength=st}catch(e){}}updateThumbs();render()}
 function removeThumb(){let im=imgs[selectedImage];if(!im)return;if(!confirm(`'${im.name}'을(를) 목록에서 뺄까요? 이 사진이 들어간 틀은 비워집니다.`))return;
 pages.forEach(p=>p.elements.forEach(o=>{if(o.ref===im.id){o.ref='';if(o.type==='image')o.dead=1}}));pages.forEach(p=>p.elements=p.elements.filter(o=>!o.dead));imgs.splice(selectedImage,1);selectedImage=Math.max(0,selectedImage-1);updateThumbs();render()}
 function insertImage(){let im=imgs[selectedImage];current().elements.push(frame(30,30,20,30,{ref:im?im.id:'',caption:im?capFromName(im.name):'',fit:$('imageFit').value}));selected=current().elements.at(-1).id;render()}
@@ -363,7 +412,7 @@ const okData=s=>typeof s==='string'&&/^data:image\//.test(s);
 function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');
 ['format','bg','ink','mood','font','qrurl','inset',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
 if(typeof s.contact==='string'&&s.address===undefined){$('address').value=s.contact;$('phone').value=''} // 예전 저장본: 한 칸에 적은 주소·연락처는 '주소' 칸으로
-imgs=(s.imgs||[]).filter(i=>i&&okData(i.data)).map((i,n)=>({id:typeof i.id==='string'?i.id:'old'+n,name:String(i.name||'사진'),data:i.data}));selectedImage=0;
+imgs=(s.imgs||[]).filter(i=>i&&okData(i.data)).map((i,n)=>({id:typeof i.id==='string'?i.id:'old'+n,name:String(i.name||'사진'),data:i.data,...(okData(i.orig)?{orig:i.orig}:{}),...(i.fix&&typeof i.fix.mode==='string'?{fix:{mode:i.fix.mode,strength:+i.fix.strength||40,color:/^#[0-9a-f]{6}$/i.test(i.fix.color)?i.fix.color:'#FFFFFF'}}:{})}));selectedImage=0;
 pages=s.pages.map(p=>({elements:(p.elements||[]).filter(o=>o&&(o.type==='text'&&typeof o.content==='string'||(o.type==='image'&&(okData(o.content)||imgById(o.ref)))||(o.type==='work'&&(!o.content||okData(o.content)))))}));
 uid=Math.max(s.uid||0,...pages.flatMap(p=>p.elements.map(o=>o.id||0)));page=Math.min(s.page||0,pages.length-1);selected=null;updateThumbs();changeFormat(true)}
 async function saveLocal(){try{await idbPut(STORE.key,state());toast('스튜디오 전용 저장공간에 저장했습니다.');showUsage()}catch(e){toast('저장하지 못했습니다. 프로젝트 백업을 이용하세요.')}}
