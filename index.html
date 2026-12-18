@@ -43,7 +43,7 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 .obj .ph.empty{border:1px dashed #b5b2a8;background:#f1efe9;display:flex;align-items:center;justify-content:center;color:#9a978e;font-size:11px;text-align:center;white-space:pre-wrap;line-height:1.4}
 .obj .cap{font-size:9px;text-align:left;line-height:1.3;padding-top:3px;white-space:nowrap;overflow:visible}.obj .cap.two{display:flex;justify-content:space-between;gap:1em}.obj .cap.two span{flex:none}.obj .cap.capbox{outline:1px dashed #a9a69c;outline-offset:1px;margin-top:3px;padding:2px 3px;min-height:1.5em}.obj .cap .hint{opacity:.35}.obj .cap [contenteditable]{user-select:text;-webkit-user-select:text;cursor:text;outline:1px solid #5d6657;min-width:2em;opacity:1}
 .obj .unset{position:absolute;right:4px;top:4px;z-index:3;padding:3px 7px;font-size:11px;border-radius:6px;background:#fff;border:1px solid #b9b6ad;box-shadow:0 1px 4px #0002;cursor:pointer}.thumbw .del{position:absolute;left:2px;top:2px;width:17px;height:17px;padding:0;border-radius:50%;font-size:10px;line-height:15px;background:#fff;border:1px solid #bbb;cursor:pointer}
-.dragghost{position:fixed;z-index:60;width:70px;height:70px;object-fit:cover;border-radius:6px;box-shadow:0 6px 18px #0004;pointer-events:none;opacity:.9;transform:translate(-50%,-50%)}
+.dragghost{position:fixed;z-index:1500;width:70px;height:70px;object-fit:cover;border-radius:6px;box-shadow:0 6px 18px #0004;pointer-events:none;opacity:.9;transform:translate(-50%,-50%)}
 .obj .rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#5d6657;border:2px solid #fff;border-radius:3px;cursor:nwse-resize;touch-action:none;z-index:2}
 .pages{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pagechip{padding:6px 9px;font-size:11px}.pagechip.active{background:#e5e9e1;border-color:#899481}
 .drop{display:block;border:2px dashed #b8b4a8;border-radius:12px;background:#faf9f5;padding:18px 10px;text-align:center;cursor:pointer;margin:0 0 6px;color:#55534c;transition:.15s}.drop:hover,.drop.over{border-color:var(--accent);background:#eef1ea}.drop b{display:block;font-size:14px;color:#292820;margin:4px 0}.drop .ic{font-size:28px;line-height:1}.drop input{display:none}
@@ -51,12 +51,12 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 #thumbs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;max-height:300px;overflow:auto}.thumb{cursor:grab}.thumbw{position:relative}.thumb{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .12s}.thumb.lift{transform:scale(1.15);box-shadow:0 4px 12px #0004}
 .thumb{width:55px;height:55px;object-fit:cover;border:2px solid #ddd;border-radius:5px;cursor:pointer;display:block}.thumb.on{border-color:var(--accent)}.thumbw.used:after{content:"✓";position:absolute;right:3px;top:2px;background:#5d6657;color:#fff;border-radius:50%;width:15px;height:15px;font-size:10px;text-align:center;line-height:15px}
 .notice{background:#f6f5f0;border-radius:8px;padding:9px;font-size:10px;line-height:1.5;color:#666;margin-top:9px}
-#printArea{display:none}#printArea .sheet{container-type:inline-size}
+#printArea{display:none}.modal{position:fixed;inset:0;background:#0006;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px}.modal[hidden]{display:none}.modalbox{background:#fff;border-radius:14px;padding:20px 22px;max-width:440px;width:100%;box-shadow:0 10px 40px #0004;font-size:13px;line-height:1.6}.modalbox h3{margin:0 0 8px;font-size:16px}.modalbox ol{margin:6px 0 8px;padding-left:20px}.modalbox li{margin:3px 0}#printArea .sheet{container-type:inline-size}
 footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:10px;line-height:1.6}
 @media(max-width:1050px){main{grid-template-columns:280px minmax(0,1fr)}}
 @media(max-width:760px){header{position:static}main{display:flex;flex-direction:column}.stage{order:-1;min-height:0;padding:8px}.side{position:static;max-height:none;width:100%}}
 @media (pointer:coarse){.obj .rz{width:28px;height:28px;right:-14px;bottom:-14px;border-width:3px}.thumb{width:64px;height:64px}}
-@media print{body{background:white}header,main,footer,.toast,.dragghost{display:none!important}#printArea{display:block}#printArea .sheet{max-width:none!important;min-height:0!important;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printArea .sheet:last-child{break-after:auto}.obj{outline:0!important}.fold{display:none}#printArea.showfold .fold{display:block;opacity:.6}.obj .ph.empty{border:0;background:transparent}.obj .ph.empty span{display:none}}
+@media print{body{background:white}header,main,footer,.toast,.dragghost,.modal{display:none!important}#printArea{display:block}#printArea .sheet{max-width:none!important;min-height:0!important;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printArea .sheet:last-child{break-after:auto}.obj{outline:0!important}.fold{display:none}#printArea.showfold .fold{display:block;opacity:.6}.obj .ph.empty{border:0;background:transparent}.obj .ph.empty span{display:none}}
 </style>
 <style id="pageStyle"></style></head>
 <body class="simple">
@@ -160,7 +160,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 
 <div class="tab" id="tab-out">
 <button class="primary" style="width:100%" onclick="printAll()">인쇄용 PDF 저장 (전체 면)</button>
-<div class="notice">인쇄 창에서 'PDF로 저장'을 고르고 '배경 그래픽'을 켜세요. 양면 인쇄 시 '짧은 쪽으로 넘김'을 고르세요.</div>
+<div class="notice">인쇄 창에서 'PDF로 저장'을 고르고, '설정 더보기'에서 <b>'머리글과 바닥글'은 끄고</b> '배경 그래픽'은 켜세요. 양면 인쇄 시 '짧은 쪽으로 넘김'을 고르세요.</div>
 <div class="section"><h2>저장</h2><button style="width:100%" onclick="saveLocal()">이 기기에 저장</button><button style="width:100%;margin-top:6px" onclick="loadLocal()">저장한 작업 불러오기</button><button style="width:100%;margin-top:6px" onclick="downloadProject()">프로젝트 파일 백업</button>
 <div class="small" id="storageInfo">저장 위치: 이 스튜디오 전용 저장공간 (다른 앱과 분리)</div></div>
 <div class="adv section"><h2>인쇄 설정</h2>
@@ -175,6 +175,14 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <section class="stage"><div class="stagebar"><b id="formatLabel">3단 리플릿</b><span class="quick"><button class="primary" onclick="addText()">＋ 글자 추가</button><button onclick="insertImage()">＋ 사진 틀 추가</button></span><span>빈 곳을 두 번 누르면 그 자리에 글자 추가 · 끌어서 이동 · 모서리 ■ 끌어서 크기 · 방향키로 미세 이동 · Delete 키로 삭제 · 녹색 테두리가 지금 편집 중인 면</span></div>
 <div id="sheets" aria-label="디자인 미리보기"></div><div id="pages2" class="pages"></div></section>
 </main>
+<div id="printHelp" class="modal" hidden><div class="modalbox">
+<h3>인쇄 전에 한 번만 확인하세요</h3>
+<p>종이 가장자리에 <b>날짜 · 제목 · 사이트 주소 · 쪽 번호</b>가 찍히지 않게 하려면, 인쇄 창에서:</p>
+<ol><li><b>대상(프린터)</b>: 'PDF로 저장'</li><li><b>설정 더보기</b>를 누르기</li><li><b>머리글과 바닥글</b> 체크를 <b>끄기</b> ☐</li><li><b>배경 그래픽</b> 체크를 <b>켜기</b> ☑</li><li><b>여백</b>: '없음' (또는 기본값)</li></ol>
+<p class="small">한 번 끄면 브라우저가 기억합니다. 사파리(아이폰·맥)는 '머리말 및 꼬리말 프린트'를 끄세요.</p>
+<label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" id="printHelpSkip" style="width:auto"> 다음부터 이 안내 보지 않기</label>
+<div class="row" style="margin-top:12px"><button onclick="closePrintHelp(false)">닫기</button><button class="primary" onclick="closePrintHelp(true)">알겠습니다, 인쇄 창 열기</button></div>
+</div></div>
 <div id="printArea"></div>
 <footer>온결 스튜디오 PRO · 단독 앱 — 사진과 프로젝트는 이 스튜디오 전용 저장공간(IndexedDB)에만 저장되며, 같은 사이트의 다른 앱 데이터와 섞이지 않습니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 '프로젝트 파일 백업'을 함께 사용하세요.</footer>
 <script src="qrcode.js"></script>
@@ -482,7 +490,7 @@ let home=t.closest('.sheet'),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y,tr=t.getBou
 // 다른 면 위로 끌고 가면 그 면으로 옮김 (앞면↔뒷면, 팜플릿의 어느 면이든)
 const sheetAt=(x,y)=>document.elementsFromPoint(x,y).find(n=>n.classList&&n.classList.contains('sheet')&&n.parentElement&&n.closest('#sheets'));
 function showGhost(on,ev){if(on&&!ghost){ghost=t.cloneNode(true);let a=[t,...t.querySelectorAll('*')],b=[ghost,...ghost.querySelectorAll('*')];a.forEach((n,k)=>{b[k].style.fontSize=getComputedStyle(n).fontSize});
-  Object.assign(ghost.style,{position:'fixed',left:0,top:0,width:tr.width+'px',height:tr.height+'px',opacity:.85,zIndex:60,pointerEvents:'none',outline:'2px dashed #5d6657',background:getComputedStyle(home).backgroundColor,fontFamily:getComputedStyle(t).fontFamily,color:getComputedStyle(t).color,transform:'none'});document.body.appendChild(ghost);t.style.visibility='hidden'}
+  Object.assign(ghost.style,{position:'fixed',left:0,top:0,width:tr.width+'px',height:tr.height+'px',opacity:.85,zIndex:1500,pointerEvents:'none',outline:'2px dashed #5d6657',background:getComputedStyle(home).backgroundColor,fontFamily:getComputedStyle(t).fontFamily,color:getComputedStyle(t).color,transform:'none'});document.body.appendChild(ghost);t.style.visibility='hidden'}
  if(!on&&ghost){ghost.remove();ghost=null;t.style.visibility=''}
  if(ghost){ghost.style.left=(ev.clientX-gx)+'px';ghost.style.top=(ev.clientY-gy)+'px'}}
 function move(ev){let rect=home.getBoundingClientRect(),dy=scrollY-scy;
@@ -695,9 +703,9 @@ let curTab='design';
 function showTab(t){if(!document.getElementById('tab-'+t))t='design';curTab=t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));$('side').scrollTop=0}
 function setMode(simple){document.body.classList.toggle('simple',simple);$('modeBtn').textContent=simple?'자세히 보기':'간편하게 보기';$('modeText').textContent=simple?'간편 메뉴: 자주 쓰는 기능만 보입니다':'자세히: 모든 기능이 보입니다'}
 function toggleMode(){setMode(!document.body.classList.contains('simple'))}
-function state(){let s={app:'ongyeol-studio-pro',v:4,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,inset:$('inset').value,pages,imgs,page,uid,ui:{simple:document.body.classList.contains('simple'),tab:curTab,autoFix:$('autoFix').checked}};INFO.forEach(k=>s[k]=$(k).value);return s}
+function state(){let s={app:'ongyeol-studio-pro',v:4,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,inset:$('inset').value,pages,imgs,page,uid,ui:{simple:document.body.classList.contains('simple'),tab:curTab,skipPrintHelp,autoFix:$('autoFix').checked}};INFO.forEach(k=>s[k]=$(k).value);return s}
 const okData=s=>typeof s==='string'&&/^data:image\//.test(s);
-function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');if(s.ui){setMode(s.ui.simple!==false);if(s.ui.autoFix===false)$('autoFix').checked=false;if(s.ui.tab)showTab(s.ui.tab)}
+function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');if(s.ui){setMode(s.ui.simple!==false);skipPrintHelp=!!s.ui.skipPrintHelp;if(s.ui.autoFix===false)$('autoFix').checked=false;if(s.ui.tab)showTab(s.ui.tab)}
 // 없앤 형식으로 저장된 작업은 가까운 형식으로 (노트형→같은 크기 팜플릿, 병풍형→3단, 명함→초대장)
 const MOVED={a4:'pa5',a5:'pa5',pa4:'pa5',accordion:'trifold',card:'invite'};if(MOVED[s.format])s.format=MOVED[s.format];
 ['format','bg','ink','mood','font','qrurl','inset',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
@@ -715,13 +723,17 @@ function downloadProject(){let b=new Blob([JSON.stringify(state())],{type:'appli
 function importProject(e){let f=e.target.files[0];e.target.value='';if(!f)return;let r=new FileReader();r.onload=()=>{try{applyState(JSON.parse(r.result));toast('프로젝트를 불러왔습니다.')}catch(err){alert('올바른 프로젝트 파일이 아닙니다.')}};r.readAsText(f)}
 
 /* ───── 인쇄: 형식별 실제 종이 크기(mm)로, 모든 면 ───── */
-function printAll(){triSync();let area=$('printArea'),[, ,W,H]=formats[fmt()];area.innerHTML='';area.classList.toggle('showfold',$('printFold').checked);selected=null;render();
+// 인쇄 전 안내: 브라우저가 종이 가장자리에 붙이는 날짜·제목·주소·쪽 번호(머리글과 바닥글)를 끄는 방법
+let skipPrintHelp=false;
+function printAll(){if(skipPrintHelp){doPrint();return}$('printHelp').hidden=false}
+function closePrintHelp(go){$('printHelp').hidden=true;if($('printHelpSkip').checked)skipPrintHelp=true;if(go)doPrint()}
+function doPrint(){triSync();let area=$('printArea'),[, ,W,H]=formats[fmt()];area.innerHTML='';area.classList.toggle('showfold',$('printFold').checked);selected=null;render();
 $('pageStyle').textContent=`@page{size:${W}mm ${H}mm;margin:0}@media print{#printArea .sheet{width:${W}mm!important;height:${H}mm!important;aspect-ratio:auto!important}}`;
 pages.forEach(p=>{let s=document.createElement('div');area.appendChild(s);drawPage(s,p,false)});
 zoomFonts(area);
-window.print()}
+let oldTitle=document.title;document.title=' ';window.print();setTimeout(()=>{document.title=oldTitle},1500)}
 async function showUsage(){try{let s=await idbGet(STORE.key),kb=s?Math.round(JSON.stringify(s).length/1024):0;$('storageInfo').textContent=`저장 위치: 스튜디오 전용 저장공간 (다른 앱과 분리) · 저장된 작업 ${kb.toLocaleString()}KB`}catch(e){}}
-function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());let n=document.createElement('div');n.className='toast';n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:30;max-width:90vw';document.body.appendChild(n);setTimeout(()=>n.remove(),2600)}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());let n=document.createElement('div');n.className='toast';n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:1500;max-width:90vw';document.body.appendChild(n);setTimeout(()=>n.remove(),2600)}
 
 /* ───── 바탕화면(앱) 설치 ───── */
 let installEvt=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -740,7 +752,7 @@ $('sheets').addEventListener('pointerdown',e=>{let sh=e.target.closest('.sheet')
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.isContentEditable)return;let o=chosen();if(!o)return;
 let st=e.shiftKey?2:.4,m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
 if(m){o.x+=m[0];o.y+=m[1];render();e.preventDefault()}else if(e.key==='Delete'||e.key==='Backspace'){removeSelected();e.preventDefault()}});
-window.addEventListener('afterprint',()=>{$('printArea').innerHTML=''});
+window.addEventListener('afterprint',()=>{$('printArea').innerHTML='';if(document.title===' ')document.title='온결 스튜디오 PRO'});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 // 스튜디오 전용 서비스워커(범위: 이 앱 폴더만) — 앱 설치·오프라인 실행용, 다른 앱 서비스워커와 분리
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
