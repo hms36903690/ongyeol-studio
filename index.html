@@ -454,7 +454,7 @@ $('formatLabel').textContent=formats[fmt()][0]+' · '+sizeText(page);
 let o=chosen();
 if(o){setIf('editText',o.type==='text'?o.content:'');$('objSize').value=o.w;$('fontSize').value=o.type==='work'?(o.capSize||9):(o.fontSize||16);$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type!=='text')$('imageFit').value=o.fit||'contain';$('objColor').value=o.color||$('ink').value;$('alignSel').value=o.align||'left';$('boldBtn').classList.toggle('on',!!o.bold);$('boxBtn').classList.toggle('on',!!o.box);$('ffSel').value=o.ff||'';$('borderSel').value=o.border||'';$('radius').value=o.radius||0;$('objBg').value=/^#[0-9a-f]{6}$/i.test(o.bg||o.fill||'')?(o.bg||o.fill):'#ffffff';$('roundBtn').classList.toggle('on',!!o.round);$('roundBtn').style.display=o.type==='work'?'':'none'}
 else{setIf('editText','');$('boldBtn').classList.remove('on');$('boxBtn').classList.remove('on')}
-let ft=fixTargets();$('fixTarget').textContent=$('fixAll').checked?'— 올린 사진 모두':ft&&ft[0]?'— '+ft[0].name+(ft[0].fix?' (교정됨)':''):'';
+$('fixTarget').textContent=$('fixAll').checked?'— 올린 사진 모두':'';
 {let o=chosen(),on=!!(o&&o.type==='work'&&!o.noCap);['workTitle','workArtist'].forEach(k=>$(k).disabled=!on);
  if(on){capText(o);setIf('workTitle',o.wt||'');setIf('workArtist',o.wa||'');$('workHint').textContent='— 면 위의 이름 글자를 눌러도 여기서 고칠 수 있습니다'}else{setIf('workTitle','');setIf('workArtist','');$('workHint').textContent=o&&o.noCap?'— 이 틀(표지 배경 등)은 이름을 넣지 않습니다':'— 사진 틀을 누르면 적을 수 있습니다'}}
 markUsed()}
@@ -491,12 +491,12 @@ async function addFiles(files){files=files.filter(f=>/^image\//.test(f.type));if
   if(auto&&await isColored(im.data).catch(()=>false))im.colored=1;
   else if(auto){try{im.orig=im.data;im.data=await bgCorrect(im.orig,'paper',st,hexRgb(col));im.fix={mode:'paper',strength:st,color:col,v:2}}catch(e){im.data=im.orig;delete im.orig}}
   imgs.push(im);added.push(im)}selectedImage=imgs.length-1;updateThumbs();if(files.length)toast(`사진 ${files.length}장을 올렸습니다${auto?' (바탕을 따뜻한 흰색으로 교정)':''}. '빈 틀에 자동 채우기'를 누르거나, 틀을 고른 뒤 사진을 누르세요.`);return added}
-function updateThumbs(){$('thumbs').innerHTML='';imgs.forEach((im,i)=>{let w=document.createElement('div'),x=document.createElement('img');w.className='thumbw';w.dataset.id=im.id;x.src=im.data;x.className='thumb'+(i===selectedImage?' on':'');x.title=im.name;x.draggable=false;x.addEventListener('pointerdown',e=>thumbDown(e,i));let del=document.createElement('button');del.className='del';del.textContent='✕';del.title='목록에서 지우기';del.onclick=e=>{e.stopPropagation();selectedImage=i;removeThumb()};w.append(x,del);$('thumbs').appendChild(w)});markUsed()}
+function updateThumbs(){$('thumbs').innerHTML='';imgs.forEach((im,i)=>{let w=document.createElement('div'),x=document.createElement('img');w.className='thumbw';w.dataset.id=im.id;x.src=im.data;x.className='thumb'+(i===selectedImage?' on':'');x.title='끌어서 틀에 넣기';x.draggable=false;x.addEventListener('pointerdown',e=>thumbDown(e,i));let del=document.createElement('button');del.className='del';del.textContent='✕';del.title='목록에서 지우기';del.onclick=e=>{e.stopPropagation();selectedImage=i;removeThumb()};w.append(x,del);$('thumbs').appendChild(w)});markUsed()}
 function markUsed(){let used=new Set(pages.flatMap(p=>p.elements.map(o=>o.ref)));let u=imgs.filter(i=>used.has(i.id)).length;$('photoCount').textContent=imgs.length?`올린 사진 ${imgs.length}장 · 리플릿에 넣은 사진 ${u}장 · 남은 사진 ${imgs.length-u}장`:'올린 사진 없음';document.querySelectorAll('#thumbs .thumbw').forEach(w=>w.classList.toggle('used',used.has(w.dataset.id)))}
 function pickThumb(i){selectedImage=i;let im=imgs[i],o=chosen();
 if(o&&o.type==='work'){o.ref=im.id;o.content='';nameWork(o,im);toast('선택한 틀에 넣었습니다.')}
 else if(o&&o.type==='image'&&!o.qr){o.ref=im.id;o.content='';toast('사진을 바꿨습니다.')}
-else toast(im.name+' 선택됨 — 사진 틀을 먼저 누르면 그 틀에 들어갑니다.');
+else toast('사진을 골랐습니다 — 사진 틀을 먼저 누르면 그 틀에 들어갑니다.');
 updateThumbs();render()}
 function autoFill(){if(!imgs.length){alert('먼저 작품 사진을 업로드하세요.');return}
 let used=new Set(pages.flatMap(p=>p.elements.map(o=>o.ref))),free=imgs.filter(i=>!used.has(i.id)),n=0;
