@@ -269,12 +269,17 @@ function pamphletPages(){
   frame(60,40,30,42,{noCap:1,ph:'대표 사진·그림'}),
   tx('pm-contact',53,88,44,8,{fontSize:7.5,color:B1,ff:'sans'}),
  ];
+ // 안쪽 펼침면도 표지처럼: 같은 색 배경, 큰 제목(진한 파랑 + 흰 글씨), 점선 배지, 구분선
  const inside=[
-  st('안쪽 제목을 적으세요',5,6,60,7,{fontSize:20,bold:1,color:B1}),
-  st('펼친 면은 한 페이지처럼 씁니다. 사진과 글이 가운데 접는 선을 넘어가도 됩니다.',5,14,50,8,{fontSize:8,color:'#444444'}),
-  frame(5,26,27,32,{fit:'cover'}),frame(36.5,26,27,32,{fit:'cover'}),frame(68,26,27,32,{fit:'cover'}),
-  st('설명을 적으세요',5,64,27,16,{bg:'#EEF4FA',radius:12}),st('설명을 적으세요',36.5,64,27,16,{bg:'#EEF4FA',radius:12}),st('설명을 적으세요',68,64,27,16,{bg:'#EEF4FA',radius:12}),
-  tx('pm-contact',5,88,90,6,{fontSize:7.5,color:B1,ff:'sans'}),
+  shp(0,0,100,100,{fill:SKY}),
+  tx('pm-title',20,5,60,9,{fontSize:32,bold:1,color:B1,ff:'sans'}),
+  st('안쪽 큰 제목을 적으세요',15,14,70,8,{fontSize:24,bold:1,color:'#FFFFFF',align:'center'}),
+  st('강조\n문구',88,5,6.5,10,{fontSize:8,bold:1,align:'center',bg:'#FFFFFF',color:B1,radius:100,border:'dashed',bcolor:B1}),
+  shp(10,24,80,0.5,{kind:'line',border:'solid',color:B1}),
+  st('펼친 면은 한 페이지처럼 씁니다. 사진과 글이 가운데 접는 선을 넘어가도 됩니다.',10,25.5,80,4,{fontSize:7.5,color:B1,align:'center'}),
+  frame(5,32,27,34,{fit:'cover',color:B1}),frame(36.5,32,27,34,{fit:'cover',color:B1}),frame(68,32,27,34,{fit:'cover',color:B1}),
+  st('설명을 적으세요',5,70,27,14,{bg:'#FFFFFF',radius:12}),st('설명을 적으세요',36.5,70,27,14,{bg:'#FFFFFF',radius:12}),st('설명을 적으세요',68,70,27,14,{bg:'#FFFFFF',radius:12}),
+  tx('pm-contact',5,88,90,7,{fontSize:7.5,color:B1,ff:'sans'}),
  ];
  return [{elements:outside},{elements:inside}]}
 const FF={sans:'Arial,"Noto Sans KR","Malgun Gothic",sans-serif',serif:'Georgia,"Noto Serif KR","Batang",serif',hand:'"Nanum Pen Script","Gaegu","Comic Sans MS",cursive'};
