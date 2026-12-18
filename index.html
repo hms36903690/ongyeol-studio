@@ -37,7 +37,9 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 .obj .cap{font-size:9px;text-align:right;line-height:1.3;padding-top:3px;white-space:pre-wrap;word-break:keep-all}
 .obj .rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#5d6657;border:2px solid #fff;border-radius:3px;cursor:nwse-resize;touch-action:none;z-index:2}
 .pages{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pagechip{padding:6px 9px;font-size:11px}.pagechip.active{background:#e5e9e1;border-color:#899481}
-#thumbs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.thumbw{position:relative}.thumb{width:55px;height:55px;object-fit:cover;border:2px solid #ddd;border-radius:5px;cursor:pointer;display:block}.thumb.on{border-color:var(--accent)}.thumbw.used:after{content:"✓";position:absolute;right:3px;top:2px;background:#5d6657;color:#fff;border-radius:50%;width:15px;height:15px;font-size:10px;text-align:center;line-height:15px}
+.drop{display:block;border:2px dashed #b8b4a8;border-radius:12px;background:#faf9f5;padding:18px 10px;text-align:center;cursor:pointer;margin:0 0 6px;color:#55534c;transition:.15s}.drop:hover,.drop.over{border-color:var(--accent);background:#eef1ea}.drop b{display:block;font-size:14px;color:#292820;margin:4px 0}.drop .ic{font-size:28px;line-height:1}.drop input{display:none}
+.photocount{font-size:11px;color:#55534c;margin:6px 0 2px}.sheet.dropping{outline:3px dashed var(--accent);outline-offset:3px}.obj.dropok{outline:3px solid var(--accent)!important}
+#thumbs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;max-height:300px;overflow:auto}.thumb{cursor:grab}.thumbw{position:relative}.thumb{width:55px;height:55px;object-fit:cover;border:2px solid #ddd;border-radius:5px;cursor:pointer;display:block}.thumb.on{border-color:var(--accent)}.thumbw.used:after{content:"✓";position:absolute;right:3px;top:2px;background:#5d6657;color:#fff;border-radius:50%;width:15px;height:15px;font-size:10px;text-align:center;line-height:15px}
 .notice{background:#f6f5f0;border-radius:8px;padding:9px;font-size:10px;line-height:1.5;color:#666;margin-top:9px}
 #printArea{display:none}#printArea .sheet{container-type:inline-size}
 footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:10px;line-height:1.6}
@@ -91,8 +93,9 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <div class="small">빈 사진 틀을 누른 뒤 오른쪽 사진을 누르면 그 틀에 들어갑니다. 'Delete' 키로 선택한 요소를 지울 수 있습니다.</div></section>
 <section class="panel right">
 <h2>④ 작품 사진과 요소</h2>
-<label>작품 사진 여러 장 업로드</label><input type="file" id="files" accept="image/*" multiple onchange="uploadImages(event)">
-<div class="small">파일 이름이 캡션이 됩니다. 예: '사랑_최우 임규리.jpg' → '사랑  최우 임규리'</div>
+<label class="drop" id="dropzone"><input type="file" id="files" accept="image/*" multiple onchange="uploadImages(event)"><div class="ic">📷</div><b>작품 사진 올리기</b>눌러서 고르거나, 사진을 여기로 끌어다 놓으세요<br><span class="small">여러 장을 한꺼번에 올릴 수 있습니다</span></label>
+<div class="small">파일 이름이 캡션이 됩니다. 예: '사랑_최우 임규리.jpg' → '사랑  최우 임규리'<br>사진(또는 아래 목록의 사진)을 리플릿의 틀 위에 끌어다 놓으면 그 틀에 바로 들어갑니다.</div>
+<div class="photocount" id="photoCount">올린 사진 없음</div>
 <div id="thumbs"></div>
 <div class="row" style="margin-top:6px"><button class="primary" onclick="autoFill()">빈 틀에 자동 채우기</button><button onclick="removeThumb()">목록에서 빼기</button></div>
 <div class="row" style="margin-top:6px"><button onclick="insertImage()">사진 틀 추가</button><button onclick="addText()">텍스트 추가</button></div>
@@ -276,9 +279,10 @@ const capFromName=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,'  ').trim();
 // 큰 사진은 긴 변 2400px로 줄여 저장 (A4 인쇄에 충분, 저장공간 절약)
 function loadPhoto(file){return new Promise(ok=>{let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let m=Math.max(im.width,im.height),k=Math.min(1,2400/m);if(k===1){ok(r.result);return}
 let c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(/png|gif|webp/.test(file.type)?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9))};im.onerror=()=>ok(r.result);im.src=r.result};r.readAsDataURL(file)})}
-async function uploadImages(ev){let files=[...ev.target.files];ev.target.value='';for(let f of files){imgs.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,data:await loadPhoto(f)})}selectedImage=imgs.length-1;updateThumbs();if(files.length)toast(`사진 ${files.length}장을 올렸습니다. '빈 틀에 자동 채우기'를 누르거나, 틀을 고른 뒤 사진을 누르세요.`)}
-function updateThumbs(){$('thumbs').innerHTML='';imgs.forEach((im,i)=>{let w=document.createElement('div'),x=document.createElement('img');w.className='thumbw';w.dataset.id=im.id;x.src=im.data;x.className='thumb'+(i===selectedImage?' on':'');x.title=im.name;x.onclick=()=>pickThumb(i);w.appendChild(x);$('thumbs').appendChild(w)});markUsed()}
-function markUsed(){let used=new Set(pages.flatMap(p=>p.elements.map(o=>o.ref)));document.querySelectorAll('#thumbs .thumbw').forEach(w=>w.classList.toggle('used',used.has(w.dataset.id)))}
+async function uploadImages(ev){let files=[...ev.target.files];ev.target.value='';await addFiles(files)}
+async function addFiles(files){files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return [];let added=[];for(let f of files){imgs.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,data:await loadPhoto(f)});added.push(imgs.at(-1))}selectedImage=imgs.length-1;updateThumbs();if(files.length)toast(`사진 ${files.length}장을 올렸습니다. '빈 틀에 자동 채우기'를 누르거나, 틀을 고른 뒤 사진을 누르세요.`);return added}
+function updateThumbs(){$('thumbs').innerHTML='';imgs.forEach((im,i)=>{let w=document.createElement('div'),x=document.createElement('img');w.className='thumbw';w.dataset.id=im.id;x.src=im.data;x.className='thumb'+(i===selectedImage?' on':'');x.title=im.name;x.onclick=()=>pickThumb(i);x.draggable=true;x.ondragstart=e=>{e.dataTransfer.setData('text/x-ongyeol-img',im.id);e.dataTransfer.effectAllowed='copy'};w.appendChild(x);$('thumbs').appendChild(w)});markUsed()}
+function markUsed(){let used=new Set(pages.flatMap(p=>p.elements.map(o=>o.ref)));let u=imgs.filter(i=>used.has(i.id)).length;$('photoCount').textContent=imgs.length?`올린 사진 ${imgs.length}장 · 리플릿에 넣은 사진 ${u}장 · 남은 사진 ${imgs.length-u}장`:'올린 사진 없음';document.querySelectorAll('#thumbs .thumbw').forEach(w=>w.classList.toggle('used',used.has(w.dataset.id)))}
 function pickThumb(i){selectedImage=i;let im=imgs[i],o=chosen();
 if(o&&o.type==='work'){o.ref=im.id;o.content='';if(!o.caption&&!o.noCap)o.caption=capFromName(im.name);toast('선택한 틀에 넣었습니다.')}
 else if(o&&o.type==='image'&&!o.qr){o.ref=im.id;o.content='';toast('사진을 바꿨습니다.')}
@@ -292,6 +296,31 @@ function removeThumb(){let im=imgs[selectedImage];if(!im)return;if(!confirm(`'${
 pages.forEach(p=>p.elements.forEach(o=>{if(o.ref===im.id){o.ref='';if(o.type==='image')o.dead=1}}));pages.forEach(p=>p.elements=p.elements.filter(o=>!o.dead));imgs.splice(selectedImage,1);selectedImage=Math.max(0,selectedImage-1);updateThumbs();render()}
 function insertImage(){let im=imgs[selectedImage];current().elements.push(frame(30,30,20,30,{ref:im?im.id:'',caption:im?capFromName(im.name):'',fit:$('imageFit').value}));selected=current().elements.at(-1).id;render()}
 function addText(){let t=prompt('추가할 문구를 입력하세요.','작품 제목');if(t){current().elements.push(el('text',t,25,40,50,12,{fontSize:18,align:'center'}));selected=current().elements.at(-1).id;render()}}
+
+/* ───── 끌어다 놓기: 업로드 상자, 그리고 면 위의 틀 ───── */
+const dz=$('dropzone');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>{if(e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
+function putIn(o,im){o.ref=im.id;o.content='';if(o.type==='work'&&!o.caption&&!o.noCap)o.caption=capFromName(im.name)}
+let lastOver=null;
+function clearOver(){document.querySelectorAll('.dropping,.dropok').forEach(n=>n.classList.remove('dropping','dropok'))}
+const sheetsBox=$('sheets');
+sheetsBox.addEventListener('dragover',e=>{let sh=e.target.closest('.sheet');if(!sh)return;e.preventDefault();e.dataTransfer.dropEffect='copy';
+ let ob=e.target.closest('.obj.work,.obj.image');if(ob===lastOver)return;clearOver();lastOver=ob;sh.classList.add('dropping');if(ob)ob.classList.add('dropok')});
+sheetsBox.addEventListener('dragleave',e=>{if(!sheetsBox.contains(e.relatedTarget)){clearOver();lastOver=null}});
+sheetsBox.addEventListener('drop',async e=>{let sh=e.target.closest('.sheet');clearOver();lastOver=null;if(!sh)return;e.preventDefault();
+ let pi=+sh.dataset.page,ob=e.target.closest('.obj.work,.obj.image'),list=[];
+ let id=e.dataTransfer.getData('text/x-ongyeol-img');if(id){let im=imgById(id);if(im)list=[im]}else if(e.dataTransfer.files.length)list=await addFiles([...e.dataTransfer.files]);
+ if(!list.length)return;page=pi;
+ let o=ob&&pages[pi].elements.find(x=>x.id===+ob.dataset.id);
+ if(o&&!o.qr){putIn(o,list[0]);selected=o.id;list=list.slice(1)}
+ // 빈 곳에 놓으면 놓은 자리에 새 틀(여러 장이면 조금씩 비켜서)
+ let r=sh.getBoundingClientRect();list.forEach((im,k)=>{let x=(e.clientX-r.left)/r.width*100-7+k*3,y=(e.clientY-r.top)/r.height*100-12+k*3;let f=frame(Math.max(0,x),Math.max(0,y),14,24,{fit:$('imageFit').value});putIn(f,im);pages[pi].elements.push(f);selected=f.id});
+ updateThumbs();render();toast('사진을 넣었습니다. 끌어서 위치를, 모서리 ■로 크기를 바꾸세요.')});
+
+// 상자·면 밖에 잘못 놓아도 브라우저가 사진을 열며 스튜디오를 떠나지 않게
+['dragover','drop'].forEach(t=>window.addEventListener(t,e=>{if(!e.defaultPrevented)e.preventDefault()}));
 
 /* ───── 선택 요소 편집 ───── */
 function chosen(){return selected===null||!current()?null:current().elements.find(x=>x.id===selected)}
