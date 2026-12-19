@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "온결 스튜디오 PRO",
-  "short_name": "온결 스튜디오",
-  "description": "전시 리플릿 · 팜플릿 · 포스터 · 초대장 디자인 스튜디오",
+  "name": "온결디자인PRO",
+  "short_name": "온결디자인PRO",
+  "description": "전시 리플릿 · 팜플릿 · 포스터 · 초대장 디자인 프로그램",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
