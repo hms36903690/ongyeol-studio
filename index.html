@@ -468,7 +468,7 @@ else if(o.type==='work'){let ph=document.createElement('div'),s=srcOf(o);ph.clas
   if(o.capFree){cp.classList.add('free');cp.style.left=(o.capX||0)+'%';cp.style.top=(o.capY||0)+'%';if(!editable&&!(t&&a)&&cp.textContent){cp.style.textAlign='left'}}
   if(o.capLine)cp.classList.add('line');
   if(editable){cp.title='끌면 옮겨지고, 누르면 글자를 씁니다. 왼쪽 아래 ●를 끌면 크기가 바뀝니다';let rz=document.createElement('b');rz.className='crz';rz.title='끌어서 작품 이름 크기 바꾸기';cp.appendChild(rz)}
-  if(o.capInset){cp.style.marginLeft=cp.style.marginRight=o.capInset+'%'}
+  if(!o.capFree){let m=(o.capInset||0)+capIndent(o);if(m)cp.style.marginLeft=cp.style.marginRight=m+'%'}
   cp.style.fontSize=(o.capFit||o.capSize||9)+'px';if(o.color)cp.style.color=o.color;d.appendChild(cp)}}
 else{let im=document.createElement('img');im.src=srcOf(o);im.alt='';im.style.width='100%';im.style.height='100%';im.style.objectFit=o.fit||'contain';if(o.qr)im.style.imageRendering='pixelated';im.style.filter=filt(o);d.appendChild(im)}
 if(editable){d.addEventListener('pointerdown',startDrag);if(isCur&&selected===o.id&&o.type==='work'&&srcOf(o)){let u=document.createElement('button');u.className='unset';u.textContent='✕ 사진 빼기';u.title='이 틀에서 사진만 뺍니다 (틀은 남음)';u.addEventListener('pointerdown',e=>e.stopPropagation());u.onclick=e=>{e.stopPropagation();unsetPhoto(o)};d.appendChild(u)}
@@ -488,6 +488,9 @@ function markFolds(){document.querySelectorAll('#sheets .sheet').forEach(sh=>{le
  pages[pi].elements.forEach(o=>{let n=sh.querySelector(`.obj[data-id="${o.id}"]`);if(!n)return;n.classList.remove('crossfold');n.removeAttribute('title');if(o.type==='shape')return;
   let L=o.x,R=o.x+o.w;if(o.type==='work'){if(!srcOf(o))return;let ins=o.capInset||0;L=o.x+o.w*ins/100;R=o.x+o.w*(1-ins/100)}
   if(folds.some(f=>L<f-0.3&&R>f+0.3)){n.classList.add('crossfold');n.title='작품(글)이 접는 선에 걸쳐 있습니다. 접으면 이 부분이 접힙니다. (인쇄에는 테두리가 나오지 않음)'}})})}
+// 작품명·작가명 칸은 작품 양끝에서 3mm(0.3cm)씩 안으로 들여 씀 → 작가이름이 작품 밖으로 나가지 않음 (작품 틀 너비 대비 %)
+const CAP_INDENT_MM=3;
+function capIndent(o){let W=formats[fmt()][2],wmm=o.w/100*W-(2*(o.capInset||0)/100)*o.w/100*W;return wmm>0?Math.min(20,CAP_INDENT_MM/(o.w/100*W)*100):0}
 function fitCaps(){let B=baseW(),snapped=false;document.querySelectorAll('#sheets .obj.work').forEach(d=>{let cp=d.querySelector('.cap'),sh=d.closest('.sheet'),pi=+sh.dataset.page,o=pages[pi]&&pages[pi].elements.find(x=>x.id===+d.dataset.id);if(!o)return;
  let z=sh.clientWidth/B||1,ph=d.querySelector('.ph'),im=ph&&ph.querySelector('img'),inset=0;
  // 사진이 틀보다 좁게 보이면(전체 보이기) 이름을 실제 작품 끝에 맞춤
@@ -495,7 +498,7 @@ function fitCaps(){let B=baseW(),snapped=false;document.querySelectorAll('#sheet
  // 사진을 처음 넣으면 틀(점선)을 작품 크기에 딱 맞게 줄임. 그 뒤에 크기를 바꾸면 그대로 둠
  if(im&&im.naturalWidth&&!o.round&&(o.fit||'contain')==='contain'){let key=o.ref||(o.content?String(o.content.length):'');if(key&&o.snap!==key){o.snap=key;let r=im.naturalWidth/im.naturalHeight,pw=ph.clientWidth,phh=ph.clientHeight,SW=sh.clientWidth,SH=sh.clientHeight;
   if(pw>0&&phh>0&&SW>0&&SH>0){let sw=phh*r,shh=pw/r;if(sw<pw-1){let dw=(pw-sw)/SW*100;o.w=Math.max(2,o.w-dw);o.x+=dw/2;inset=0;snapped=true}else if(shh<phh-1){let dh=(phh-shh)/SH*100;o.h=Math.max(2,o.h-dh);o.y+=dh/2;snapped=true}}}}
- o.capInset=inset;if(!cp)return;if(o.capFree){cp.style.fontSize=((o.capSize||9)/B*100)+'cqw';o.capFit=0;return}cp.style.marginLeft=cp.style.marginRight=inset?inset+'%':'';
+ o.capInset=inset;if(!cp)return;if(o.capFree){cp.style.fontSize=((o.capSize||9)/B*100)+'cqw';o.capFit=0;return}{let m=inset+capIndent(o);cp.style.marginLeft=cp.style.marginRight=m?m+'%':''}
  let base=o.capSize||9;cp.style.fontSize=(base*z)+'px';let avail=cp.clientWidth-(cp.classList.contains('capbox')?6:0),need=cp.scrollWidth;
  o.capFit=need>avail+0.5&&avail>0?Math.max(5,Math.floor(base*avail/need*10)/10):0;cp.style.fontSize=((o.capFit||base)/B*100)+'cqw'});if(snapped){render();return}markFolds()}
 // 작품 아래 점선 칸에서 바로 적기: 누르면 그 자리에서 글자 입력, Enter나 다른 곳을 누르면 끝
