@@ -441,6 +441,8 @@ function drawPage(c,p,editable,isCur=true){c.innerHTML='';c.className='sheet '+f
   pw.forEach((w,k)=>{let L=acc/W*100,R=(acc+w)/W*100,used=p.elements.some(o=>!o.fixed&&!o.artists&&o.x<R-0.5&&o.x+o.w>L+0.5);if(names[k]&&!used){let g=document.createElement('div');g.className='guide';g.textContent=names[k];g.style.left=(acc/W*100)+'%';g.style.width=(w/W*100)+'%';c.appendChild(g)}acc+=w})}c.style.background=$('bg').value;c.style.color=$('ink').value;c.style.fontFamily=fontFamily();
 p.elements.forEach(o=>{let d=document.createElement('div');d.className='obj '+o.type+(o.box?' box':'')+(editable&&isCur&&selected===o.id?' selected':'');d.dataset.id=o.id;
 Object.assign(d.style,{left:o.x+'%',top:o.y+'%',width:o.w+'%',height:o.h+'%',transform:'rotate('+(o.rotation||0)+'deg)',opacity:(o.opacity??100)/100});
+// 표지의 출품작가 글은 그림·사진을 갖다 놓아도 항상 맨 위에 보임
+if(o.artists)d.style.zIndex=400;
 const deco=()=>{if(o.radius)d.style.borderRadius=o.radius>=100?'999px':(o.radius/10)+'em';if(o.border)d.style.border=`1.5px ${o.border} ${o.bcolor||o.color||$('ink').value}`};
 if(o.type==='shape'){d.style.fontSize='12px';if(o.kind==='line'){d.style.borderTop=`${o.lw||2}px ${o.border||'solid'} ${o.color||$('ink').value}`;d.style.padding='0';d.style.minHeight='6px'}else{d.style.background=o.fill||'#AECBE6';deco()}}
 else if(o.type==='text'){d.style.fontSize=(o.fontSize||16)+'px';d.style.textAlign=o.align||'left';if(o.color)d.style.color=o.color;if(o.bold)d.style.fontWeight=700;if(o.ff&&FF[o.ff])d.style.fontFamily=FF[o.ff];
