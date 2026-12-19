@@ -45,7 +45,7 @@ label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,t
 .obj .cap.free{position:absolute;width:max-content;max-width:none;margin:0!important;white-space:nowrap}.obj .cap.free.two{display:block}.obj .cap.free span{display:block;text-align:left}.obj .cap.free.line span{display:inline-block}.obj .cap.free.line span+span{margin-left:1em}
 .obj .cap.capbox{cursor:move}.obj .cap.home{outline:2px solid #5d6657!important;background:#e3ead9}.obj .cap.capbox:not(.free){position:relative}.obj .cap .crz{position:absolute;left:-6px;bottom:-6px;width:10px;height:10px;border-radius:50%;background:#c0703a;border:1px solid #fff;cursor:nesw-resize;z-index:3;touch-action:none;margin:0!important}.obj:not(.selected) .cap .crz{opacity:.45}@media (pointer:coarse){.obj .cap .crz{width:18px;height:18px;left:-10px;bottom:-10px}}.obj .cap.capbox span{cursor:move}.obj .ph{flex:1;min-height:0;position:relative;overflow:hidden}.obj .ph img{width:100%;height:100%}
 .obj .ph.empty{border:1px dashed #b5b2a8;background:#f1efe9;display:flex;align-items:center;justify-content:center;color:#9a978e;font-size:11px;text-align:center;white-space:pre-wrap;line-height:1.4}
-.obj .cap{font-size:9px;text-align:left;line-height:1.3;padding-top:3px;white-space:nowrap;overflow:visible}.obj .cap.two{display:flex;justify-content:space-between;gap:1em}.obj .cap.two span{flex:none}.obj .cap.capbox{outline:1px dashed #a9a69c;outline-offset:1px;margin-top:3px;padding:2px 3px;min-height:1.5em}.obj .cap .hint{opacity:.35}.obj .cap [contenteditable]{user-select:text;-webkit-user-select:text;cursor:text;outline:1px solid #5d6657;min-width:2em;opacity:1}
+.obj .cap{font-size:9px;text-align:left;line-height:1.3;padding-top:3px;white-space:nowrap;overflow:visible}.obj .cap.two{display:flex;justify-content:space-between;gap:1em}.obj .cap.two span{flex:none}.obj .cap.two.stack{flex-direction:column;align-items:flex-start;gap:0;line-height:1.35}.obj .cap.two.stack span:nth-of-type(2){order:-1}.obj .cap.capbox{outline:1px dashed #a9a69c;outline-offset:1px;margin-top:3px;padding:2px 3px;min-height:1.5em}.obj .cap .hint{opacity:.35}.obj .cap [contenteditable]{user-select:text;-webkit-user-select:text;cursor:text;outline:1px solid #5d6657;min-width:2em;opacity:1}
 .obj .unset{position:absolute;right:4px;top:4px;z-index:3;padding:3px 7px;font-size:11px;border-radius:6px;background:#fff;border:1px solid #b9b6ad;box-shadow:0 1px 4px #0002;cursor:pointer}.thumbw .del{position:absolute;left:2px;top:2px;width:17px;height:17px;padding:0;border-radius:50%;font-size:10px;line-height:15px;background:#fff;border:1px solid #bbb;cursor:pointer}
 .dragghost{position:fixed;z-index:1500;width:70px;height:70px;object-fit:cover;border-radius:6px;box-shadow:0 6px 18px #0004;pointer-events:none;opacity:.9;transform:translate(-50%,-50%)}
 .obj .rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#5d6657;border:2px solid #fff;border-radius:3px;cursor:nwse-resize;touch-action:none;z-index:2}
@@ -468,6 +468,8 @@ else if(o.type==='work'){let ph=document.createElement('div'),s=srcOf(o);ph.clas
   // 작품 이름 칸을 옮긴 경우: 작품 틀 기준 위치(%)에 두고, 작품명·작가명을 두 줄로(가로 한 줄도 가능)
   if(o.capFree){cp.classList.add('free');cp.style.left=(o.capX||0)+'%';cp.style.top=(o.capY||0)+'%';if(!editable&&!(t&&a)&&cp.textContent){cp.style.textAlign='left'}}
   if(o.capLine)cp.classList.add('line');
+  // 작품이 작고 이름이 길면 두 줄로: 첫 줄 작가이름, 둘째 줄 작품명 (fitCaps가 정함)
+  if(o.capStack&&!o.capFree)cp.classList.add('stack');
   if(editable){cp.title='끌면 옮겨지고, 누르면 글자를 씁니다. 왼쪽 아래 ●를 끌면 크기가 바뀝니다';let rz=document.createElement('b');rz.className='crz';rz.title='끌어서 작품 이름 크기 바꾸기';cp.appendChild(rz)}
   if(!o.capFree){let a=o.capInset||0,m=a+capIndent(o);if(a)cp.style.marginLeft=a+'%';if(m)cp.style.marginRight=m+'%'}
   cp.style.fontSize=(o.capFit||o.capSize||9)+'px';if(o.color)cp.style.color=o.color;d.appendChild(cp)}}
@@ -501,7 +503,9 @@ function fitCaps(){let B=baseW(),snapped=false,caps=[];document.querySelectorAll
  if(im&&im.naturalWidth&&!o.round&&(o.fit||'contain')==='contain'){let key=o.ref||(o.content?String(o.content.length):'');if(key&&o.snap!==key){o.snap=key;let r=im.naturalWidth/im.naturalHeight,pw=ph.clientWidth,phh=ph.clientHeight,SW=sh.clientWidth,SH=sh.clientHeight;
   if(pw>0&&phh>0&&SW>0&&SH>0){let sw=phh*r,shh=pw/r;if(sw<pw-1){let dw=(pw-sw)/SW*100;o.w=Math.max(2,o.w-dw);o.x+=dw/2;inset=0;snapped=true}else if(shh<phh-1){let dh=(phh-shh)/SH*100;o.h=Math.max(2,o.h-dh);o.y+=dh/2;snapped=true}}}}
  o.capInset=inset;if(!cp)return;if(o.capFree){caps.push({o,cp,fit:o.capSize||9});return}{let m=inset+capIndent(o);cp.style.marginLeft=inset?inset+'%':'';cp.style.marginRight=m?m+'%':''}
- let base=o.capSize||9;cp.style.fontSize=(base*z)+'px';let avail=cp.clientWidth-(cp.classList.contains('capbox')?6:0),need=cp.scrollWidth;
+ let base=o.capSize||9;cp.style.fontSize=(base*z)+'px';cp.classList.remove('stack');let pad=cp.classList.contains('capbox')?6:0,avail=cp.clientWidth-pad,need=cp.scrollWidth-pad;
+ // 한 줄에 다 안 들어가면(글자가 작아져야 하면) 두 줄로 바꿔서 다시 잼: 첫 줄 작가이름, 둘째 줄 작품명
+ o.capStack=0;if(need>avail+0.5&&(o.wt||'').trim()&&(o.wa||'').trim()&&cp.classList.contains('two')){cp.classList.add('stack');o.capStack=1;need=Math.max(...[...cp.querySelectorAll('span')].map(x=>x.scrollWidth))}
  caps.push({o,cp,fit:need>avail+0.5&&avail>0?Math.max(5,Math.floor(base*avail/need*10)/10):base})});
  let u=caps.length?Math.min(...caps.map(c=>c.fit)):0;caps.forEach(({o,cp})=>{o.capFit=u;cp.style.fontSize=(u/B*100)+'cqw'});
  if(snapped){render();return}markFolds()}
