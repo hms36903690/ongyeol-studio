@@ -215,13 +215,13 @@ function texts(){let contact=lines([v('address')&&'주소: '+v('address'),v('pho
 let hist=v('history').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>/^[○●·\-•]/.test(s)?s:'○ '+s).join('\n');
 return {
 'cover-org':v('artist'),'cover-sub':v('sub'),'cover-title':v('title'),
-'cover-info':lines([v('dates')&&'전시기간 : '+v('dates'),v('venue')&&'장소 : '+v('venue'),v('phone')&&'문의 : '+v('phone')]),
+'cover-info':lines([v('dates')&&'전시기간: '+v('dates'),v('venue')&&'장소: '+v('venue'),v('phone')&&'문의: '+v('phone')]),
 'cover-members':v('members')?'회원\n'+v('members'):'',
 'history':(v('artist')?v('artist')+' 연혁':'연혁')+'\n'+hist,
 // 연혁 아래: 주소·문의, 발행일, 제작 표기(이름표·내용 모두 고칠 수 있음)
-'pm-info':lines([v('dates')&&'기간 : '+v('dates'),v('venue')&&'장소 : '+v('venue'),v('address')&&'주소 : '+v('address'),v('phone')&&'연락처 : '+v('phone'),v('web')]),
-'pubmaker':lines([v('pubdate')&&'발행일 : '+v('pubdate'),(v('makerLabel')||'디자인')+' : '+(v('maker')||'온결디자인 064-756-5156')]),
-'colophon':lines([v('address')&&'주소 : '+v('address'),v('phone')&&'전시문의 : '+v('phone'),v('pubdate')&&'발행일 : '+v('pubdate'),v('maker')&&(v('makerLabel')?v('makerLabel')+' : ':'')+v('maker')]),
+'pm-info':lines([v('dates')&&'기간: '+v('dates'),v('venue')&&'장소: '+v('venue'),v('address')&&'주소: '+v('address'),v('phone')&&'연락처: '+v('phone'),v('web')]),
+'pubmaker':lines([v('pubdate')&&'발행일: '+v('pubdate'),(v('makerLabel')||'디자인')+': '+(v('maker')||'온결디자인 064-756-5156')]),
+'colophon':lines([v('address')&&'주소: '+v('address'),v('phone')&&'전시문의: '+v('phone'),v('pubdate')&&'발행일: '+v('pubdate'),v('maker')&&(v('makerLabel')?v('makerLabel')+': ':'')+v('maker')]),
 'greeting':'인사말\n'+v('intro')+(v('sign')?'\n\n'+v('sign'):''),
 'special':'- 특별찬조작품 -',
 'acc-info':lines(['전시 안내',v('dates'),v('venue'),contact]),'acc-intro':v('artist')+'\n\n'+v('intro'),'acc-cover':lines([v('sub'),v('title'),'',v('artist'),v('dates'),v('venue')]),
