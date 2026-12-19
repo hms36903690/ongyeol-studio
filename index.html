@@ -489,19 +489,22 @@ function markFolds(){document.querySelectorAll('#sheets .sheet').forEach(sh=>{le
  pages[pi].elements.forEach(o=>{let n=sh.querySelector(`.obj[data-id="${o.id}"]`);if(!n)return;n.classList.remove('crossfold');n.removeAttribute('title');if(o.type==='shape')return;
   let L=o.x,R=o.x+o.w;if(o.type==='work'){if(!srcOf(o))return;let ins=o.capInset||0;L=o.x+o.w*ins/100;R=o.x+o.w*(1-ins/100)}
   if(folds.some(f=>L<f-0.3&&R>f+0.3)){n.classList.add('crossfold');n.title='작품(글)이 접는 선에 걸쳐 있습니다. 접으면 이 부분이 접힙니다. (인쇄에는 테두리가 나오지 않음)'}})})}
-// 작가이름 쪽(오른쪽)만 작품 끝에서 3mm(0.3cm) 안으로 들여 씀 → 작가이름이 작품 밖으로 나가지 않음. 작품명(왼쪽)은 작품 끝에 맞춤 (작품 틀 너비 대비 %)
-const CAP_INDENT_MM=3;
+// 작가이름 쪽(오른쪽)만 작품 끝에서 1mm(0.1cm) 안으로 들여 씀 → 작가이름이 작품 밖으로 나가지 않음. 작품명(왼쪽)은 작품 끝에 맞춤 (작품 틀 너비 대비 %)
+const CAP_INDENT_MM=1;
 function capIndent(o){let W=formats[fmt()][2],wmm=o.w/100*W-(2*(o.capInset||0)/100)*o.w/100*W;return wmm>0?Math.min(20,CAP_INDENT_MM/(o.w/100*W)*100):0}
-function fitCaps(){let B=baseW(),snapped=false;document.querySelectorAll('#sheets .obj.work').forEach(d=>{let cp=d.querySelector('.cap'),sh=d.closest('.sheet'),pi=+sh.dataset.page,o=pages[pi]&&pages[pi].elements.find(x=>x.id===+d.dataset.id);if(!o)return;
+// 작품명·작가명 글자 크기는 모든 작품이 같게: 각 칸에 들어가는 크기를 잰 뒤 가장 작은 크기로 모두 맞춤 (작가이름이 작품 밖으로 나가지 않음)
+function fitCaps(){let B=baseW(),snapped=false,caps=[];document.querySelectorAll('#sheets .obj.work').forEach(d=>{let cp=d.querySelector('.cap'),sh=d.closest('.sheet'),pi=+sh.dataset.page,o=pages[pi]&&pages[pi].elements.find(x=>x.id===+d.dataset.id);if(!o)return;
  let z=sh.clientWidth/B||1,ph=d.querySelector('.ph'),im=ph&&ph.querySelector('img'),inset=0;
  // 사진이 틀보다 좁게 보이면(전체 보이기) 이름을 실제 작품 끝에 맞춤
  if(im&&!o.round&&(o.fit||'contain')==='contain'){if(!im.naturalWidth){im.onload=capsLater}else{let r=im.naturalWidth/im.naturalHeight,pw=ph.clientWidth,shown=Math.min(pw,ph.clientHeight*r);if(d.clientWidth>0)inset=Math.max(0,Math.round((pw-shown)/2/d.clientWidth*1000)/10)}}
  // 사진을 처음 넣으면 틀(점선)을 작품 크기에 딱 맞게 줄임. 그 뒤에 크기를 바꾸면 그대로 둠
  if(im&&im.naturalWidth&&!o.round&&(o.fit||'contain')==='contain'){let key=o.ref||(o.content?String(o.content.length):'');if(key&&o.snap!==key){o.snap=key;let r=im.naturalWidth/im.naturalHeight,pw=ph.clientWidth,phh=ph.clientHeight,SW=sh.clientWidth,SH=sh.clientHeight;
   if(pw>0&&phh>0&&SW>0&&SH>0){let sw=phh*r,shh=pw/r;if(sw<pw-1){let dw=(pw-sw)/SW*100;o.w=Math.max(2,o.w-dw);o.x+=dw/2;inset=0;snapped=true}else if(shh<phh-1){let dh=(phh-shh)/SH*100;o.h=Math.max(2,o.h-dh);o.y+=dh/2;snapped=true}}}}
- o.capInset=inset;if(!cp)return;if(o.capFree){cp.style.fontSize=((o.capSize||9)/B*100)+'cqw';o.capFit=0;return}{let m=inset+capIndent(o);cp.style.marginLeft=inset?inset+'%':'';cp.style.marginRight=m?m+'%':''}
+ o.capInset=inset;if(!cp)return;if(o.capFree){caps.push({o,cp,fit:o.capSize||9});return}{let m=inset+capIndent(o);cp.style.marginLeft=inset?inset+'%':'';cp.style.marginRight=m?m+'%':''}
  let base=o.capSize||9;cp.style.fontSize=(base*z)+'px';let avail=cp.clientWidth-(cp.classList.contains('capbox')?6:0),need=cp.scrollWidth;
- o.capFit=need>avail+0.5&&avail>0?Math.max(5,Math.floor(base*avail/need*10)/10):0;cp.style.fontSize=((o.capFit||base)/B*100)+'cqw'});if(snapped){render();return}markFolds()}
+ caps.push({o,cp,fit:need>avail+0.5&&avail>0?Math.max(5,Math.floor(base*avail/need*10)/10):base})});
+ let u=caps.length?Math.min(...caps.map(c=>c.fit)):0;caps.forEach(({o,cp})=>{o.capFit=u;cp.style.fontSize=(u/B*100)+'cqw'});
+ if(snapped){render();return}markFolds()}
 // 작품 아래 점선 칸에서 바로 적기: 누르면 그 자리에서 글자 입력, Enter나 다른 곳을 누르면 끝
 function inlineCap(sp,o,f){let k=f==='workTitle'?'wt':'wa';if(sp.classList.contains('hint')){sp.textContent='';sp.classList.remove('hint')}
  sp.contentEditable='true';sp.focus();let r=document.createRange();r.selectNodeContents(sp);let sel=getSelection();sel.removeAllRanges();sel.addRange(r);
@@ -528,7 +531,7 @@ function capResize(e,o,t){e.preventDefault();e.stopPropagation();let cp=t.queryS
  const mv=ev=>{let dx=(sx-ev.clientX)+(ev.clientY-sy0);if(!moved&&Math.abs(dx)<3)return;
   if(!moved)moved=true;
   size=Math.max(5,Math.min(40,Math.round(base*(w0+dx)/w0*10)/10));cp.style.fontSize=(size/B*100)+'cqw';if(!o.capFree)return;let nw=cp.getBoundingClientRect().width;o.capX=Math.round(((cr.right-dr.left)-nw)/dr.width*1000)/10;cp.style.left=o.capX+'%'};
- const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(moved){o.capSize=size;o.capFit=0;setIf('fontSize',size);render()}};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(moved){pages.forEach(pg=>pg.elements.forEach(e=>{if(e.type==='work'){e.capSize=size;e.capFit=0}}));setIf('fontSize',size);render()}};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 function setCapPos(k){let o=chosen();if(!o||o.type!=='work')return;let ins=o.capInset||0;
  if(k==='below'){delete o.capFree;delete o.capX;delete o.capY;delete o.capVert;delete o.capLine;render();return}
@@ -777,7 +780,7 @@ function dropImgs(sh,ob,list,cx,cy){let pi=+sh.dataset.page;page=pi;let o=ob&&pa
 /* ───── 선택 요소 편집 ───── */
 function chosen(){return selected===null||!current()?null:current().elements.find(x=>x.id===selected)}
 function resizeSelected(){let o=chosen();if(o){let r=o.h/o.w||1;o.w=+$('objSize').value;if(o.type!=='text')o.h=o.w*r;render()}}
-function fontSizeSelected(){let o=chosen();if(!o||o.type==='shape')return;if(o.type==='text')o.fontSize=+$('fontSize').value;else if(o.type==='work')o.capSize=+$('fontSize').value;render()}
+function fontSizeSelected(){let o=chosen();if(!o||o.type==='shape')return;if(o.type==='text')o.fontSize=+$('fontSize').value;else if(o.type==='work'){let v=+$('fontSize').value;pages.forEach(pg=>pg.elements.forEach(e=>{if(e.type==='work'){e.capSize=v;e.capFit=0}}))}render()}// 작품 이름 글자 크기는 모든 작품에 같이
 function colorSelected(){let o=chosen();if(o){o.color=$('objColor').value;render()}}
 function setProp(k,v){let o=chosen();if(!o)return;if(v===''||v===0)delete o[k];else o[k]=v;if(o.type==='text')o.tpl=0;render()}
 function bgSelected(none){let o=chosen();if(!o)return;let c=$('objBg').value;if(o.type==='shape'){if(!none)o.fill=c;else o.fill='transparent'}else if(o.type==='text'){if(none)delete o.bg;else o.bg=c;o.tpl=0}else if(o.type==='work'){if(none)delete o.fill;else o.fill=c}render()}
