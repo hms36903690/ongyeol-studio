@@ -120,7 +120,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 
 <div class="tab" id="tab-photo">
 <label class="drop" id="dropzone"><input type="file" id="files" accept="image/*" multiple onchange="uploadImages(event)"><div class="ic">📷</div><b>작품 사진 올리기</b>눌러서 고르거나, 사진을 여기로 끌어다 놓으세요<br><span class="small">여러 장을 한꺼번에 올릴 수 있습니다</span></label>
-<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="autoFix" style="width:auto" checked onchange="if(this.checked){imgs.forEach(i=>delete i.keep);warmAll()}"> 올리는 사진 바탕을 따뜻한 흰색으로 (자동 · 붉은 종이·비단 같은 색 바탕 작품은 그대로)</label>
+<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="autoFix" style="width:auto" checked onchange="if(this.checked){imgs.forEach(i=>delete i.keep);warmAll()}"> 올리는 사진 바탕을 따뜻한 흰색으로 (자동 · 붉은 종이·비단 같은 색 바탕 작품은 그대로 · 서각은 둘레 벽만 흰색)</label>
 <div class="small adv">사진을 넣으면 작품만 들어가고 파일 이름 같은 글은 따라오지 않습니다. 작품명·작가명은 편집 탭에서 적으세요.</div>
 <div class="photocount" id="photoCount">올린 사진 없음</div>
 <div id="thumbs"></div>
@@ -128,6 +128,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <div class="row" style="margin-top:6px"><button class="primary" onclick="autoFill()">빈 틀에 자동 채우기</button><button onclick="removeThumb()">목록에서 빼기</button></div>
 <div class="section"><h2>사진 바탕색 교정 <span id="fixTarget" class="small"></span></h2>
 <button class="primary" style="width:100%" onclick="fixBg('paper')">바탕을 따뜻한 흰색으로 교정</button>
+<button style="width:100%;margin-top:6px" onclick="fixBg('wall')">작품 둘레 벽만 흰색으로 (서각·입체 작품)</button>
 <div class="row" style="margin-top:6px"><button onclick="fixBg('reset')">원래 사진으로</button><button class="adv" onclick="fixBg('clear')">바탕 투명하게</button></div>
 <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fixAll" style="width:auto" onchange="render()"> 올린 사진 모두에 함께 적용</label>
 <div class="adv">
@@ -599,12 +600,14 @@ function nameWork(o,im){if(o.type==='work'&&o.autoName){o.wt='';o.wa='';o.captio
 function loadPhoto(file){return new Promise(ok=>{let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let m=Math.max(im.width,im.height),k=Math.min(1,2400/m);if(k===1){ok(r.result);return}
 let c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(/png|gif|webp/.test(file.type)?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9))};im.onerror=()=>ok(r.result);im.src=r.result};r.readAsDataURL(file)})}
 async function uploadImages(ev){let files=[...ev.target.files];ev.target.value='';await addFiles(files)}
-async function addFiles(files){files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return [];let added=[];let auto=$('autoFix').checked,st=+$('fixStrength').value,col=$('fixColor').value;
+async function addFiles(files){files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return [];let added=[],walls=0;let auto=$('autoFix').checked,st=+$('fixStrength').value,col=$('fixColor').value;
  for(let f of files){let im={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,data:await loadPhoto(f)};
   // 올릴 때 작품 바탕을 따뜻한 흰색으로 자동 교정 ('원래 사진으로'로 언제든 되돌림)
-  if(auto&&await isColored(im.data).catch(()=>false))im.colored=1;
+  if(auto&&await isColored(im.data).catch(()=>false)){im.colored=1;
+   // 서각처럼 벽 앞에서 찍은 사진은 둘레의 회색 벽만 흰색으로 (작품 색은 그대로)
+   try{let r=await wallWhite(im.data);if(r){im.orig=im.data;im.data=r;im.fix={mode:'wall',v:1};walls++}}catch(e){}}
   else if(auto){try{im.orig=im.data;im.data=await bgCorrect(im.orig,'paper',st,hexRgb(col));im.fix={mode:'paper',strength:st,color:col,v:2}}catch(e){im.data=im.orig;delete im.orig}}
-  imgs.push(im);added.push(im)}selectedImage=imgs.length-1;updateThumbs();if(files.length)toast(`사진 ${files.length}장을 올렸습니다${auto?' (바탕을 따뜻한 흰색으로 교정)':''}. '빈 틀에 자동 채우기'를 누르거나, 틀을 고른 뒤 사진을 누르세요.`);return added}
+  imgs.push(im);added.push(im)}selectedImage=imgs.length-1;updateThumbs();if(files.length)toast(`사진 ${files.length}장을 올렸습니다${auto?' (바탕을 따뜻한 흰색으로 교정'+(walls?` · 서각 등 ${walls}장은 둘레 벽만 흰색`:'')+')':''}. '빈 틀에 자동 채우기'를 누르거나, 틀을 고른 뒤 사진을 누르세요.`);return added}
 function updateThumbs(){$('thumbs').innerHTML='';imgs.forEach((im,i)=>{let w=document.createElement('div'),x=document.createElement('img');w.className='thumbw';w.dataset.id=im.id;x.src=im.data;x.className='thumb'+(i===selectedImage?' on':'');x.title='끌어서 틀에 넣기';x.draggable=false;x.addEventListener('pointerdown',e=>thumbDown(e,i));let del=document.createElement('button');del.className='del';del.textContent='✕';del.title='목록에서 지우기';del.onclick=e=>{e.stopPropagation();selectedImage=i;removeThumb()};w.append(x,del);$('thumbs').appendChild(w)});markUsed()}
 function markUsed(){let used=new Set(pages.flatMap(p=>p.elements.map(o=>o.ref)));let u=imgs.filter(i=>used.has(i.id)).length;$('photoCount').textContent=imgs.length?`올린 사진 ${imgs.length}장 · 리플릿에 넣은 사진 ${u}장 · 남은 사진 ${imgs.length-u}장`:'올린 사진 없음';document.querySelectorAll('#thumbs .thumbw').forEach(w=>w.classList.toggle('used',used.has(w.dataset.id)))}
 function pickThumb(i){selectedImage=i;let im=imgs[i],o=chosen();
@@ -631,6 +634,31 @@ async function isColored(src){let im=await loadImg(src),k=Math.min(1,400/Math.ma
  if(!L.length)return false;let P=[...L].sort((a,b)=>a-b)[Math.floor(L.length*.9)],q=0,n=0,top=S.filter((v,i)=>L[i]>=P).sort((a,b)=>a-b),ps=top.length?top[top.length>>1]:0,ST=Math.min(.20,Math.max(.10,ps+.05));// 약간 누렇게 찍힌 화선지도 여백으로 봄
  for(let i=0;i<L.length;i++){if(L[i]<.45*P)continue;q++;if(L[i]>=.6*P&&S[i]<=ST)n++}
  return q>0&&n/q<0.75}
+// 서각·도자기처럼 벽 앞에 세워 찍은 사진: 사진 가장자리에 닿은 회색 벽·그림자만 찾아 순백으로 바꿈 (작품 자체 색은 그대로)
+// 벽은 테두리 색과 '색 기운'(밝기를 뺀 색조)이 같은 부분 → 그림자가 져도 같은 벽으로 봄. 나무·녹청·종이 색은 색조가 달라 건드리지 않음.
+async function wallWhite(src){let im=await loadImg(src),W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,600/Math.max(W,H)),w=Math.max(2,W*k|0),h=Math.max(2,H*k|0),c=document.createElement('canvas');c.width=w;c.height=h;let x=c.getContext('2d');x.drawImage(im,0,0,w,h);
+ let d=x.getImageData(0,0,w,h).data,N=w*h,cr=new Float32Array(N),cb=new Float32Array(N),L=new Float32Array(N);
+ for(let p=0;p<N;p++){let r=d[p*4],g=d[p*4+1],b=d[p*4+2],l=(r*299+g*587+b*114)/1000;L[p]=l;let q=200/Math.max(30,l);cr[p]=(r-g)*q;cb[p]=(b-g)*q}
+ // 테두리(바깥 2%) 색을 벽 색으로 봄 — 테두리가 고르고 색이 옅어야 함 (작품만 꽉 차게 찍은 사진은 건드리지 않음)
+ let bw=Math.max(2,Math.round(Math.min(w,h)*.02)),B=[];for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++)if(y<bw||y>=h-bw||xx<bw||xx>=w-bw)B.push(y*w+xx);
+ const med=a=>{let s=[...a].sort((p,q)=>p-q);return s[s.length>>1]};let R=med(B.map(p=>cr[p])),Bb=med(B.map(p=>cb[p])),Lw=med(B.map(p=>L[p]));
+ const isBg=p=>L[p]>Lw*.4&&Math.hypot(cr[p]-R,cb[p]-Bb)<15;
+ let okB=B.filter(isBg).length/B.length;if(okB<.7||Math.hypot(R,Bb)>40||Lw<90||Lw>245)return null;// 이미 흰 벽이면 할 일 없음
+ // 테두리에서 이어진 벽 부분만 채우기
+ let m=new Uint8Array(N),st=[];for(let p of B)if(isBg(p)&&!m[p]){m[p]=1;st.push(p)}
+ while(st.length){let p=st.pop(),y=p/w|0,xx=p-y*w;for(let q of [xx>0?p-1:-1,xx<w-1?p+1:-1,y>0?p-w:-1,y<h-1?p+w:-1])if(q>=0&&!m[q]&&isBg(q)){m[q]=1;st.push(q)}}
+ // 벽 안에 남은 작은 점(그림자 얼룩 등)은 벽으로, 큰 덩어리(작품)는 그대로
+ let lab=new Int32Array(N).fill(-1),comps=[],cl=[];for(let p=0;p<N;p++)if(!m[p]&&lab[p]<0){let id=comps.length,list=[p],sl=L[p];lab[p]=id;for(let i=0;i<list.length;i++){let q0=list[i],y=q0/w|0,xx=q0-y*w;for(let q of [xx>0?q0-1:-1,xx<w-1?q0+1:-1,y>0?q0-w:-1,y<h-1?q0+w:-1])if(q>=0&&!m[q]&&lab[q]<0){lab[q]=id;list.push(q);sl+=L[q]}}comps.push(list.length);cl.push(sl/list.length)}
+ // 글씨처럼 진한 작은 점은 남기고, 벽 얼룩처럼 옅은 작은 점만 벽으로
+ let big=Math.max(...comps,0);for(let p=0;p<N;p++)if(!m[p]&&comps[lab[p]]<Math.max(N*.003,big*.05)&&cl[lab[p]]>Lw*.5)m[p]=1;
+ let frac=m.reduce((a,v)=>a+v,0)/N;if(frac<.01||frac>.6)return null;
+ // 작품 덩어리가 판·액자처럼 반듯해야 함(테두리 안이 꽉 참). 종이 위 물감 번짐처럼 들쭉날쭉하면 종이 작품으로 보고 건드리지 않음
+ let x0=w,x1=-1,y0=h,y1=-1;for(let p=0;p<N;p++)if(!m[p]){let y=p/w|0,xx=p-y*w;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return null;let ins=0,tot=(x1-x0+1)*(y1-y0+1);for(let y=y0;y<=y1;y++)for(let xx=x0;xx<=x1;xx++)if(m[y*w+xx])ins++;if(1-ins/tot<.85)return null;
+ // 원래 크기로 키워 부드럽게 경계 처리 후 순백 합성
+ let mc=document.createElement('canvas');mc.width=w;mc.height=h;let mx=mc.getContext('2d'),md=mx.createImageData(w,h);for(let p=0;p<N;p++){md.data[p*4]=md.data[p*4+1]=md.data[p*4+2]=255;md.data[p*4+3]=m[p]?255:0}mx.putImageData(md,0,0);
+ let o=document.createElement('canvas');o.width=W;o.height=H;let ox=o.getContext('2d');ox.drawImage(im,0,0);ox.imageSmoothingEnabled=true;ox.filter=`blur(${Math.max(.6,.8/k)}px)`;ox.drawImage(mc,0,0,W,H);ox.filter='none';
+ return o.toDataURL('image/jpeg',.92)}
 // 종이색 지도: 사진을 작은 칸으로 나눠 칸마다 종이(밝은 부분) 색을 재고, 글씨만 있는 칸은 이웃 칸의 종이색으로 채운 뒤 부드럽게 이어 줍니다.
 // 한쪽은 어둡고 한쪽은 밝게 찍힌 사진도 자리마다 그곳의 종이색으로 나누므로, 바탕이 전체적으로 똑같은 색·농도로 맞춰집니다.
 function paperMap(d,w,h){const cs=Math.max(6,Math.round(Math.max(w,h)/40)),gw=Math.ceil(w/cs),gh=Math.ceil(h/cs),M=new Float32Array(gw*gh*4).fill(-1),hist=new Uint32Array(256);
@@ -674,21 +702,25 @@ const hexRgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
 let warming=false;
 async function warmAll(){if(warming||!$('autoFix').checked)return;let col=$('fixColor').value.toLowerCase(),st=+$('fixStrength').value,bg=hexRgb(col);
  let list=imgs.filter(im=>!im.keep&&!im.colored&&(!im.fix||im.fix.mode==='paper'));if(!list.length)return;
- warming=true;let done=0,back=0;for(let im of list){try{
+ warming=true;let done=0,back=0,wall=0;for(let im of list){try{
   // 색 바탕 작품은 바꾸지 않음 (예전에 바꿨으면 원래대로 되돌림)
-  if(await isColored(im.orig||im.data)){im.colored=1;if(im.orig){im.data=im.orig;delete im.orig;delete im.fix;back++}continue}
+  if(await isColored(im.orig||im.data)){im.colored=1;if(im.orig){im.data=im.orig;delete im.orig;delete im.fix;back++}
+   // 서각처럼 벽 앞에서 찍은 사진은 둘레의 회색 벽만 흰색으로
+   try{let r=await wallWhite(im.data);if(r){im.orig=im.data;im.data=r;im.fix={mode:'wall',v:1};wall++}}catch(e){}continue}
   if(im.fix&&String(im.fix.color).toLowerCase()===col&&im.fix.v===2)continue;im.orig=im.orig||im.data;im.data=await bgCorrect(im.orig,'paper',st,bg);im.fix={mode:'paper',strength:st,color:col,v:2};done++}catch(e){}}
- warming=false;if(!done&&!back)return;updateThumbs();render();toast([done&&`사진 ${done}장의 바탕을 따뜻한 흰색으로 바꿨습니다.`,back&&`색 바탕 작품 ${back}장은 원래 색으로 되돌렸습니다.`].filter(Boolean).join(' '))}
+ warming=false;if(!done&&!back&&!wall)return;updateThumbs();render();toast([done&&`사진 ${done}장의 바탕을 따뜻한 흰색으로 바꿨습니다.`,wall&&`서각 등 ${wall}장은 작품 둘레 벽만 흰색으로 바꿨습니다.`,back&&`색 바탕 작품 ${back}장은 원래 색으로 되돌렸습니다.`].filter(Boolean).join(' '))}
 async function fixBg(mode){let list=fixTargets();
  if(list===null){alert('이 사진은 예전 방식으로 넣은 사진이라 교정할 수 없습니다. 사진 목록에서 다시 넣어 주세요.');return}
  if(!list.length){alert('사진 틀을 선택하거나, 왼쪽 사진 메뉴에서 사진을 먼저 고르세요.');return}
  let st=+$('fixStrength').value,col=$('fixColor').value,bg=hexRgb(col),done=0,skip=0;
  for(let im of list){
   if(mode==='reset'){if(im.orig){im.data=im.orig;delete im.orig;delete im.fix;done++}im.keep=1;continue}delete im.keep;
+  if(mode==='wall'){try{let r=await wallWhite(im.orig||im.data);if(r){im.orig=im.orig||im.data;im.data=r;im.fix={mode:'wall',v:1};done++}else skip++}catch(e){}continue}
   if(list.length>1&&(im.colored||await isColored(im.orig||im.data).catch(()=>false))){im.colored=1;skip++;continue}
   try{im.orig=im.orig||im.data;im.data=await bgCorrect(im.orig,mode,st,bg);im.fix={mode,strength:st,color:col,v:2};delete im.colored;done++}catch(e){}
   if(list.length>3)toast(`바탕색 교정 중… ${done}/${list.length}`)}
  updateThumbs();render();
+ if(mode==='wall'){toast(done?`사진 ${done}장의 작품 둘레 벽을 흰색으로 바꿨습니다.`+(skip?` (${skip}장은 둘레 벽을 찾지 못해 그대로)`:''):'작품 둘레 벽을 찾지 못했습니다. 벽이 사진 가장자리까지 보이게 찍은 사진에 쓰세요.');return}
  toast(mode==='reset'?(done?`사진 ${done}장을 원래대로 되돌렸습니다.`:'되돌릴 교정이 없습니다.'):`사진 ${done}장의 바탕색을 고쳤습니다.`+(mode==='paper'?` (바탕색 ${col.toUpperCase()})`:'')+(skip?` 색 바탕 작품 ${skip}장은 그대로 두었습니다.`:''))}
 // 강도를 바꾸면, 이미 교정한 사진에 같은 방식으로 다시 적용
 async function refix(){let list=(fixTargets()||[]).filter(i=>i.fix);if(!list.length)return;let st=+$('fixStrength').value;
