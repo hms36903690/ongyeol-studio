@@ -91,6 +91,10 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <label>글자 색상</label><input id="ink" type="color" value="#292820" oninput="render()">
 <button class="primary" style="width:100%;margin-top:8px" onclick="suggestDesign()">디자인 추천 적용</button>
 <div class="small">선택한 분위기에 맞춘 규칙 기반 추천입니다.</div></div>
+<div class="section" id="memoSec"><h2>🖌 표지 그림 설명 메모 <span class="small">(인쇄되지 않음)</span></h2>
+<textarea id="coverMemo" rows="6" placeholder="표지 그림을 그릴 때의 설명을 적어 두세요.&#10;예) 수묵담채, 한지 바탕, 한라산·동백·돌담, 아래쪽은 출품작가 자리로 비움" oninput="memoChanged()"></textarea>
+<div class="row" style="margin-top:6px"><button onclick="memoCopy()">복사</button><button onclick="memoClear()">지우기</button></div>
+<div class="small" id="memoInfo">적는 대로 자동 저장되고, 작업 저장·보관함에도 함께 들어갑니다.</div></div>
 <div class="section"><h2>페이지</h2><div class="row"><button onclick="addPage()">추가</button><button onclick="duplicatePage()">복제</button><button onclick="deletePage()">삭제</button></div><button style="width:100%;margin-top:6px" onclick="resetPage()">지금 면을 새 기본 틀로 바꾸기</button><div id="pages" class="pages" style="margin-top:8px"></div><div class="small adv">3단 리플릿·팜플릿은 바깥면·안쪽면 두 면으로 만들어집니다. 인쇄 시 모든 면이 함께 출력됩니다.</div></div>
 </div>
 
@@ -832,14 +836,14 @@ let curTab='design';
 function showTab(t){if(!document.getElementById('tab-'+t))t='design';curTab=t;if(t==='out'){arcDefaults();arcRender()}document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));$('side').scrollTop=0}
 function setMode(simple){document.body.classList.toggle('simple',simple);$('modeBtn').textContent=simple?'자세히 보기':'간편하게 보기';$('modeText').textContent=simple?'간편 메뉴: 자주 쓰는 기능만 보입니다':'자세히: 모든 기능이 보입니다'}
 function toggleMode(){setMode(!document.body.classList.contains('simple'))}
-function state(){let s={app:'ongyeol-studio-pro',v:4,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,inset:$('inset').value,pages,imgs,page,uid,ui:{simple:document.body.classList.contains('simple'),tab:curTab,skipPrintHelp,autoFix:$('autoFix').checked}};INFO.forEach(k=>s[k]=$(k).value);return s}
+function state(){let s={app:'ongyeol-studio-pro',v:4,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,inset:$('inset').value,pages,imgs,page,uid,ui:{simple:document.body.classList.contains('simple'),tab:curTab,skipPrintHelp,autoFix:$('autoFix').checked}};INFO.forEach(k=>s[k]=$(k).value);s.coverMemo=$('coverMemo').value;return s}
 const okData=s=>typeof s==='string'&&/^data:image\//.test(s);
 function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');
  // 예전 제작 표기(온결스튜디오 064-723-5756)로 저장된 작업은 '온결디자인 TEL 064-756-5156'으로 바꿈
  {const OLD=/064-?723-?5756/g,NEW='064-756-5156';s=JSON.parse(JSON.stringify(s,(k,v)=>typeof v==='string'&&v.length<5000?v.replace(OLD,NEW).replace(/온결\s?스튜디오(?=\s*064)/g,'온결디자인').replace(/온결디자인\s+(?=064)/g,'온결디자인 TEL ').replace(/^디자인[·.]\s?제작(?=\s*(:|$))/gm,'디자인'):v))}if(s.ui){setMode(s.ui.simple!==false);skipPrintHelp=!!s.ui.skipPrintHelp;if(s.ui.autoFix===false)$('autoFix').checked=false;if(s.ui.tab)showTab(s.ui.tab)}
 // 없앤 형식으로 저장된 작업은 가까운 형식으로 (노트형→같은 크기 팜플릿, 병풍형→3단, 명함→초대장)
 const MOVED={a4:'pa5',a5:'pa5',pa4:'pa5',accordion:'trifold',card:'invite'};if(MOVED[s.format])s.format=MOVED[s.format];
-['format','bg','ink','mood','font','qrurl','inset',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
+['format','bg','ink','mood','font','qrurl','inset',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});$('coverMemo').value=typeof s.coverMemo==='string'?s.coverMemo:'';memoDraft();
 if((s.v||1)<4)$('inset').value='2'; // 예전 기본(3mm)으로 저장된 작업은 새 기본 2mm로
 if((s.v||1)<3&&/^#fffefc$/i.test(s.bg||'')){$('bg').value='#FFFFFF'} // 예전 기본 바탕(웜화이트)은 흰색으로
 if(typeof s.contact==='string'&&s.address===undefined){$('address').value=s.contact;$('phone').value=''} // 예전 저장본: 한 칸에 적은 주소·연락처는 '주소' 칸으로
@@ -874,6 +878,11 @@ async function arcFile(e){try{let s=await idbGet('arc:'+e.id);let b=new Blob([JS
 async function arcDelete(e){if(!confirm(`보관함에서 ${e.year}년 '${e.name}'을(를) 지울까요? (되돌릴 수 없습니다)`))return;
  try{await idbDo('readwrite',s=>s.delete('arc:'+e.id));await idbPut(ARC_INDEX,(await arcIndex()).filter(x=>x.id!==e.id));toast('보관함에서 지웠습니다.');arcRender();showUsage()}catch(err){toast('지우지 못했습니다.')}}
 function openArchive(){showTab('out');arcDefaults();arcRender();setTimeout(()=>{let el=$('arcSec');el&&el.scrollIntoView({block:'start'})},50)}
+/* ───── 표지 그림 설명 메모: 인쇄되지 않는 메모. 적는 대로 자동 저장(앱 전용 저장공간), 작업 저장·보관함에도 함께 들어감 ───── */
+let memoT=0;function memoDraft(){idbPut('coverMemoDraft',$('coverMemo').value).catch(()=>{})}
+function memoChanged(){clearTimeout(memoT);$('memoInfo').textContent='저장 중…';memoT=setTimeout(()=>{memoDraft();$('memoInfo').textContent='자동 저장했습니다. 작업 저장·보관함에도 함께 들어갑니다.'},600)}
+async function memoCopy(){let v=$('coverMemo').value;if(!v.trim()){toast('메모가 비어 있습니다.');return}try{await navigator.clipboard.writeText(v);toast('메모를 복사했습니다.')}catch(e){$('coverMemo').select();document.execCommand('copy');toast('메모를 복사했습니다.')}}
+function memoClear(){if(!$('coverMemo').value)return;if(!confirm('표지 그림 설명 메모를 지울까요?'))return;$('coverMemo').value='';memoDraft();toast('메모를 지웠습니다.')}
 async function saveLocal(){try{await idbPut(STORE.key,state());toast('앱 전용 저장공간에 저장했습니다.');showUsage()}catch(e){toast('저장하지 못했습니다. 프로젝트 백업을 이용하세요.')}}
 async function loadLocal(){try{let s=await idbGet(STORE.key);if(!s){toast('저장된 작업이 없습니다.');return}applyState(s);toast('작업을 불러왔습니다.')}catch(e){toast('불러오지 못했습니다.')}}
 async function wipeStudio(){if(!confirm('이 앱에 저장된 작업을 모두 지울까요? 완성본 보관함(년도별 보관본)도 모두 지워집니다. (다른 앱 데이터는 영향 없음)'))return;await idbClear();toast('앱 저장 데이터를 지웠습니다.');showUsage();arcRender()}
@@ -951,5 +960,6 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
 showTab('design');window.addEventListener('resize',capsLater);
 changeFormat();
-idbGet(STORE.key).then(s=>{if(s){applyState(s);toast('저장된 작업을 불러왔습니다.')}showUsage()}).catch(()=>{});
+// 표지 메모는 저장하지 않고 닫아도 남도록, 자동 저장해 둔 메모를 먼저 읽어 둠
+Promise.all([idbGet(STORE.key),idbGet('coverMemoDraft').catch(()=>null)]).then(([s,d])=>{if(s){applyState(s);toast('저장된 작업을 불러왔습니다.')}showUsage();if(typeof d==='string'&&d){$('coverMemo').value=d;memoDraft()}}).catch(()=>{});
 </script></body></html>
