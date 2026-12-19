@@ -110,7 +110,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 2024년 8월 제5회 회원전</textarea>
 <label>회원 명단</label><textarea id="members" rows="2" placeholder="회원 이름을 적으세요"></textarea>
 <label>발행일</label><input id="pubdate" value="2026. 12. 23">
-<label>제작 표기</label><div class="row"><input id="makerLabel" value="디자인" title="예: 디자인, 디자인·인쇄, 편집" style="flex:.8"><input id="maker" value="온결디자인 064-756-5156" style="flex:1.4"></div>
+<label>제작 표기</label><div class="row"><input id="makerLabel" value="디자인" title="예: 디자인, 디자인·인쇄, 편집" style="flex:.8"><input id="maker" value="온결디자인 TEL 064-756-5156" style="flex:1.4"></div>
 <div class="adv"><div class="small">연혁 아래에 '발행일'과 '제작 표기'가 들어갑니다. 왼쪽 칸(이름표)과 오른쪽 칸(내용) 모두 바꿀 수 있고, 비우면 그 줄은 빠집니다.</div>
 <button style="width:100%;margin-top:7px" onclick="refreshInfo()">빠진 기본 문구 다시 넣기</button>
 <div class="small">지운 기본 문구를 현재 면에 다시 넣고, 직접 고친 문구를 위 정보로 되돌립니다.</div>
@@ -220,7 +220,7 @@ return {
 'history':(v('artist')?v('artist')+' 연혁':'연혁')+'\n'+hist,
 // 연혁 아래: 주소·문의, 발행일, 제작 표기(이름표·내용 모두 고칠 수 있음)
 'pm-info':lines([v('dates')&&'기간: '+v('dates'),v('venue')&&'장소: '+v('venue'),v('address')&&'주소: '+v('address'),v('phone')&&'연락처: '+v('phone'),v('web')]),
-'pubmaker':lines([v('pubdate')&&'발행일: '+v('pubdate'),(v('makerLabel')||'디자인')+': '+(v('maker')||'온결디자인 064-756-5156')]),
+'pubmaker':lines([v('pubdate')&&'발행일: '+v('pubdate'),(v('makerLabel')||'디자인')+': '+(v('maker')||'온결디자인 TEL 064-756-5156')]),
 'colophon':lines([v('address')&&'주소: '+v('address'),v('phone')&&'전시문의: '+v('phone'),v('pubdate')&&'발행일: '+v('pubdate'),v('maker')&&(v('makerLabel')?v('makerLabel')+': ':'')+v('maker')]),
 'greeting':'인사말\n'+v('intro')+(v('sign')?'\n\n'+v('sign'):''),
 'special':'- 특별찬조작품 -',
@@ -783,8 +783,8 @@ function toggleMode(){setMode(!document.body.classList.contains('simple'))}
 function state(){let s={app:'ongyeol-studio-pro',v:4,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,inset:$('inset').value,pages,imgs,page,uid,ui:{simple:document.body.classList.contains('simple'),tab:curTab,skipPrintHelp,autoFix:$('autoFix').checked}};INFO.forEach(k=>s[k]=$(k).value);return s}
 const okData=s=>typeof s==='string'&&/^data:image\//.test(s);
 function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');
- // 예전 제작 표기(온결스튜디오 064-723-5756)로 저장된 작업은 '온결디자인 064-756-5156'으로 바꿈
- {const OLD=/064-?723-?5756/g,NEW='064-756-5156';s=JSON.parse(JSON.stringify(s,(k,v)=>typeof v==='string'&&v.length<5000?v.replace(OLD,NEW).replace(/온결\s?스튜디오(?=\s*064)/g,'온결디자인').replace(/^디자인[·.]\s?제작(?=\s*(:|$))/gm,'디자인'):v))}if(s.ui){setMode(s.ui.simple!==false);skipPrintHelp=!!s.ui.skipPrintHelp;if(s.ui.autoFix===false)$('autoFix').checked=false;if(s.ui.tab)showTab(s.ui.tab)}
+ // 예전 제작 표기(온결스튜디오 064-723-5756)로 저장된 작업은 '온결디자인 TEL 064-756-5156'으로 바꿈
+ {const OLD=/064-?723-?5756/g,NEW='064-756-5156';s=JSON.parse(JSON.stringify(s,(k,v)=>typeof v==='string'&&v.length<5000?v.replace(OLD,NEW).replace(/온결\s?스튜디오(?=\s*064)/g,'온결디자인').replace(/온결디자인\s+(?=064)/g,'온결디자인 TEL ').replace(/^디자인[·.]\s?제작(?=\s*(:|$))/gm,'디자인'):v))}if(s.ui){setMode(s.ui.simple!==false);skipPrintHelp=!!s.ui.skipPrintHelp;if(s.ui.autoFix===false)$('autoFix').checked=false;if(s.ui.tab)showTab(s.ui.tab)}
 // 없앤 형식으로 저장된 작업은 가까운 형식으로 (노트형→같은 크기 팜플릿, 병풍형→3단, 명함→초대장)
 const MOVED={a4:'pa5',a5:'pa5',pa4:'pa5',accordion:'trifold',card:'invite'};if(MOVED[s.format])s.format=MOVED[s.format];
 ['format','bg','ink','mood','font','qrurl','inset',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
