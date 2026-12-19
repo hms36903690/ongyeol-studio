@@ -651,7 +651,7 @@ async function wallWhite(src){let im=await loadImg(src),W=im.naturalWidth,H=im.n
  let lab=new Int32Array(N).fill(-1),comps=[],cl=[];for(let p=0;p<N;p++)if(!m[p]&&lab[p]<0){let id=comps.length,list=[p],sl=L[p];lab[p]=id;for(let i=0;i<list.length;i++){let q0=list[i],y=q0/w|0,xx=q0-y*w;for(let q of [xx>0?q0-1:-1,xx<w-1?q0+1:-1,y>0?q0-w:-1,y<h-1?q0+w:-1])if(q>=0&&!m[q]&&lab[q]<0){lab[q]=id;list.push(q);sl+=L[q]}}comps.push(list.length);cl.push(sl/list.length)}
  // 글씨처럼 진한 작은 점은 남기고, 벽 얼룩처럼 옅은 작은 점만 벽으로
  let big=Math.max(...comps,0);for(let p=0;p<N;p++)if(!m[p]&&comps[lab[p]]<Math.max(N*.003,big*.05)&&cl[lab[p]]>Lw*.5)m[p]=1;
- let frac=m.reduce((a,v)=>a+v,0)/N;if(frac<.01||frac>.6)return null;
+ let frac=m.reduce((a,v)=>a+v,0)/N;if(frac<.05||frac>.6)return null;// 작품(색)이 사진의 95% 이상이면 벽이 거의 없으므로 그대로 올림
  // 작품 덩어리가 판·액자처럼 반듯해야 함(테두리 안이 꽉 참). 종이 위 물감 번짐처럼 들쭉날쭉하면 종이 작품으로 보고 건드리지 않음
  let x0=w,x1=-1,y0=h,y1=-1;for(let p=0;p<N;p++)if(!m[p]){let y=p/w|0,xx=p-y*w;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
  if(x1<0)return null;let ins=0,tot=(x1-x0+1)*(y1-y0+1);for(let y=y0;y<=y1;y++)for(let xx=x0;xx<=x1;xx++)if(m[y*w+xx])ins++;if(1-ins/tot<.85)return null;
