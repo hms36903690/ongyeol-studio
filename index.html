@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>온결디자인PRO</title>
+<title>온결디자인</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -67,7 +67,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 </style>
 <style id="pageStyle"></style></head>
 <body class="simple">
-<header><div><div class="brand">ONGYEOL DESIGN PRO</div><div class="tag">전시 리플릿 · 팜플릿 · 포스터 · 초대장 디자인 프로그램</div></div>
+<header><div><div class="brand">ONGYEOL DESIGN</div><div class="tag">전시 리플릿 · 팜플릿 · 포스터 · 초대장 디자인 프로그램</div></div>
 <div class="toolbar"><button id="installBtn" class="primary" onclick="installApp()" hidden>⬇ 바탕화면에 설치</button><button onclick="saveLocal()">작업 저장</button><button onclick="loadLocal()">불러오기</button><button onclick="downloadProject()">프로젝트 백업</button><button class="primary" onclick="printA4()">🖨 인쇄</button><button class="primary" id="pdfBtnTop" onclick="downloadPdf()">📄 PDF 파일</button></div></header>
 <main>
 <aside class="side" id="side">
@@ -186,7 +186,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <div id="sheets" aria-label="디자인 미리보기"></div><div id="pages2" class="pages"></div></section>
 </main>
 <div id="printArea"></div>
-<footer>온결디자인PRO · 단독 앱 — 사진과 프로젝트는 이 앱 전용 저장공간(IndexedDB)에만 저장되며, 같은 사이트의 다른 앱 데이터와 섞이지 않습니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 '프로젝트 파일 백업'을 함께 사용하세요.</footer>
+<footer>온결디자인 · 단독 앱 — 사진과 프로젝트는 이 앱 전용 저장공간(IndexedDB)에만 저장되며, 같은 사이트의 다른 앱 데이터와 섞이지 않습니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 '프로젝트 파일 백업'을 함께 사용하세요.</footer>
 <script src="qrcode.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -841,7 +841,7 @@ function buildPdf(list){let chunks=[],off=0,xr=[];const put=x=>{chunks.push(x);o
 let pdfBusy=false;
 async function downloadPdf(){if(pdfBusy)return;pdfBusy=true;let btns=[$('pdfBtn'),$('pdfBtnTop')];btns.forEach(b=>b&&(b.disabled=true));
  try{triSync();selected=null;render();let list=[];for(let i=0;i<pages.length;i++){toast(`PDF 만드는 중… (${i+1}/${pages.length}면)`);await wait(20);list.push(await pageToJpeg(pages[i]))}
-  let blob=buildPdf(list),name=((v('title')||'온결디자인PRO')+' '+(fmt()==='trifold'?'3단 리플릿':isPam()?'팜플릿':'인쇄물')).replace(/[\\/:*?"<>|]+/g,' ').trim()+'.pdf';
+  let blob=buildPdf(list),name=((v('title')||'온결디자인')+' '+(fmt()==='trifold'?'3단 리플릿':isPam()?'팜플릿':'인쇄물')).replace(/[\\/:*?"<>|]+/g,' ').trim()+'.pdf';
   let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   toast(`PDF를 저장했습니다: ${name} (${(blob.size/1048576).toFixed(1)}MB, '다운로드' 폴더)`)}
  catch(e){console.error(e);alert('PDF를 바로 만들지 못했습니다. 인쇄·저장 탭의 \'인쇄 창으로 PDF 저장\'을 이용해 주세요.')}
@@ -853,7 +853,7 @@ function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());let
 let installEvt=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 if(!standalone())$('installBtn').hidden=false;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installBtn').hidden=false});
-window.addEventListener('appinstalled',()=>{installEvt=null;$('installBtn').hidden=true;toast('설치했습니다. 바탕화면·시작 메뉴의 온결디자인PRO 아이콘으로 여세요.')});
+window.addEventListener('appinstalled',()=>{installEvt=null;$('installBtn').hidden=true;toast('설치했습니다. 바탕화면·시작 메뉴의 온결디자인 아이콘으로 여세요.')});
 async function installApp(){if(installEvt){installEvt.prompt();let r=await installEvt.userChoice;installEvt=null;if(r.outcome!=='accepted')toast('설치를 취소했습니다.');return}
 let ua=navigator.userAgent,msg=/iPhone|iPad|iPod/.test(ua)?'사파리 아래쪽 공유 버튼 → "홈 화면에 추가"를 누르세요.':/Android/.test(ua)?'크롬 오른쪽 위 ⋮ 메뉴 → "앱 설치" 또는 "홈 화면에 추가"를 누르세요.':/Edg\//.test(ua)?'엣지 주소창 오른쪽의 앱 설치 아이콘을 누르거나, ⋯ 메뉴 → 앱 → "이 사이트를 앱으로 설치"를 누르세요.':/Chrome\//.test(ua)?'크롬 주소창 오른쪽의 설치 아이콘(모니터 모양)을 누르거나, ⋮ 메뉴 → "전송, 저장, 공유" → "페이지를 앱으로 설치"를 누르세요.':'이 브라우저는 앱 설치를 지원하지 않습니다. 크롬이나 엣지로 이 주소를 열어 설치하세요.';
 alert('바탕화면에 설치하는 방법\n\n'+msg+'\n\n설치하면 바탕화면·시작 메뉴에 아이콘이 생기고, 인터넷이 없어도 열립니다.')}
@@ -866,7 +866,7 @@ $('sheets').addEventListener('pointerdown',e=>{let sh=e.target.closest('.sheet')
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.isContentEditable)return;let o=chosen();if(!o)return;
 let st=e.shiftKey?2:.4,m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
 if(m){o.x+=m[0];o.y+=m[1];render();e.preventDefault()}else if(e.key==='Delete'||e.key==='Backspace'){removeSelected();e.preventDefault()}});
-window.addEventListener('afterprint',()=>{$('printArea').innerHTML='';if(document.title===' ')document.title='온결디자인PRO'});
+window.addEventListener('afterprint',()=>{$('printArea').innerHTML='';if(document.title===' ')document.title='온결디자인'});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 // 앱 전용 서비스워커(범위: 이 앱 폴더만) — 앱 설치·오프라인 실행용, 다른 앱 서비스워커와 분리
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
