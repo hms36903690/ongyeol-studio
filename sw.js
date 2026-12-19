@@ -3,7 +3,7 @@
 // - 캐시 이름은 'ongyeol-studio-'로 시작하며, 이 이름의 옛 버전만 정리합니다. (다른 앱의 캐시는 건드리지 않음)
 // - 화면은 항상 최신 버전을 먼저 받아오고, 인터넷이 없으면 저장된 것을 씁니다.
 // 새 버전을 올릴 때는 아래 버전 숫자를 올려 주세요.
-const CACHE = 'ongyeol-studio-v59';
+const CACHE = 'ongyeol-studio-v60';
 const FILES = ['./', './index.html', './qrcode.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
