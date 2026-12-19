@@ -146,7 +146,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <div class="notice" id="workBox" style="background:#f2f4ef;margin-top:0"><b style="font-size:12px;color:#292820">작품 이름</b> <span id="workHint">— 사진 틀을 누르면 적을 수 있습니다</span>
 <label>작품명 <span class="small">(작품 왼쪽 끝에 맞춤)</span></label><input id="workTitle" placeholder="예: 사랑, 물외유(物外遊)" oninput="editWork()" disabled>
 <label>작가명 <span class="small">(작품 오른쪽 끝에 맞춤)</span></label><input id="workArtist" placeholder="예: 최우 임규리" oninput="editWork()" disabled>
-<label>작품 이름 칸 위치 <span class="small">(작품 아래 점선 칸을 끌어서 옆으로 옮길 수도 있음)</span></label><div class="row" id="capPosRow"><button data-p="below" onclick="setCapPos('below')">아래</button><button data-p="right" onclick="setCapPos('right')">오른쪽 옆</button><button data-p="left" onclick="setCapPos('left')">왼쪽 옆</button></div><div class="row" id="capDirRow" style="margin-top:4px"><button data-d="line" onclick="setCapDir('line')">가로 한 줄</button><button data-d="two" onclick="setCapDir('two')">가로 두 줄</button></div>
+<label>작품 이름 칸 위치 <span class="small">(작품 아래 점선 칸을 끌어서 옆으로 옮길 수도 있음)</span></label><div class="row" id="capPosRow"><button data-p="below" onclick="setCapPos('below')">아래</button><button data-p="right" onclick="setCapPos('right')">오른쪽 옆</button><button data-p="left" onclick="setCapPos('left')">왼쪽 옆</button></div><div class="row" id="capDirRow" style="margin-top:4px"><button data-d="line" onclick="setCapDir('line')">한 줄</button><button data-d="two" onclick="setCapDir('two')" title="작품 아래 칸: 첫 줄 작가이름, 둘째 줄 작품명, 가운데 정렬">두 줄</button></div>
 <div class="row" style="margin-top:6px"><button onclick="unsetPhoto()">틀에서 사진 빼기</button><button onclick="removeSelected()">틀 삭제</button></div></div>
 <label>선택한 글자 고치기</label><textarea id="editText" rows="3" placeholder="글자를 누르면 여기서 고칠 수 있습니다." oninput="editSelectedText()"></textarea>
 <label>크기</label><input type="range" id="objSize" min="3" max="100" value="45" oninput="resizeSelected()">
@@ -468,10 +468,10 @@ else if(o.type==='work'){let ph=document.createElement('div'),s=srcOf(o);ph.clas
   // 작품 이름 칸을 옮긴 경우: 작품 틀 기준 위치(%)에 두고, 작품명·작가명을 두 줄로(가로 한 줄도 가능)
   if(o.capFree){cp.classList.add('free');cp.style.left=(o.capX||0)+'%';cp.style.top=(o.capY||0)+'%';if(!editable&&!(t&&a)&&cp.textContent){cp.style.textAlign='left'}}
   if(o.capLine)cp.classList.add('line');
-  // 작품이 작고 이름이 길면 두 줄로: 첫 줄 작가이름, 둘째 줄 작품명 (fitCaps가 정함)
-  if(o.capStack&&!o.capFree)cp.classList.add('stack');
+  // 직접 '두 줄'을 고른 작품: 첫 줄 작가이름, 둘째 줄 작품명, 작품 가운데 정렬 (기본은 한 줄)
+  if(o.cap2&&!o.capFree)cp.classList.add('stack');
   if(editable){cp.title='끌면 옮겨지고, 누르면 글자를 씁니다. 왼쪽 아래 ●를 끌면 크기가 바뀝니다';let rz=document.createElement('b');rz.className='crz';rz.title='끌어서 작품 이름 크기 바꾸기';cp.appendChild(rz)}
-  if(!o.capFree){let a=o.capInset||0,m=o.capStack?a:a+capIndent(o);if(a)cp.style.marginLeft=a+'%';if(m)cp.style.marginRight=m+'%'}// 두 줄은 작품 가운데에 맞춤
+  if(!o.capFree){let a=o.capInset||0,m=o.cap2?a:a+capIndent(o);if(a)cp.style.marginLeft=a+'%';if(m)cp.style.marginRight=m+'%'}// 두 줄은 작품 가운데에 맞춤
   cp.style.fontSize=(o.capFit||o.capSize||9)+'px';if(o.color)cp.style.color=o.color;d.appendChild(cp)}}
 else{let im=document.createElement('img');im.src=srcOf(o);im.alt='';im.style.width='100%';im.style.height='100%';im.style.objectFit=o.fit||'contain';if(o.qr)im.style.imageRendering='pixelated';im.style.filter=filt(o);d.appendChild(im)}
 if(editable){d.addEventListener('pointerdown',startDrag);if(isCur&&selected===o.id&&o.type==='work'&&srcOf(o)){let u=document.createElement('button');u.className='unset';u.textContent='✕ 사진 빼기';u.title='이 틀에서 사진만 뺍니다 (틀은 남음)';u.addEventListener('pointerdown',e=>e.stopPropagation());u.onclick=e=>{e.stopPropagation();unsetPhoto(o)};d.appendChild(u)}
@@ -504,8 +504,8 @@ function fitCaps(){let B=baseW(),snapped=false,caps=[];document.querySelectorAll
   if(pw>0&&phh>0&&SW>0&&SH>0){let sw=phh*r,shh=pw/r;if(sw<pw-1){let dw=(pw-sw)/SW*100;o.w=Math.max(2,o.w-dw);o.x+=dw/2;inset=0;snapped=true}else if(shh<phh-1){let dh=(phh-shh)/SH*100;o.h=Math.max(2,o.h-dh);o.y+=dh/2;snapped=true}}}}
  o.capInset=inset;if(!cp)return;if(o.capFree){caps.push({o,cp,fit:o.capSize||9});return}{let m=inset+capIndent(o);cp.style.marginLeft=inset?inset+'%':'';cp.style.marginRight=m?m+'%':''}
  let base=o.capSize||9;cp.style.fontSize=(base*z)+'px';cp.classList.remove('stack');let pad=cp.classList.contains('capbox')?6:0,avail=cp.clientWidth-pad,need=cp.scrollWidth-pad;
- // 한 줄에 다 안 들어가면(글자가 작아져야 하면) 두 줄로 바꿔서 다시 잼: 첫 줄 작가이름, 둘째 줄 작품명
- o.capStack=0;if(need>avail+0.5&&(o.wt||'').trim()&&(o.wa||'').trim()&&cp.classList.contains('two')){cp.classList.add('stack');o.capStack=1;cp.style.marginRight=inset?inset+'%':'';avail=cp.clientWidth-pad;need=Math.max(...[...cp.querySelectorAll('span')].map(x=>x.scrollWidth))}
+ // '두 줄'을 고른 작품은 두 줄로 재서 크기를 맞춤 (자동으로 두 줄이 되지는 않음)
+ if(o.cap2&&cp.classList.contains('two')){cp.classList.add('stack');cp.style.marginRight=inset?inset+'%':'';avail=cp.clientWidth-pad;need=Math.max(...[...cp.querySelectorAll('span')].map(x=>x.scrollWidth))}
  caps.push({o,cp,fit:need>avail+0.5&&avail>0?Math.max(5,Math.floor(base*avail/need*10)/10):base})});
  let u=caps.length?Math.min(...caps.map(c=>c.fit)):0;caps.forEach(({o,cp})=>{o.capFit=u;cp.style.fontSize=(u/B*100)+'cqw'});
  if(snapped){render();return}markFolds()}
@@ -528,6 +528,8 @@ function capDrag(e,o,t,field){e.preventDefault();e.stopPropagation();let cp=t.qu
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 // 작품 이름 쓰는 방식: 가로 한 줄(작품명 작가명) · 가로 두 줄. 아래 칸에서 두 줄을 고르면 오른쪽 옆으로 옮겨서 적용
 function setCapDir(k){let o=chosen();if(!o||o.type!=='work')return;let ins=o.capInset||0;delete o.capVert;
+ // 작품 아래 칸: 한 줄 ↔ 두 줄(첫 줄 작가이름, 둘째 줄 작품명, 가운데)만 바꿈
+ if(!o.capFree){if(k==='two')o.cap2=1;else delete o.cap2;render();return}
  let wasLeft=o.capFree&&o.capX<ins;if(!o.capFree&&k==='two'){o.capFree=1;o.capX=100-ins+2;o.capY=80}o.capLine=k==='line'?1:0;if(wasLeft)setCapPos('left');else render()}
 // 작품 이름 칸 크기 바꾸기: 왼쪽 아래 ●를 바깥(왼쪽·아래)으로 끌면 커지고 안쪽으로 끌면 작아짐. 오른쪽 아래 ■는 사진 틀 크기.  글자와 칸이 함께 커지거나 작아짐 (5~40)
 function capResize(e,o,t){e.preventDefault();e.stopPropagation();let cp=t.querySelector('.cap');if(!cp)return;let B=baseW(),dr=t.getBoundingClientRect(),cr=cp.getBoundingClientRect(),sx=e.clientX,
@@ -554,7 +556,7 @@ shownPages().forEach(i=>{let w=document.createElement('div');w.className='sheetw
 fitCaps();updatePages();
 $('formatLabel').textContent=formats[fmt()][0]+' · '+sizeText(page);
 let o=chosen();
-{let isW=o&&o.type==='work';document.querySelectorAll('#capPosRow button[data-p]').forEach(b=>b.classList.toggle('on',!!isW&&(b.dataset.p==='below'?!o.capFree:b.dataset.p===(o.capFree?(o.capX>50?'right':o.capX<0?'left':''):''))));document.querySelectorAll('#capDirRow button').forEach(b=>b.classList.toggle('on',!!isW&&b.dataset.d===(o.capLine||!o.capFree?'line':'two')))}
+{let isW=o&&o.type==='work';document.querySelectorAll('#capPosRow button[data-p]').forEach(b=>b.classList.toggle('on',!!isW&&(b.dataset.p==='below'?!o.capFree:b.dataset.p===(o.capFree?(o.capX>50?'right':o.capX<0?'left':''):''))));document.querySelectorAll('#capDirRow button').forEach(b=>b.classList.toggle('on',!!isW&&b.dataset.d===(o.capFree?(o.capLine?'line':'two'):(o.cap2?'two':'line'))))}
 {let q=$('alignQuick'),isT=o&&o.type==='text'&&!o.fixed;q.classList.toggle('show',!!isT);if(isT)q.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a===(o.align||'left')))}
 $('editText').readOnly=!!(o&&o.fixed);$('editText').title=o&&o.fixed?'발행일은 전시 정보 탭에서 고칩니다':'';
 if(o){setIf('editText',o.type==='text'?o.content:'');$('objSize').value=o.w;$('fontSize').value=o.type==='work'?(o.capSize||9):(o.fontSize||16);$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type!=='text')$('imageFit').value=o.fit||'contain';$('objColor').value=o.color||$('ink').value;$('alignSel').value=o.align||'left';$('boldBtn').classList.toggle('on',!!o.bold);$('boxBtn').classList.toggle('on',!!o.box);$('ffSel').value=o.ff||'';$('borderSel').value=o.border||'';$('radius').value=o.radius||0;$('objBg').value=/^#[0-9a-f]{6}$/i.test(o.bg||o.fill||'')?(o.bg||o.fill):'#ffffff';$('roundBtn').classList.toggle('on',!!o.round);$('roundBtn').style.display=o.type==='work'?'':'none'}
