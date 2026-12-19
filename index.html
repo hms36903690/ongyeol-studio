@@ -110,7 +110,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 2024년 8월 제5회 회원전</textarea>
 <label>회원 명단</label><textarea id="members" rows="2" placeholder="회원 이름을 적으세요"></textarea>
 <label>발행일</label><input id="pubdate" value="2026. 12. 23">
-<label>제작 표기</label><div class="row"><input id="makerLabel" value="디자인·제작" title="예: 디자인·제작, 디자인·인쇄, 편집" style="flex:.8"><input id="maker" value="온결스튜디오 064-756-5156" style="flex:1.4"></div>
+<label>제작 표기</label><div class="row"><input id="makerLabel" value="디자인" title="예: 디자인, 디자인·인쇄, 편집" style="flex:.8"><input id="maker" value="온결디자인 064-756-5156" style="flex:1.4"></div>
 <div class="adv"><div class="small">연혁 아래에 '발행일'과 '제작 표기'가 들어갑니다. 왼쪽 칸(이름표)과 오른쪽 칸(내용) 모두 바꿀 수 있고, 비우면 그 줄은 빠집니다.</div>
 <button style="width:100%;margin-top:7px" onclick="refreshInfo()">빠진 기본 문구 다시 넣기</button>
 <div class="small">지운 기본 문구를 현재 면에 다시 넣고, 직접 고친 문구를 위 정보로 되돌립니다.</div>
@@ -152,7 +152,7 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <label>글자 크기 <span class="small">(사진 틀은 작품 이름 크기)</span></label><input type="range" id="fontSize" min="6" max="72" value="16" oninput="fontSizeSelected()">
 <label>글자 모양</label><div class="row"><input type="color" id="objColor" oninput="colorSelected()" title="글자 색"><button id="boldBtn" onclick="toggleSel('bold')">굵게</button><select id="alignSel" onchange="alignSelected()"><option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option></select></div>
 <label>추가하기</label><div class="row"><button onclick="insertImage()">사진 틀</button><button onclick="addText()">글자</button></div>
-<select id="decoSel" onchange="addDeco(this.value)"><option value="">— 골라서 추가 —</option><optgroup label="전시 정보 글 (전시 정보에서 고치면 함께 바뀜)"><option value="i-title">전시 제목</option><option value="i-org">단체·작가명</option><option value="i-info">전시 안내 (기간·장소·주소·연락처)</option><option value="i-greet">인사말</option><option value="i-hist">연혁</option><option value="i-artists">출품작가 (표지 기본)</option><option value="i-histbox">연혁 상자 (제주서예술연구회, 뒷면 기본)</option><option value="i-pub">발행일 · 디자인·제작</option></optgroup><optgroup label="꾸미기"><option value="heading">큰 제목 (두 줄)</option><option value="pill">알약 라벨 (색 바탕 글씨)</option><option value="badge">동그라미 배지 (점선 테두리)</option><option value="bubble">말풍선 상자 (색 바탕 글 상자)</option><option value="rect">색 배경 (사각형)</option><option value="round">동그란 사진 틀</option><option value="dash">구분선 (점선)</option><option value="line">구분선 (실선)</option></optgroup></select>
+<select id="decoSel" onchange="addDeco(this.value)"><option value="">— 골라서 추가 —</option><optgroup label="전시 정보 글 (전시 정보에서 고치면 함께 바뀜)"><option value="i-title">전시 제목</option><option value="i-org">단체·작가명</option><option value="i-info">전시 안내 (기간·장소·주소·연락처)</option><option value="i-greet">인사말</option><option value="i-hist">연혁</option><option value="i-artists">출품작가 (표지 기본)</option><option value="i-histbox">연혁 상자 (제주서예술연구회, 뒷면 기본)</option><option value="i-pub">발행일 · 디자인</option></optgroup><optgroup label="꾸미기"><option value="heading">큰 제목 (두 줄)</option><option value="pill">알약 라벨 (색 바탕 글씨)</option><option value="badge">동그라미 배지 (점선 테두리)</option><option value="bubble">말풍선 상자 (색 바탕 글 상자)</option><option value="rect">색 배경 (사각형)</option><option value="round">동그란 사진 틀</option><option value="dash">구분선 (점선)</option><option value="line">구분선 (실선)</option></optgroup></select>
 <label>다른 면으로 보내기</label><select id="moveTo" onchange="moveToPage(this.value)"><option value="">— 보낼 면 고르기 —</option></select>
 <div class="row" style="margin-top:8px"><button onclick="bringFront()">맨 앞으로</button><button onclick="sendBack()">맨 뒤로</button><button onclick="removeSelected()">삭제</button></div>
 <div class="adv section"><h2>세부 꾸미기</h2>
@@ -220,7 +220,7 @@ return {
 'history':(v('artist')?v('artist')+' 연혁':'연혁')+'\n'+hist,
 // 연혁 아래: 주소·문의, 발행일, 제작 표기(이름표·내용 모두 고칠 수 있음)
 'pm-info':lines([v('dates')&&'기간 : '+v('dates'),v('venue')&&'장소 : '+v('venue'),v('address')&&'주소 : '+v('address'),v('phone')&&'연락처 : '+v('phone'),v('web')]),
-'pubmaker':lines([v('pubdate')&&'발행일 : '+v('pubdate'),(v('makerLabel')||'디자인·제작')+' : '+(v('maker')||'온결스튜디오 064-756-5156')]),
+'pubmaker':lines([v('pubdate')&&'발행일 : '+v('pubdate'),(v('makerLabel')||'디자인')+' : '+(v('maker')||'온결디자인 064-756-5156')]),
 'colophon':lines([v('address')&&'주소 : '+v('address'),v('phone')&&'전시문의 : '+v('phone'),v('pubdate')&&'발행일 : '+v('pubdate'),v('maker')&&(v('makerLabel')?v('makerLabel')+' : ':'')+v('maker')]),
 'greeting':'인사말\n'+v('intro')+(v('sign')?'\n\n'+v('sign'):''),
 'special':'- 특별찬조작품 -',
@@ -757,7 +757,7 @@ function editSelectedText(){let o=chosen();if(!o||o.fixed)return;if(o.type==='te
 function unsetPhoto(o){o=o||chosen();if(!o||o.type==='text')return;if(o.type==='image'&&!o.ref){removeSelected();return}o.ref='';o.content='';if(o.autoName){o.wt='';o.wa='';o.autoName=0}updateThumbs();render();toast('사진을 뺐습니다. 다른 사진을 끌어다 넣거나, 틀째 지우려면 \'틀 삭제\'를 누르세요.')}
 function editWork(){let o=chosen();if(!o||o.type!=='work')return;o.wt=$('workTitle').value;o.wa=$('workArtist').value;o.caption='';o.autoName=0;render()}
 function filterSelected(){let o=chosen();if(o&&o.type!=='text'){o.brightness=+$('brightness').value;o.contrast=+$('contrast').value;o.saturate=+$('saturate').value;render()}}
-function removeSelected(){if(selected===null)return;let so=chosen();if(so&&so.fixed){toast('발행일·디자인 제작 표기는 항상 들어갑니다. 발행일은 전시 정보 탭에서 고치세요.');return}current().elements=current().elements.filter(o=>o.id!==selected);selected=null;render()}
+function removeSelected(){if(selected===null)return;let so=chosen();if(so&&so.fixed){toast('발행일·디자인 표기는 항상 들어갑니다. 발행일은 전시 정보 탭에서 고치세요.');return}current().elements=current().elements.filter(o=>o.id!==selected);selected=null;render()}
 function bringFront(){let o=chosen();if(o){current().elements=current().elements.filter(x=>x.id!==o.id);current().elements.push(o);render()}}
 function sendBack(){let o=chosen();if(o){current().elements=current().elements.filter(x=>x.id!==o.id);current().elements.unshift(o);render()}}
 function addPage(){let np={elements:[]};pages.splice(page+1,0,np);page++;selected=null;render()}
@@ -783,8 +783,8 @@ function toggleMode(){setMode(!document.body.classList.contains('simple'))}
 function state(){let s={app:'ongyeol-studio-pro',v:4,format:fmt(),bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,qrurl:$('qrurl').value,inset:$('inset').value,pages,imgs,page,uid,ui:{simple:document.body.classList.contains('simple'),tab:curTab,skipPrintHelp,autoFix:$('autoFix').checked}};INFO.forEach(k=>s[k]=$(k).value);return s}
 const okData=s=>typeof s==='string'&&/^data:image\//.test(s);
 function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');
- // 예전 전화번호(064-723-5756)로 저장된 작업은 새 번호로 바꿈
- {const OLD=/064-?723-?5756/g,NEW='064-756-5156';s=JSON.parse(JSON.stringify(s,(k,v)=>typeof v==='string'&&v.length<5000?v.replace(OLD,NEW):v))}if(s.ui){setMode(s.ui.simple!==false);skipPrintHelp=!!s.ui.skipPrintHelp;if(s.ui.autoFix===false)$('autoFix').checked=false;if(s.ui.tab)showTab(s.ui.tab)}
+ // 예전 제작 표기(온결스튜디오 064-723-5756)로 저장된 작업은 '온결디자인 064-756-5156'으로 바꿈
+ {const OLD=/064-?723-?5756/g,NEW='064-756-5156';s=JSON.parse(JSON.stringify(s,(k,v)=>typeof v==='string'&&v.length<5000?v.replace(OLD,NEW).replace(/온결\s?스튜디오(?=\s*064)/g,'온결디자인').replace(/^디자인[·.]\s?제작(?=\s*(:|$))/gm,'디자인'):v))}if(s.ui){setMode(s.ui.simple!==false);skipPrintHelp=!!s.ui.skipPrintHelp;if(s.ui.autoFix===false)$('autoFix').checked=false;if(s.ui.tab)showTab(s.ui.tab)}
 // 없앤 형식으로 저장된 작업은 가까운 형식으로 (노트형→같은 크기 팜플릿, 병풍형→3단, 명함→초대장)
 const MOVED={a4:'pa5',a5:'pa5',pa4:'pa5',accordion:'trifold',card:'invite'};if(MOVED[s.format])s.format=MOVED[s.format];
 ['format','bg','ink','mood','font','qrurl','inset',...INFO].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
