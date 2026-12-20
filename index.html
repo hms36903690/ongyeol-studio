@@ -178,6 +178,10 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <div class="small" style="margin:4px 0 10px">집 프린터 A4 용지에 맞춰 바로 인쇄 (확인용)</div>
 <button class="primary" style="width:100%" id="pdfBtn" onclick="downloadPdf()">📄 PDF 파일</button>
 <div class="small" style="margin:4px 0 12px">실제 크기 PDF 파일로 바로 저장 ('다운로드' 폴더, 인쇄소용)</div>
+<div class="section" id="posterSec"><h2>🖼 표지를 포스터로</h2>
+<div class="small" style="margin-bottom:6px">3단 리플릿·팜플릿의 표지 한 면을 포스터 크기 PDF로 저장합니다 (인쇄소용). 포스터 종이가 표지보다 조금 길쭉해서 위아래 남는 곳은 바탕색으로 채웁니다.</div>
+<select id="posterSize"><option value="A3" selected>A3 포스터 (297×420mm)</option><option value="A2">A2 포스터 (420×594mm)</option><option value="A4">A4 (210×297mm)</option><option value="cover">표지 실제 크기 그대로</option></select>
+<div class="row" style="margin-top:6px"><button class="primary" id="posterBtn" onclick="coverPosterPdf()">📄 포스터 PDF</button><button id="posterJpgBtn" onclick="coverPosterPdf(true)">🖼 포스터 그림(JPG)</button></div><div class="small">PDF는 인쇄소에 보낼 때, 그림(JPG)은 문자·SNS로 보낼 때 씁니다.</div></div>
 <div class="section" id="arcSec"><h2>📚 완성본 보관함 (년도별)</h2>
 <div class="small" style="margin-bottom:6px">완성한 리플릿·팜플릿을 년도별로 보관해 두고, 언제든 '열기'로 다시 불러와 고쳐 쓸 수 있습니다.</div>
 <div class="row"><input id="arcYear" type="number" min="1990" max="2100" style="max-width:86px" title="년도"><input id="arcName" placeholder="이름 (예: 제주서예술연구회 회원전)"></div>
@@ -931,11 +935,26 @@ function buildPdf(list){let chunks=[],off=0,xr=[];const put=x=>{chunks.push(x);o
 let pdfBusy=false;
 async function downloadPdf(){if(pdfBusy)return;pdfBusy=true;let btns=[$('pdfBtn'),$('pdfBtnTop')];btns.forEach(b=>b&&(b.disabled=true));
  try{triSync();selected=null;render();let list=[];for(let i=0;i<pages.length;i++){toast(`PDF 만드는 중… (${i+1}/${pages.length}면)`);await wait(20);list.push(await pageToJpeg(pages[i]))}
-  let blob=buildPdf(list),name=((v('title')||'온결스튜디오')+' '+(fmt()==='trifold'?'3단 리플릿':isPam()?'팜플릿':'인쇄물')).replace(/[\\/:*?"<>|]+/g,' ').trim()+'.pdf';
+  let blob=buildPdf(list),name=((v('title')||'온결스튜디오')+' '+(fmt()==='trifold'?'3단 리플릿':isPam()?'팜플릿':fmt()==='poster'?'포스터':fmt()==='invite'?'초대장':'인쇄물')).replace(/[\\/:*?"<>|]+/g,' ').trim()+'.pdf';
   let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   toast(`PDF를 저장했습니다: ${name} (${(blob.size/1048576).toFixed(1)}MB, '다운로드' 폴더)`)}
  catch(e){console.error(e);alert('PDF를 바로 만들지 못했습니다. 인쇄·저장 탭의 \'인쇄 창으로 PDF 저장\'을 이용해 주세요.')}
  finally{pdfBusy=false;btns.forEach(b=>b&&(b.disabled=false))}}
+// 표지를 포스터로: 표지 한 면만 잘라 포스터 종이(A4·A3·A2)에 맞게 키워 PDF로. 크기가 클수록 해상도를 조금 낮춰 기기 부담을 줄임
+const POSTER={A4:[210,297,300],A3:[297,420,200],A2:[420,594,150]};
+async function coverPosterPdf(asJpg){if(pdfBusy)return;if(!(fmt()==='trifold'||isPam())){alert('3단 리플릿이나 팜플릿의 표지를 포스터로 만듭니다. 지금 형식이 포스터면 위의 \'PDF 파일\'을 누르세요.');return}
+ pdfBusy=true;let bs=[$('posterBtn'),$('posterJpgBtn')];bs.forEach(b=>b.disabled=true);
+ try{triSync();selected=null;render();let {L,R}=coverRect(),[, ,W,H]=formats[fmt()],cwm=(R-L)/100*W,sz=$('posterSize').value,[PW,PH,dpi]=POSTER[sz]||[cwm,H,300];
+  let k=Math.min(PW/cwm,PH/H),dw=cwm*k,dh=H*k;toast('표지 포스터 만드는 중…');await wait(20);
+  let {c}=await pageCanvas(pages[0],dpi*k),sx=Math.round(L/100*c.width),sw=Math.round((R-L)/100*c.width);
+  let tw=Math.round(PW/25.4*dpi),th=Math.round(PH/25.4*dpi),t=document.createElement('canvas');t.width=tw;t.height=th;let x=t.getContext('2d');x.fillStyle=$('bg').value;x.fillRect(0,0,tw,th);
+  let ow=Math.round(dw/25.4*dpi),oh=Math.round(dh/25.4*dpi);x.drawImage(c,sx,0,sw,c.height,Math.round((tw-ow)/2),Math.round((th-oh)/2),ow,oh);c.width=c.height=1;
+  let j=await jpegOf(t);t.width=t.height=1;let blob=asJpg?new Blob([j.data],{type:'image/jpeg'}):buildPdf([{data:j.data,w:j.w,h:j.h,W:PW,H:PH}]);
+  let name=((v('title')||'온결스튜디오')+' 포스터 '+(POSTER[sz]?sz:'표지 크기')).replace(/[\\/:*?"<>|]+/g,' ').trim()+(asJpg?'.jpg':'.pdf');
+  let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  toast(`포스터${asJpg?' 그림':' PDF'}를 저장했습니다: ${name} (${(blob.size/1048576).toFixed(1)}MB, '다운로드' 폴더)`)}
+ catch(e){console.error(e);alert('포스터를 만들지 못했습니다. 크기를 한 단계 작게 골라 다시 해 보세요.')}
+ finally{pdfBusy=false;bs.forEach(b=>b.disabled=false)}}
 async function showUsage(){try{let s=await idbGet(STORE.key),kb=s?Math.round(JSON.stringify(s).length/1024):0;$('storageInfo').textContent=`저장 위치: 앱 전용 저장공간 (다른 앱과 분리) · 저장된 작업 ${kb.toLocaleString()}KB`}catch(e){}}
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());let n=document.createElement('div');n.className='toast';n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:1500;max-width:90vw';document.body.appendChild(n);setTimeout(()=>n.remove(),2600)}
 
