@@ -178,8 +178,8 @@ footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:1
 <div class="small" style="margin:4px 0 10px">집 프린터 A4 용지에 맞춰 바로 인쇄 (확인용)</div>
 <button class="primary" style="width:100%" id="pdfBtn" onclick="downloadPdf()">📄 PDF 파일</button>
 <div class="small" style="margin:4px 0 12px">실제 크기 PDF 파일로 바로 저장 ('다운로드' 폴더, 인쇄소용)</div>
-<div class="section" id="glanceSec"><h2>👀 한눈에 보기 (1면·2면 함께)</h2>
-<div class="small" style="margin-bottom:6px">바깥면(1)과 안쪽면(2)을 위아래로 한 장에 담아 저장합니다. 휴대폰·카톡으로 보내면 어르신들도 한 화면에서 앞뒤를 함께 보실 수 있습니다.</div>
+<div class="section" id="glanceSec"><h2>👀 한눈에 보기 (앞면·뒷면 함께)</h2>
+<div class="small" style="margin-bottom:6px">리플릿 앞면과 뒷면을 위아래로 한 장에 담아 저장합니다 (글씨 없이 리플릿만). 휴대폰·카톡으로 보내면 어르신들도 한 화면에서 앞뒤를 함께 보실 수 있습니다.</div>
 <div class="row"><button class="primary" id="glanceJpg" onclick="glanceSave(true)">🖼 한눈에 보기 그림(JPG)</button><button id="glancePdf" onclick="glanceSave(false)">📄 한눈에 보기 PDF</button></div></div>
 <div class="section" id="posterSec"><h2>🖼 표지를 포스터로</h2>
 <div class="small" style="margin-bottom:6px">3단 리플릿·팜플릿의 표지 한 면을 포스터 크기 PDF로 저장합니다 (인쇄소용). 위아래 흰 띠 없이 종이를 꽉 채웁니다. 포스터 종이가 표지보다 조금 길쭉해서 표지 양옆이 약 0.9cm씩 잘리니, 중요한 글은 양옆 끝에 너무 붙이지 마세요.</div>
@@ -961,19 +961,12 @@ async function coverPosterPdf(asJpg){if(pdfBusy)return;if(!(fmt()==='trifold'||i
  catch(e){console.error(e);alert('포스터를 만들지 못했습니다. 크기를 한 단계 작게 골라 다시 해 보세요.')}
  finally{pdfBusy=false;bs.forEach(b=>b.disabled=false)}}
 // 한눈에 보기: 모든 면을 위아래로 한 장에 이어 붙이고, 면마다 '1 바깥면'·'2 안쪽면' 같은 큰 글씨 이름표를 붙임 (보여 주기·공유용)
+// 한눈에 보기: 리플릿 면들을 위아래로 한 장에 이어 붙임 (글씨·번호 없이 리플릿만, 보여 주기·공유용)
 async function glanceSave(asJpg){if(pdfBusy)return;pdfBusy=true;let bs=[$('glanceJpg'),$('glancePdf')];bs.forEach(b=>b.disabled=true);
- try{triSync();selected=null;render();toast('한눈에 보기 만드는 중…');await wait(20);let [, ,W,H]=formats[fmt()],TW=2400,dpi=TW/(W/25.4),pad=90,lab=130,head=170;
-  const names=fmt()==='trifold'?['바깥면 — 접었을 때 겉 (앞표지·뒷표지)','안쪽면 — 펼치면 보이는 속']:null;
+ try{triSync();selected=null;render();toast('한눈에 보기 만드는 중…');await wait(20);let [, ,W]=formats[fmt()],TW=2400,dpi=TW/(W/25.4),pad=50,gap=50;
   let cs=[];for(let i=0;i<pages.length;i++){cs.push((await pageCanvas(pages[i],dpi)).c)}
-  let ph=cs[0].height,tw=TW+pad*2,th=head+cs.length*(lab+ph)+(cs.length-1)*pad*.6+pad,t=document.createElement('canvas');t.width=tw;t.height=th;let x=t.getContext('2d');
-  x.fillStyle='#f3f1ec';x.fillRect(0,0,tw,th);x.fillStyle='#292820';x.textBaseline='middle';
-  const font=(w,sz)=>`${w} ${sz}px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
-  x.font=font(700,64);x.textAlign='center';x.fillText(fileTitle()+' — 한눈에 보기',tw/2,head/2+10);
-  let y=head;cs.forEach((c,i)=>{x.textAlign='left';
-   // 큰 번호 동그라미 + 이름
-   x.fillStyle='#5d6657';x.beginPath();x.arc(pad+48,y+lab/2,48,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.font=font(700,60);x.textAlign='center';x.fillText(String(i+1),pad+48,y+lab/2+3);
-   x.textAlign='left';x.fillStyle='#292820';x.font=font(700,56);x.fillText(names?names[i]||(i+1)+'면':(i+1)+'면',pad+120,y+lab/2+3);
-   y+=lab;x.fillStyle='#0002';x.fillRect(pad+6,y+8,c.width,c.height);x.drawImage(c,pad,y);x.strokeStyle='#bbb';x.lineWidth=2;x.strokeRect(pad,y,c.width,c.height);y+=c.height+pad*.6;c.width=c.height=1});
+  let tw=TW+pad*2,th=pad*2+cs.reduce((a,c)=>a+c.height,0)+gap*(cs.length-1),t=document.createElement('canvas');t.width=tw;t.height=th;let x=t.getContext('2d');
+  x.fillStyle='#ebebeb';x.fillRect(0,0,tw,th);let y=pad;cs.forEach(c=>{x.drawImage(c,pad,y);y+=c.height+gap;c.width=c.height=1});
   let j=await jpegOf(t);t.width=t.height=1;let name=(fileTitle()+' 한눈에 보기').replace(/[\\/:*?"<>|]+/g,' ').trim()+(asJpg?'.jpg':'.pdf');
   let blob=asJpg?new Blob([j.data],{type:'image/jpeg'}):buildPdf([{data:j.data,w:j.w,h:j.h,W:tw/dpi*25.4,H:th/dpi*25.4}]);
   let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
